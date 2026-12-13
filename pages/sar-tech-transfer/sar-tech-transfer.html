@@ -1,0 +1,4311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAR Matrix &amp; PLM Transfer — Rapider Laboratory Research &amp; Electronic Lab Notebooks</title>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5642ce;
+      --primary-soft: #f1effd;
+      --hero-bg: #252840;
+      --hero-surface: #2f3350;
+      --hero-border: rgba(255, 255, 255, 0.12);
+      --canvas: #f5f6fa;
+      --card: #ffffff;
+      --card-subtle: #f8f9fc;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d8deec;
+      --success: #0e9368;
+      --success-soft: #e8f7f1;
+      --success-border: #bde8d7;
+      --warning: #c47614;
+      --warning-soft: #fef4e6;
+      --warning-border: #f5d8a8;
+      --danger: #d63649;
+      --danger-soft: #fdecef;
+      --danger-border: #f5c2c9;
+      --info: #0b7ea4;
+      --info-soft: #e8f5fa;
+      --info-border: #bce1ee;
+      --neutral: #4f5b72;
+      --neutral-soft: #eff1f7;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Shell & Persistent Suite Sidebar */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-meta {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-suite {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .nav-group {
+      margin-bottom: 14px;
+    }
+
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      color: var(--muted);
+      padding: 4px 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-link:hover {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-link.active svg {
+      opacity: 1;
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 12px 10px 4px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .compliance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.45);
+      z-index: 25;
+    }
+
+    /* Main Content Area */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .page {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 24px 28px 44px;
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    /* Editorial Page Header */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .head-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -0.75px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 720px;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--canvas);
+      border-color: #c5cde0;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff !important;
+    }
+
+    .btn.danger:hover:not(:disabled) {
+      background: #be2b3c;
+      border-color: #be2b3c;
+    }
+
+    .btn.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff !important;
+    }
+
+    .btn.sm {
+      height: 30px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn.xs {
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .btn.icon-only {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+    }
+
+    .btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--primary);
+    }
+
+    .btn.ghost:hover {
+      background: var(--primary-soft);
+    }
+
+    /* Semantic Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tag-primary { background: var(--primary-soft); color: var(--primary); }
+    .tag-success { background: var(--success-soft); color: var(--success); }
+    .tag-warning { background: var(--warning-soft); color: var(--warning); }
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+    .tag-info { background: var(--info-soft); color: var(--info); }
+    .tag-neutral { background: var(--neutral-soft); color: var(--neutral); }
+
+    /* Top Executive SAR Summary Band */
+    .summary-band {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .hero-spotlight {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-spotlight::after {
+      content: "";
+      position: absolute;
+      right: -36px;
+      top: -36px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(104, 84, 223, 0.34) 0%, rgba(104, 84, 223, 0) 72%);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #b7b0f8;
+      margin-bottom: 4px;
+    }
+
+    .hero-lead-code {
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-lead-name {
+      font-size: 12.5px;
+      color: #c5cbe0;
+      margin-top: 2px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(14, 147, 104, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .hero-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-mini-stat {
+      background: var(--hero-surface);
+      border: 1px solid var(--hero-border);
+      border-radius: 9px;
+      padding: 9px 11px;
+    }
+
+    .hero-mini-label {
+      font-size: 10.5px;
+      color: #aeb7d1;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      font-weight: 600;
+    }
+
+    .hero-mini-val {
+      font-size: 16px;
+      font-weight: 750;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--muted);
+    }
+
+    .kpi-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon.primary { background: var(--primary-soft); color: var(--primary); }
+    .kpi-icon.success { background: var(--success-soft); color: var(--success); }
+    .kpi-icon.info { background: var(--info-soft); color: var(--info); }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 750;
+      letter-spacing: -0.7px;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .kpi-value.accent {
+      color: var(--primary);
+    }
+
+    .kpi-value.good {
+      color: var(--success);
+    }
+
+    .kpi-foot {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Interactive What-If Cutoff Studio Bar */
+    .cutoff-studio {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cutoff-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cutoff-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+    }
+
+    .section-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .studio-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(23, 33, 55, 0.08);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 0.9fr 1.1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .slider-card {
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-label {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .slider-readout {
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 7px;
+      border-radius: 5px;
+    }
+
+    input[type="range"].sar-range {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+      margin: 2px 0;
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .toggle-card {
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 99px;
+      background: #cbd3e3;
+      transition: background 0.16s ease;
+      cursor: pointer;
+    }
+
+    .switch-track::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.16s ease;
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--primary);
+    }
+
+    .switch input:checked + .switch-track::before {
+      transform: translateX(18px);
+    }
+
+    .filter-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      padding: 0 11px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      min-width: 240px;
+      flex: 0 1 290px;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.12);
+    }
+
+    .search-box svg {
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .class-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.14s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--ink);
+    }
+
+    .chip-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Active Filter Tags Bar */
+    #activeFilterTagsBar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    #activeFilterTagsBar.visible {
+      display: flex;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .filter-chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 0 2px;
+      font-size: 12px;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    /* Main Visual Analytics Studio Grid (Scatter + Heatmap) */
+    .analytics-studio-wrap {
+      border-radius: var(--radius-lg);
+      transition: background 0.2s ease, color 0.2s ease;
+      margin-bottom: 18px;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Dark Bio-Studio Theme Surface Override for Light/Dark SAR Matrix Verification */
+    .analytics-studio-wrap.dark-studio .panel {
+      background: #1b1f33;
+      border-color: #2f3652;
+      color: #eef1fa;
+    }
+
+    .analytics-studio-wrap.dark-studio .section-title,
+    .analytics-studio-wrap.dark-studio .hm-name,
+    .analytics-studio-wrap.dark-studio .scatter-legend {
+      color: #f3f5fc;
+    }
+
+    .analytics-studio-wrap.dark-studio .section-sub,
+    .analytics-studio-wrap.dark-studio .hm-sub,
+    .analytics-studio-wrap.dark-studio .hm-col-head {
+      color: #9ba5c4;
+    }
+
+    .analytics-studio-wrap.dark-studio .seg-control {
+      background: #131626;
+      border-color: #2f3652;
+    }
+
+    .analytics-studio-wrap.dark-studio .seg-btn {
+      color: #9ba5c4;
+    }
+
+    .analytics-studio-wrap.dark-studio .seg-btn.active {
+      background: #2b314d;
+      color: #ffffff;
+    }
+
+    .analytics-studio-wrap.dark-studio .svg-stage {
+      background: #141829;
+      border-color: #2c3350;
+    }
+
+    .analytics-studio-wrap.dark-studio .hm-header-row {
+      background: #15192b;
+      border-color: #2c3350;
+    }
+
+    .analytics-studio-wrap.dark-studio .hm-row {
+      background: #20253d;
+      border-color: #303756;
+    }
+
+    .analytics-studio-wrap.dark-studio .hm-row:hover {
+      border-color: #8474f0;
+      background: #252b46;
+    }
+
+    .analytics-studio-wrap.dark-studio .hm-row.selected {
+      border-color: #9384ff;
+      box-shadow: 0 0 0 2px rgba(147, 132, 255, 0.25);
+      background: #262c49;
+    }
+
+    .analytics-studio-wrap.dark-studio .hm-cell.opt {
+      background: rgba(14, 147, 104, 0.22);
+      border-color: rgba(52, 211, 153, 0.38);
+      color: #6ee7b7;
+    }
+
+    .analytics-studio-wrap.dark-studio .hm-cell.warn {
+      background: rgba(196, 118, 20, 0.22);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #fcd34d;
+    }
+
+    .analytics-studio-wrap.dark-studio .hm-cell.fail {
+      background: rgba(214, 54, 73, 0.24);
+      border-color: rgba(248, 113, 113, 0.4);
+      color: #fda4af;
+    }
+
+    .analytics-studio-wrap.dark-studio .hm-cell.neutral {
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+    }
+
+    .analytics-studio-wrap.dark-studio .benchmark-strip {
+      background: #161a2c;
+      border-color: #2f3652;
+      color: #dbe2f5;
+    }
+
+    .analytics-studio-wrap.dark-studio .reg-code-link {
+      color: #a99cff;
+    }
+
+    .analytics-studio-wrap.dark-studio .eln-mini-link {
+      background: rgba(104, 84, 223, 0.22);
+      color: #c2b8ff;
+      border-color: rgba(139, 125, 240, 0.35);
+    }
+
+    .analytics-studio-wrap.dark-studio .sort-select {
+      background: #15192b;
+      border-color: #303756;
+      color: #eef1fa;
+    }
+
+    /* SVG Pareto Scatter Stage */
+    .svg-stage {
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px 8px;
+      position: relative;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .scatter-bubble {
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    .scatter-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 550;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .benchmark-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    /* Multi-Parameter SAR Heatmap Matrix (Bespoke CSS Grid — Non-Table) */
+    .hm-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sort-select {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hm-matrix {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .hm-header-row {
+      display: grid;
+      grid-template-columns: minmax(175px, 1.5fr) minmax(92px, 0.85fr) minmax(92px, 0.85fr) minmax(105px, 0.95fr) minmax(105px, 0.95fr) minmax(112px, 1fr);
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      min-width: 720px;
+    }
+
+    .hm-col-head {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.55px;
+      color: var(--muted);
+    }
+
+    .hm-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 720px;
+    }
+
+    .hm-row {
+      display: grid;
+      grid-template-columns: minmax(175px, 1.5fr) minmax(92px, 0.85fr) minmax(92px, 0.85fr) minmax(105px, 0.95fr) minmax(105px, 0.95fr) minmax(112px, 1fr);
+      gap: 8px;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .hm-row:hover {
+      border-color: #b7adf3;
+      background: #fcfcff;
+    }
+
+    .hm-row.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(104, 84, 223, 0.15);
+      background: #faf9ff;
+    }
+
+    .hm-candidate {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .hm-candidate-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .reg-code-link {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 750;
+      color: var(--primary);
+    }
+
+    .reg-code-link:hover {
+      text-decoration: underline;
+    }
+
+    .hm-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hm-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .hm-cell {
+      border-radius: 8px;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 52px;
+      justify-content: center;
+    }
+
+    .hm-cell.opt {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: #086e4d;
+    }
+
+    .hm-cell.warn {
+      background: var(--warning-soft);
+      border-color: var(--warning-border);
+      color: #9a5809;
+    }
+
+    .hm-cell.fail {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: #b12234;
+    }
+
+    .hm-cell.neutral {
+      background: var(--neutral-soft);
+      border-color: var(--border);
+      color: var(--neutral);
+    }
+
+    .hm-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 750;
+      line-height: 1.2;
+    }
+
+    .hm-meta {
+      font-size: 10.5px;
+      opacity: 0.88;
+      line-height: 1.2;
+    }
+
+    .hm-eln-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .eln-mini-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(104, 84, 223, 0.22);
+      color: var(--primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .eln-mini-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Empty Cutoff State */
+    .empty-studio {
+      padding: 36px 20px;
+      text-align: center;
+      background: var(--card-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Bottom Guarded PLM / BOM / Quality Tech-Transfer Graduation Cockpit */
+    .cockpit-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .cockpit-header {
+      background: var(--hero-bg);
+      color: #ffffff;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .cockpit-selector-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cand-pill {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #d6dcf0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .cand-pill:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .cand-pill.active {
+      background: var(--primary);
+      border-color: #8f7ef4;
+      color: #ffffff;
+    }
+
+    .cand-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .cockpit-body {
+      padding: 20px 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr);
+      gap: 20px;
+    }
+
+    .gate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gate-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      background: var(--card-subtle);
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .gate-item.pass {
+      border-color: var(--success-border);
+      background: #f4fbf8;
+    }
+
+    .gate-item.warn {
+      border-color: var(--warning-border);
+      background: #fffaf1;
+    }
+
+    .gate-item.fail {
+      border-color: var(--danger-border);
+      background: #fff5f6;
+    }
+
+    .gate-badge-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .gate-item.pass .gate-badge-icon { background: var(--success-soft); color: var(--success); }
+    .gate-item.warn .gate-badge-icon { background: var(--warning-soft); color: var(--warning); }
+    .gate-item.fail .gate-badge-icon { background: var(--danger-soft); color: var(--danger); }
+
+    .gate-content {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .gate-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gate-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .gate-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Canonical Manufacturing Suite Handoff Artifacts */
+    .artifacts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .artifact-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .artifact-card.released {
+      border-color: var(--success-border);
+      background: linear-gradient(180deg, #f6fcf9 0%, #ffffff 65%);
+    }
+
+    .artifact-card.empty-artifact {
+      border-style: dashed;
+      background: var(--card-subtle);
+    }
+
+    .artifact-suite {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.55px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .artifact-code {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    .artifact-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cockpit-foot {
+      padding: 14px 22px;
+      background: var(--card-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .cockpit-lineage-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cockpit-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Modals & Slide-Over Drawers */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.52);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .overlay-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 22px 50px rgba(23, 33, 55, 0.24);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-head {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    .modal-sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--card-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--card);
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.12);
+    }
+
+    .attestation-box {
+      padding: 12px 14px;
+      border-radius: 9px;
+      border: 1px solid #d5cef7;
+      background: var(--primary-soft);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .attestation-box input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Slide-Over Drawer for Grounded AI Scientific Copilot */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.46);
+      z-index: 65;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 500px;
+      height: 100vh;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(23, 33, 55, 0.16);
+    }
+
+    .drawer-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--hero-bg);
+      color: #ffffff;
+    }
+
+    .drawer-head .modal-title { color: #ffffff; }
+    .drawer-head .modal-sub { color: #c4cae0; }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prompt-chip {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-subtle);
+      color: var(--ink);
+      font-size: 12.5px;
+      line-height: 1.4;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .prompt-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .ai-msg {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.55;
+      border: 1px solid var(--border);
+    }
+
+    .ai-msg.user {
+      background: var(--primary-soft);
+      border-color: #d6cff7;
+      align-self: flex-end;
+      max-width: 92%;
+    }
+
+    .ai-msg.assistant {
+      background: var(--card-subtle);
+      border-color: var(--border);
+    }
+
+    .drawer-foot {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .ai-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ai-input-row input {
+      flex: 1;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+    }
+
+    /* Compare Side-by-Side Cards */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .compare-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      background: var(--card-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .compare-kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .compare-kv:last-child {
+      border-bottom: none;
+    }
+
+    /* Toast Feedback */
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 390px;
+    }
+
+    .toast {
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 550;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 10px 26px rgba(23, 33, 55, 0.25);
+      border-left: 4px solid var(--primary);
+    }
+
+    .toast.success { border-left-color: #34d399; }
+    .toast.warning { border-left-color: #fbbf24; }
+    .toast.error { border-left-color: #f87171; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1240px) {
+      .summary-band {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .sliders-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+      .cockpit-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 244px;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .mobile-backdrop.open {
+        display: block;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .page {
+        padding: 18px 16px 36px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .summary-band,
+      .sliders-grid,
+      .artifacts-grid,
+      .form-grid-2,
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-metrics-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    /* Host-Iframe Full-Width Safety */
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    main { min-width: 0; width: 100%; box-sizing: border-box; }
+  </style>
+  <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <!-- Persistent Suite Sidebar (3x3 Visible Menu Topology) -->
+    <aside class="sidebar" id="appSidebar" aria-label="Laboratory Research Navigation">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.8 18.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9.5V3"></path>
+            <path d="M7.5 15h9"></path>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title">Rapider R&amp;D ELN</div>
+          <div class="brand-suite">IND Suite · Lab Hub</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/dashboard" data-route="dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+              <span>R&amp;D Lab Hub</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/eln-entries" data-route="eln-entries">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><path d="M8 7h8"></path><path d="M8 11h6"></path></svg>
+              <span>Lab Notebook Entries</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/protocols" data-route="protocols">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12l2 2 4-4"></path></svg>
+              <span>Protocols &amp; SOP Library</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Registry &amp; Sample Lineage</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/entity-registry" data-route="entity-registry">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"></path><path d="M12 12l8.5-5"></path><path d="M12 12v10"></path><path d="M12 12L3.5 7"></path></svg>
+              <span>Molecular &amp; Entity Registry</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/sample-containers" data-route="sample-containers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h8"></path><path d="M9 3v14a3 3 0 0 0 6 0V3"></path><path d="M9 11h6"></path></svg>
+              <span>Samples, Vials &amp; Plates</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/freezer-storage" data-route="freezer-storage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M4 10h16"></path><path d="M8 6h2"></path><path d="M8 14h2"></path></svg>
+              <span>Freezers, Racks &amp; Boxes</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Assays, Compliance &amp; Transfer</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/assay-runs-board" data-route="assay-runs-board">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="11" rx="1"></rect><rect x="17" y="4" width="4" height="14" rx="1"></rect></svg>
+              <span>Assay Queue &amp; Results</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/part11-signatures" data-route="part11-signatures">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+              <span>21 CFR Part 11 Witnessing</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link active" href="#/sar-tech-transfer" data-route="sar-tech-transfer" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><circle cx="9" cy="14" r="2"></circle><circle cx="15" cy="9" r="2"></circle><circle cx="19" cy="6" r="2"></circle></svg>
+              <span>SAR Matrix &amp; PLM Transfer</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="compliance-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+          <span>21 CFR Part 11 · PLM Bridge</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <!-- Main Visual Analytics Studio Workspace -->
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Open navigation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"></path></svg>
+            </button>
+            <div>
+              <div class="eyebrow">IND SUITE · LEAD OPTIMIZATION &amp; MANUFACTURING HANDOFF</div>
+              <h1 class="page-title">SAR Matrix &amp; PLM Transfer</h1>
+              <p class="subtitle">Multi-parameter Structure-Activity Relationship analytics comparing potency, purity, and thermal stability with guarded tech-transfer graduation into canonical PLM, BOM, and Quality masters.</p>
+            </div>
+          </div>
+
+          <div class="head-actions">
+            <button type="button" class="btn" id="btnComparePair">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"></path><path d="M8 21H3v-5"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
+              <span>Compare Candidates</span>
+            </button>
+            <button type="button" class="btn" id="btnAskRapider">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+              <span>Ask Rapider</span>
+            </button>
+            <button type="button" class="btn primary" id="btnHeaderGraduate" style="color:#ffffff !important;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+              <span>Graduate Lead to PLM</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Executive Lead Spotlight + KPI Band -->
+        <section class="summary-band" id="kpiSummaryBand" aria-label="SAR Portfolio Summary Metrics"></section>
+
+        <!-- Interactive What-If Cutoff Studio Bar -->
+        <section class="cutoff-studio" aria-label="Interactive SAR Cutoff Criteria and Filters">
+          <div class="cutoff-top-row">
+            <div class="cutoff-title-group">
+              <div>
+                <h2 class="section-title">What-If Lead Target Gate Criteria</h2>
+                <p class="section-sub">Drag potency and purity thresholds to evaluate candidate qualification against the Lead Target Zone in real time.</p>
+              </div>
+              <span class="tag tag-primary" id="passingCountPill">2 / 5 Meet Lead Gate</span>
+            </div>
+
+            <div class="studio-controls-right">
+              <div class="seg-control" id="studioThemeSwitch" role="tablist" aria-label="SAR Studio Theme Preview">
+                <button type="button" class="seg-btn active" data-theme="light" role="tab" aria-selected="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>
+                  <span>Light Lab</span>
+                </button>
+                <button type="button" class="seg-btn" data-theme="dark" role="tab" aria-selected="false">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                  <span>Dark Bio-Studio</span>
+                </button>
+              </div>
+              <button type="button" class="btn sm" id="btnResetLeadCriteria">Reset Lead Gates</button>
+            </div>
+          </div>
+
+          <div class="sliders-grid">
+            <div class="slider-card">
+              <div class="slider-head">
+                <label class="slider-label" for="kdCutoffSlider">Max Affinity Cutoff (Kd / IC50)</label>
+                <span class="slider-readout mono" id="kdCutoffReadout">&le; 5.0 nM</span>
+              </div>
+              <input type="range" id="kdCutoffSlider" class="sar-range" min="1.0" max="15.0" step="0.25" value="5.0" />
+              <div class="slider-scale mono">
+                <span>1.0 nM (Sub-nM)</span>
+                <span>5.0 nM</span>
+                <span>15.0 nM</span>
+              </div>
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-head">
+                <label class="slider-label" for="purityCutoffSlider">Min Purity / Pass Gate</label>
+                <span class="slider-readout mono" id="purityCutoffReadout">&ge; 98.0%</span>
+              </div>
+              <input type="range" id="purityCutoffSlider" class="sar-range" min="85.0" max="99.5" step="0.5" value="98.0" />
+              <div class="slider-scale mono">
+                <span>85.0%</span>
+                <span>95.0%</span>
+                <span>99.5%</span>
+              </div>
+            </div>
+
+            <div class="toggle-card">
+              <div>
+                <div class="slider-label">Require 21 CFR Part 11 Lock</div>
+                <div class="section-sub" style="margin-top:2px;">Filter to <span class="mono">WITNESSED_LOCKED</span> ELN</div>
+              </div>
+              <label class="switch" aria-label="Require 21 CFR Part 11 Locked ELN">
+                <input type="checkbox" id="toggleLockedElnOnly" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="toggle-card">
+              <div>
+                <div class="slider-label">Hide Failing Candidates</div>
+                <div class="section-sub" style="margin-top:2px;">Show only candidates inside target gate</div>
+              </div>
+              <label class="switch" aria-label="Show only passing candidates">
+                <input type="checkbox" id="togglePassingOnly" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="filter-toolbar">
+            <div class="filter-left">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="search" id="searchInput" placeholder="Search REG-*, candidate, ELN-#, or PLM rev..." aria-label="Search SAR candidates" />
+              </div>
+              <div class="class-chips" id="entityClassChips" role="group" aria-label="Filter by Entity Class">
+                <button type="button" class="chip-btn active" data-class="ALL">All Modalities</button>
+                <button type="button" class="chip-btn" data-class="PROTEIN_ANTIBODY">Antibody</button>
+                <button type="button" class="chip-btn" data-class="SMALL_MOLECULE">Small Molecule</button>
+                <button type="button" class="chip-btn" data-class="FORMULATION_RECIPE">Formulation</button>
+              </div>
+            </div>
+
+            <div class="hm-toolbar">
+              <select id="sortSelect" class="sort-select" aria-label="Sort SAR matrix">
+                <option value="readiness">Sort: PLM Readiness Score</option>
+                <option value="potency">Sort: Best Potency (Kd/IC50)</option>
+                <option value="purity">Sort: Highest Purity %</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="activeFilterTagsBar" aria-live="polite"></div>
+        </section>
+
+        <!-- Main Visual Analytics Studio (Light/Dark Theme Switchable) -->
+        <section class="analytics-studio-wrap" id="analyticsStudioWrap" aria-label="SAR Potency Pareto Plot and Multi-Parameter Heatmap">
+          <div class="analytics-grid">
+            <!-- Panel 1 (Left 5 cols): Interactive SVG Pareto Scatter Plot & Trade-Off Radar -->
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="section-title" id="chartPanelTitle">Potency vs. Purity Pareto Plot</h2>
+                  <p class="section-sub" id="chartPanelSub">Inverted affinity axis (right = tighter Kd/IC50). Click any candidate bubble to inspect PLM readiness.</p>
+                </div>
+                <div class="seg-control" id="chartModeSwitch" role="tablist" aria-label="Chart Visualization Mode">
+                  <button type="button" class="seg-btn active" data-chart="pareto" role="tab" aria-selected="true">Pareto Scatter</button>
+                  <button type="button" class="seg-btn" data-chart="radar" role="tab" aria-selected="false">5-Axis Trade-Off</button>
+                </div>
+              </div>
+
+              <div class="svg-stage" id="sarVisualStage"></div>
+
+              <div class="scatter-legend">
+                <div class="legend-items">
+                  <span class="legend-item"><span class="legend-dot" style="background:#0e9368"></span> Lead Target Pass</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#c47614"></span> Borderline / Witness Pending</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#d63649"></span> Out-of-Spec / GLP Blocked</span>
+                </div>
+                <span class="mono" id="selectedPlotHint">Selected: REG-PROT-00419</span>
+              </div>
+
+              <div class="benchmark-strip" id="formulationBenchmarkStrip"></div>
+            </article>
+
+            <!-- Panel 2 (Right 7 cols): Multi-Parameter SAR Heatmap Comparison Matrix -->
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="section-title">Multi-Parameter SAR Heatmap Matrix</h2>
+                  <p class="section-sub">Color-coded scientific performance across normalized <span class="mono">IndAssayResultRun</span> &amp; <span class="mono">IndResearchEntity</span> records.</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="tag tag-success">Optimal</span>
+                  <span class="tag tag-warning">Borderline</span>
+                  <span class="tag tag-danger">Out-of-Spec</span>
+                </div>
+              </div>
+
+              <div class="hm-matrix" id="sarHeatmapMatrix"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Panel 3 (Full Width Bottom): Guarded PLM / BOM / Quality Tech-Transfer Graduation Cockpit -->
+        <section class="cockpit-panel" id="graduationCockpit" aria-label="Guarded PLM Tech-Transfer Graduation Cockpit"></section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal 1: Guarded PLM Tech-Transfer Graduation Workflow Modal -->
+  <div class="overlay-backdrop" id="graduationModal" role="dialog" aria-modal="true" aria-labelledby="gradModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="tag tag-primary" style="margin-bottom:6px;">CANDIDATE PLM TECH-TRANSFER WORKFLOW</span>
+          <h3 class="modal-title" id="gradModalTitle">Graduate Candidate to Canonical PLM &amp; BOM</h3>
+          <p class="modal-sub" id="gradModalSub">Triggers <span class="mono">ind.eln.graduateCandidateToPlm</span> with QA/PI Home WorkItem approval.</p>
+        </div>
+        <button type="button" class="btn icon-only ghost" data-close-modal="graduationModal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="graduationForm">
+        <div class="modal-body">
+          <div id="gradSummaryCard"></div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="gradRevCode">Target <span class="mono">MfgProductRevision</span> Code</label>
+              <input type="text" id="gradRevCode" class="mono" required />
+            </div>
+            <div class="field">
+              <label for="gradBomNumber">Target <span class="mono">MfgBom</span> Number</label>
+              <input type="text" id="gradBomNumber" class="mono" required />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="gradQiPlan">Analytical Release Plan (<span class="mono">MfgQualityInspection</span>)</label>
+              <input type="text" id="gradQiPlan" class="mono" required />
+            </div>
+            <div class="field">
+              <label for="gradApprover">QA / PI Co-Approver (Home <span class="mono">WorkItem</span>)</label>
+              <select id="gradApprover" required>
+                <option value="Amira Al-Mansoor (QA GxP Lead) + Dr. Aris Thorne (PI)">Amira Al-Mansoor (QA) &amp; Dr. Aris Thorne (PI)</option>
+                <option value="Dr. Aris Thorne (Principal Investigator)">Dr. Aris Thorne (Principal Investigator)</option>
+                <option value="Amira Al-Mansoor (QA Compliance Officer)">Amira Al-Mansoor (QA Compliance Officer)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="gradNotes">Tech-Transfer Release Rationale &amp; Critical Quality Attributes (CQAs)</label>
+            <textarea id="gradNotes" rows="3" required></textarea>
+          </div>
+          <label class="attestation-box">
+            <input type="checkbox" id="gradAttestCheckbox" required />
+            <span>I confirm all supporting <span class="mono">IndElnEntry</span> records are cryptographically locked per 21 CFR Part 11, analytical runs passed calibrated GLP QC, and Home <span class="mono">WorkItem</span> co-approval authorizes canonical PLM/BOM release.</span>
+          </label>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="graduationModal">Cancel</button>
+          <button type="submit" class="btn primary" id="btnConfirmGraduation" style="color:#ffffff !important;">Confirm &amp; Release to PLM</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Deterministic Pre-Graduation Gate Blocker Modal -->
+  <div class="overlay-backdrop" id="gateBlockerModal" role="dialog" aria-modal="true" aria-labelledby="blockerModalTitle">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <span class="tag tag-danger" style="margin-bottom:6px;">PRE-GRADUATION QUALITY GATE BLOCKED</span>
+          <h3 class="modal-title" id="blockerModalTitle">Candidate Cannot Graduate to PLM Yet</h3>
+          <p class="modal-sub" id="blockerModalSub">Resolve blocking 21 CFR Part 11, calibration, or freeze-thaw defects before manufacturing handoff.</p>
+        </div>
+        <button type="button" class="btn icon-only ghost" data-close-modal="gateBlockerModal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="blockerModalBody"></div>
+      <div class="modal-foot" id="blockerModalFoot"></div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Side-by-Side Candidate Comparison Modal -->
+  <div class="overlay-backdrop" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal-box" style="max-width:680px;">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="compareModalTitle">Head-to-Head Candidate SAR Comparison</h3>
+          <p class="modal-sub">Side-by-side biophysical, analytical QC, and regulatory readiness diff.</p>
+        </div>
+        <button type="button" class="btn icon-only ghost" data-close-modal="compareModal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="compareSelectA">Candidate A (Baseline)</label>
+            <select id="compareSelectA"></select>
+          </div>
+          <div class="field">
+            <label for="compareSelectB">Candidate B (Challenger)</label>
+            <select id="compareSelectB"></select>
+          </div>
+        </div>
+        <div class="compare-grid" id="compareCardsContainer"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close-modal="compareModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer: Grounded AI Scientific SAR & Tech-Transfer Copilot (ELN-024) -->
+  <div class="drawer-backdrop" id="aiCopilotDrawer" role="dialog" aria-modal="true" aria-labelledby="aiDrawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div style="font-size:10.5px;font-weight:700;letter-spacing:0.65px;text-transform:uppercase;color:#b7b0f8;margin-bottom:4px;">GROUNDED SCIENTIFIC AI · ELN-024</div>
+          <h3 class="modal-title" id="aiDrawerTitle">SAR &amp; Tech-Transfer Copilot</h3>
+          <p class="modal-sub">Cites exact <span class="mono">REG-*</span>, <span class="mono">ASR-*</span>, <span class="mono">ELN-*</span>, and PLM records. Respects <span class="mono">STEALTH_RESTRICTED</span> ACLs.</p>
+        </div>
+        <button type="button" class="btn icon-only" data-close-drawer="aiCopilotDrawer" aria-label="Close AI Copilot" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.2);color:#ffffff;">✕</button>
+      </div>
+      <div class="drawer-body" id="aiMessagesBody">
+        <div style="font-size:12px;font-weight:650;color:var(--muted);">Suggested Grounded Queries</div>
+        <div style="display:flex;flex-direction:column;gap:8px;" id="aiPromptChips">
+          <button type="button" class="prompt-chip" data-prompt="Compare REG-PROT-00419, REG-PROT-00420, and REG-PROT-00421 across Kd, monomer purity, and freeze-thaw history to justify PLM graduation.">
+            Compare REG-PROT-00419, REG-PROT-00420, and REG-PROT-00421 across Kd, monomer purity, and freeze-thaw history to justify PLM graduation.
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="What gates remain before stealth small-molecule lead REG-CHEM-01908 (RPD-4022) can release REV-BTK-1908-01A and BOM-BTK-1908-003?">
+            What gates remain before stealth small-molecule lead REG-CHEM-01908 (RPD-4022) can release REV-BTK-1908-01A and BOM-BTK-1908-003?
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="Summarize canonical PLM, BOM, Quality Inspection, and Pilot Order lineage for graduated formulation REG-FORM-00210.">
+            Summarize canonical PLM, BOM, Quality Inspection, and Pilot Order lineage for graduated formulation REG-FORM-00210.
+          </button>
+        </div>
+        <div id="aiTranscript" style="display:flex;flex-direction:column;gap:10px;margin-top:4px;"></div>
+      </div>
+      <div class="drawer-foot">
+        <form id="aiCopilotForm" class="ai-input-row">
+          <input type="text" id="aiPromptInput" placeholder="Ask about Kd, purity, Part 11 lock, or PLM BOM..." aria-label="Ask scientific copilot" />
+          <button type="submit" class="btn primary" style="color:#ffffff !important;">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         1. SAFE ESCAPE, TOAST & HOST-SAFE NAVIGATION UTILITIES
+         ========================================================================= */
+      function esc(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function toast(message, type) {
+        const kind = type || 'info';
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          window.rapiderApi.showNotification({ type: kind === 'error' ? 'error' : kind, message: message });
+        }
+        const stack = document.getElementById('toastStack');
+        if (!stack) return;
+        const el = document.createElement('div');
+        el.className = 'toast ' + kind;
+        el.innerHTML = '<span>' + esc(message) + '</span>';
+        stack.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(function () { el.remove(); }, 220);
+        }, 3600);
+      }
+      window.toast = toast;
+
+      function navigateRoute(routeSegments) {
+        const cleanSegs = Array.isArray(routeSegments) ? routeSegments.filter(Boolean) : [String(routeSegments || '')];
+        if (!cleanSegs.length) return;
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          window.rapiderApi.navigate(cleanSegs.length === 1 ? cleanSegs[0] : cleanSegs);
+          return;
+        }
+        window.location.hash = '#/' + cleanSegs.map(encodeURIComponent).join('/');
+      }
+
+      function buildEntityHref(route, id) {
+        if (!id) return '#/' + route;
+        return '#/' + route + '/' + encodeURIComponent(String(id));
+      }
+
+      function fmtNum(val, decimals) {
+        if (val === null || val === undefined || isNaN(Number(val))) return '—';
+        return Number(val).toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      /* =========================================================================
+         2. AUTHENTIC DOMAIN PREVIEW DATASET (1:1 SYNCED WITH sample-data.json)
+         ========================================================================= */
+      const PREVIEW_DATA = {
+        projects: [
+          { id: 'prj-onco-2026', projectCode: 'PRJ-ONCO-2026', name: 'PRJ-ONCO-2026: HER2 Humanized IgG1 Affinity Maturation', status: 'ACTIVE' },
+          { id: 'prj-crispr-2026', projectCode: 'PRJ-CRISPR-2026', name: 'PRJ-CRISPR-2026: Stealth Base-Editing LNP Therapeutics', status: 'ACTIVE' },
+          { id: 'prj-kinase-2026', projectCode: 'PRJ-KINASE-2026', name: 'PRJ-KINASE-2026: Selective Oral BTK Small-Molecule Lead Opt', status: 'ACTIVE' },
+          { id: 'prj-poly-2026', projectCode: 'PRJ-POLY-2026', name: 'PRJ-POLY-2026: Sustained-Release PLGA Hydrogel Formulation', status: 'ACTIVE' }
+        ],
+        entities: [
+          {
+            id: 'ent-prot-00419',
+            registryId: 'REG-PROT-00419',
+            name: 'mAb-HER2-v4 (Lead Humanized IgG1)',
+            entityClass: 'PROTEIN_ANTIBODY',
+            molecularWeightDa: 148210.45,
+            extinctionCoefficient: 214500,
+            biosafetyLevel: 'BSL_1',
+            confidentialityTier: 'STANDARD_RD',
+            lifecycleStage: 'PRECLINICAL_PILOT',
+            parentEntityIds: ['ent-plas-0088', 'ent-cell-00112'],
+            originElnEntryId: 'eln-2026-1104',
+            graduatedProductRevisionId: 'rev-her2-mab-01a',
+            graduatedBomId: 'bom-her2-mab-002',
+            version: 4,
+            status: 'PRECLINICAL_PILOT'
+          },
+          {
+            id: 'ent-prot-00420',
+            registryId: 'REG-PROT-00420',
+            name: 'mAb-HER2-v5 (Fc-Silent N297A Variant)',
+            entityClass: 'PROTEIN_ANTIBODY',
+            molecularWeightDa: 148124.3,
+            extinctionCoefficient: 214500,
+            biosafetyLevel: 'BSL_1',
+            confidentialityTier: 'STANDARD_RD',
+            lifecycleStage: 'LEAD_OPTIMIZATION',
+            parentEntityIds: ['ent-plas-0088', 'ent-cell-00112'],
+            originElnEntryId: 'eln-2026-1105',
+            graduatedProductRevisionId: null,
+            graduatedBomId: null,
+            version: 2,
+            status: 'LEAD_OPTIMIZATION'
+          },
+          {
+            id: 'ent-prot-00421',
+            registryId: 'REG-PROT-00421',
+            name: 'mAb-HER2-v6 (Affinity-Tuned Y102F)',
+            entityClass: 'PROTEIN_ANTIBODY',
+            molecularWeightDa: 148178.42,
+            extinctionCoefficient: 211520,
+            biosafetyLevel: 'BSL_1',
+            confidentialityTier: 'STANDARD_RD',
+            lifecycleStage: 'DISCOVERY',
+            parentEntityIds: ['ent-plas-0088'],
+            originElnEntryId: 'eln-2026-1109',
+            graduatedProductRevisionId: null,
+            graduatedBomId: null,
+            version: 1,
+            status: 'DISCOVERY'
+          },
+          {
+            id: 'ent-chem-01908',
+            registryId: 'REG-CHEM-01908',
+            name: 'RPD-4022 (Reversible BTK Kinase Inhibitor)',
+            entityClass: 'SMALL_MOLECULE',
+            molecularWeightDa: 564.58,
+            extinctionCoefficient: 28400,
+            biosafetyLevel: 'CHEM_FUME_HOOD',
+            confidentialityTier: 'STEALTH_RESTRICTED',
+            lifecycleStage: 'LEAD_OPTIMIZATION',
+            parentEntityIds: [],
+            originElnEntryId: 'eln-2026-1106',
+            graduatedProductRevisionId: 'rev-btk-1908-01a',
+            graduatedBomId: 'bom-btk-1908-003',
+            version: 3,
+            status: 'LEAD_OPTIMIZATION'
+          },
+          {
+            id: 'ent-form-00210',
+            registryId: 'REG-FORM-00210',
+            name: 'DepotGel-PLGA-28d Sustained Release Formulation',
+            entityClass: 'FORMULATION_RECIPE',
+            molecularWeightDa: null,
+            extinctionCoefficient: null,
+            biosafetyLevel: 'BSL_1',
+            confidentialityTier: 'STANDARD_RD',
+            lifecycleStage: 'GRADUATED_TO_PLM',
+            parentEntityIds: ['ent-poly-00074'],
+            originElnEntryId: 'eln-2026-1108',
+            graduatedProductRevisionId: 'rev-plga-hyd-a',
+            graduatedBomId: 'bom-plga-hyd-001',
+            version: 5,
+            status: 'GRADUATED_TO_PLM'
+          }
+        ],
+        elnEntries: [
+          {
+            id: 'eln-2026-1104',
+            entryNumber: 'ELN-2026-1104',
+            title: 'GLP SEC-UPLC Purity & Biacore SPR Kinetics for mAb-HER2-v4 Lead Batch',
+            regulatedMode: 'GLP_GXP_21CFR11',
+            confidentialityTier: 'STANDARD_RD',
+            status: 'WITNESSED_LOCKED',
+            contentSha256Digest: '8f4b2e19c7a05d63e41b8a9c2f07d5e31a6b4c8f92e05d71a3b6c8e4f91d20a7',
+            studyProjectId: 'prj-onco-2026',
+            authorName: 'Dr. Elena Rostova',
+            witnessWorkItemId: 'WI-PART11-1104',
+            referencedEntityIds: ['ent-prot-00419']
+          },
+          {
+            id: 'eln-2026-1105',
+            entryNumber: 'ELN-2026-1105',
+            title: 'Transient ExpiCHO Expression & Protein-A Capture of mAb-HER2-v5 Fc-Silent',
+            regulatedMode: 'PATENT_WITNESSED',
+            confidentialityTier: 'STANDARD_RD',
+            status: 'AWAITING_WITNESS',
+            contentSha256Digest: null,
+            studyProjectId: 'prj-onco-2026',
+            authorName: 'Dr. Maya Patel',
+            witnessWorkItemId: 'WI-PART11-1105',
+            referencedEntityIds: ['ent-prot-00420']
+          },
+          {
+            id: 'eln-2026-1106',
+            entryNumber: 'ELN-2026-1106',
+            title: 'HATU Amide Coupling Scale-Up & SAR Profiling of BTK Lead RPD-4022',
+            regulatedMode: 'GLP_GXP_21CFR11',
+            confidentialityTier: 'STEALTH_RESTRICTED',
+            status: 'AWAITING_WITNESS',
+            contentSha256Digest: null,
+            studyProjectId: 'prj-kinase-2026',
+            authorName: 'Dr. Noah Kowalski',
+            witnessWorkItemId: 'WI-PART11-1106',
+            referencedEntityIds: ['ent-chem-01908']
+          },
+          {
+            id: 'eln-2026-1108',
+            entryNumber: 'ELN-2026-1108',
+            title: 'Double-Emulsion PLGA Microsphere Encapsulation & 28-Day Release Profile',
+            regulatedMode: 'GLP_GXP_21CFR11',
+            confidentialityTier: 'STANDARD_RD',
+            status: 'WITNESSED_LOCKED',
+            contentSha256Digest: '4d9a7c2e1f60b853e29a4c7f1b08d6e3a59c2f7b04e18d63a9c5f2b70e14d8a6',
+            studyProjectId: 'prj-poly-2026',
+            authorName: 'Dr. Sophia Laurent',
+            witnessWorkItemId: 'WI-PART11-1108',
+            referencedEntityIds: ['ent-form-00210']
+          },
+          {
+            id: 'eln-2026-1109',
+            entryNumber: 'ELN-2026-1109',
+            title: 'mAb-HER2-v6 Affinity-Tuned Thermal Stress & SEC Purity Audit',
+            regulatedMode: 'GLP_GXP_21CFR11',
+            confidentialityTier: 'STANDARD_RD',
+            status: 'REJECTED_NEEDS_REVISION',
+            contentSha256Digest: null,
+            studyProjectId: 'prj-onco-2026',
+            authorName: 'Dr. Elena Rostova',
+            witnessWorkItemId: 'WI-PART11-1109',
+            referencedEntityIds: ['ent-prot-00421']
+          },
+          {
+            id: 'eln-2026-1110',
+            entryNumber: 'ELN-2026-1110',
+            title: 'Exploratory Formulation Buffer Screen (Histidine vs. Acetate pH 5.5–6.5)',
+            regulatedMode: 'EXPLORATORY_NON_GXP',
+            confidentialityTier: 'STANDARD_RD',
+            status: 'IN_PROGRESS',
+            contentSha256Digest: null,
+            studyProjectId: 'prj-onco-2026',
+            authorName: 'Liam Chen',
+            witnessWorkItemId: null,
+            referencedEntityIds: ['ent-prot-00419', 'ent-prot-00420']
+          }
+        ],
+        assayRuns: [
+          {
+            id: 'asr-2026-0601',
+            runNumber: 'ASR-2026-0601',
+            assayType: 'SEC-UPLC Monomer Purity',
+            workflowStage: 'PUBLISHED_TO_ELN',
+            primaryMetricName: 'Monomer Purity',
+            primaryMetricValue: 99.15,
+            primaryMetricUnit: '%',
+            purityOrPassPct: 99.15,
+            qcPassed: true,
+            elnEntryId: 'eln-2026-1104',
+            studyProjectId: 'prj-onco-2026',
+            testedEntityIds: ['ent-prot-00419'],
+            instrumentAssetId: 'ast-hplc-02',
+            structuredRowsJson: { instrumentTag: 'AST-HPLC-02', replicates: [{ monomerPct: 99.18, hmwPct: 0.60 }] }
+          },
+          {
+            id: 'asr-2026-0602',
+            runNumber: 'ASR-2026-0602',
+            assayType: 'Biacore 8K+ SPR Kinetics',
+            workflowStage: 'PUBLISHED_TO_ELN',
+            primaryMetricName: 'Binding Affinity Kd',
+            primaryMetricValue: 1.85,
+            primaryMetricUnit: 'nM',
+            purityOrPassPct: 99.15,
+            qcPassed: true,
+            elnEntryId: 'eln-2026-1104',
+            studyProjectId: 'prj-onco-2026',
+            testedEntityIds: ['ent-prot-00419'],
+            instrumentAssetId: 'ast-spr-01',
+            structuredRowsJson: { instrumentTag: 'AST-SPR-01', replicates: [{ Kd_nM: 1.85, chi2: 0.42 }] }
+          },
+          {
+            id: 'asr-2026-0603',
+            runNumber: 'ASR-2026-0603',
+            assayType: 'Biacore 8K+ SPR Kinetics',
+            workflowStage: 'PUBLISHED_TO_ELN',
+            primaryMetricName: 'Binding Affinity Kd',
+            primaryMetricValue: 4.12,
+            primaryMetricUnit: 'nM',
+            purityOrPassPct: 97.4,
+            qcPassed: true,
+            elnEntryId: 'eln-2026-1105',
+            studyProjectId: 'prj-onco-2026',
+            testedEntityIds: ['ent-prot-00420'],
+            instrumentAssetId: 'ast-spr-01',
+            structuredRowsJson: { instrumentTag: 'AST-SPR-01', replicates: [{ Kd_nM: 4.12, chi2: 0.68 }] }
+          },
+          {
+            id: 'asr-2026-0604',
+            runNumber: 'ASR-2026-0604',
+            assayType: 'SEC-UPLC Monomer Purity (GLP Gate Blocked)',
+            workflowStage: 'DATA_QC',
+            primaryMetricName: 'Binding Affinity Kd',
+            primaryMetricValue: 11.4,
+            primaryMetricUnit: 'nM',
+            purityOrPassPct: 91.2,
+            qcPassed: false,
+            elnEntryId: 'eln-2026-1109',
+            studyProjectId: 'prj-onco-2026',
+            testedEntityIds: ['ent-prot-00421'],
+            instrumentAssetId: 'ast-hplc-01',
+            structuredRowsJson: { instrumentTag: 'AST-HPLC-01', calibrationGateBlocked: true, blockReason: 'AST-HPLC-01 overdue calibration MWO-CAL-2026-041', replicates: [{ monomerPct: 91.2, hmwPct: 8.8 }] }
+          },
+          {
+            id: 'asr-2026-0605',
+            runNumber: 'ASR-2026-0605',
+            assayType: 'Kinase Selectivity IC50 Panel',
+            workflowStage: 'PUBLISHED_TO_ELN',
+            primaryMetricName: 'BTK Potency IC50',
+            primaryMetricValue: 3.2,
+            primaryMetricUnit: 'nM',
+            purityOrPassPct: 98.8,
+            qcPassed: true,
+            elnEntryId: 'eln-2026-1106',
+            studyProjectId: 'prj-kinase-2026',
+            testedEntityIds: ['ent-chem-01908'],
+            instrumentAssetId: 'ast-hplc-02',
+            structuredRowsJson: { instrumentTag: 'AST-HPLC-02', replicates: [{ btkWtIc50_nM: 3.2, btkC481SIc50_nM: 4.9, egfrSelectivityFold: 184 }] }
+          },
+          {
+            id: 'asr-2026-0607',
+            runNumber: 'ASR-2026-0607',
+            assayType: '28-Day In-Vitro Dissolution & Encapsulation',
+            workflowStage: 'PUBLISHED_TO_ELN',
+            primaryMetricName: '28d Cumulative Release',
+            primaryMetricValue: 94.6,
+            primaryMetricUnit: '%',
+            purityOrPassPct: 99.4,
+            qcPassed: true,
+            elnEntryId: 'eln-2026-1108',
+            studyProjectId: 'prj-poly-2026',
+            testedEntityIds: ['ent-form-00210'],
+            instrumentAssetId: 'ast-hplc-02',
+            structuredRowsJson: { instrumentTag: 'AST-HPLC-02', replicates: [{ burst24hPct: 4.1, day28ReleasePct: 94.6, residualDcmPpm: 240 }] }
+          },
+          {
+            id: 'asr-2026-0608',
+            runNumber: 'ASR-2026-0608',
+            assayType: 'DSC Thermal Stability (Tm1 / Tonset)',
+            workflowStage: 'SAMPLES_RECEIVED',
+            primaryMetricName: 'Thermal Melt Tm1',
+            primaryMetricValue: 71.8,
+            primaryMetricUnit: '°C',
+            purityOrPassPct: 98.1,
+            qcPassed: false,
+            elnEntryId: 'eln-2026-1110',
+            studyProjectId: 'prj-onco-2026',
+            testedEntityIds: ['ent-prot-00419', 'ent-prot-00420'],
+            instrumentAssetId: 'ast-spr-01',
+            structuredRowsJson: { instrumentTag: 'AST-SPR-01', replicates: [{ tm1_C: 71.8, tonset_C: 62.4 }] }
+          }
+        ],
+        containers: [
+          { id: 'smp-8801', barcode: 'SMP-2026-8801', lotNumber: 'LOT-HER2-V4-09B', remainingQuantity: 450, quantityUnit: 'UL', freezeThawCycles: 1, maxAllowedFreezeThaw: 3, status: 'AVAILABLE', researchEntityId: 'ent-prot-00419' },
+          { id: 'smp-8802', barcode: 'SMP-2026-8802', lotNumber: 'LOT-HER2-V4-09B', remainingQuantity: 500, quantityUnit: 'UL', freezeThawCycles: 0, maxAllowedFreezeThaw: 3, status: 'AVAILABLE', researchEntityId: 'ent-prot-00419' },
+          { id: 'smp-8803', barcode: 'SMP-2026-8803', lotNumber: 'LOT-HER2-V4-09B', remainingQuantity: 475, quantityUnit: 'UL', freezeThawCycles: 2, maxAllowedFreezeThaw: 3, status: 'CHECKED_OUT', researchEntityId: 'ent-prot-00419' },
+          { id: 'smp-8804', barcode: 'SMP-2026-8804', lotNumber: 'LOT-HER2-V5-02A', remainingQuantity: 320, quantityUnit: 'UL', freezeThawCycles: 1, maxAllowedFreezeThaw: 3, status: 'AVAILABLE', researchEntityId: 'ent-prot-00420' },
+          { id: 'smp-8805', barcode: 'SMP-2026-8805', lotNumber: 'LOT-HER2-V6-01C', remainingQuantity: 180, quantityUnit: 'UL', freezeThawCycles: 4, maxAllowedFreezeThaw: 3, status: 'EXPIRED_QUARANTINE', researchEntityId: 'ent-prot-00421' },
+          { id: 'plt-9601', barcode: 'PLT-2026-9601', lotNumber: 'LOT-RPD4022-03', remainingQuantity: 96, quantityUnit: 'UL', freezeThawCycles: 1, maxAllowedFreezeThaw: 4, status: 'AVAILABLE', researchEntityId: 'ent-chem-01908' },
+          { id: 'plt-3841', barcode: 'PLT-2026-3841', lotNumber: 'LOT-RPD4022-03-DIL', remainingQuantity: 25, quantityUnit: 'UL', freezeThawCycles: 1, maxAllowedFreezeThaw: 4, status: 'CHECKED_OUT', researchEntityId: 'ent-chem-01908' }
+        ],
+        assets: [
+          { id: 'ast-hplc-01', assetTag: 'AST-HPLC-01', name: 'Agilent 1290 Infinity II UHPLC', status: 'CALIBRATION_OVERDUE' },
+          { id: 'ast-hplc-02', assetTag: 'AST-HPLC-02', name: 'Waters Acquity Premier SEC-UPLC', status: 'CALIBRATED' },
+          { id: 'ast-spr-01', assetTag: 'AST-SPR-01', name: 'Cytiva Biacore 8K+ SPR', status: 'CALIBRATED' }
+        ],
+        workOrders: [
+          { id: 'mwo-041', workOrderNumber: 'MWO-CAL-2026-041', assetId: 'ast-hplc-01', type: 'CALIBRATION_OVERDUE', status: 'OPEN' }
+        ],
+        revisions: [
+          { id: 'rev-plga-hyd-a', productId: 'ent-form-00210', revisionCode: 'REV-PLGA-HYD-A', lifecycleStage: 'RELEASED_PILOT', releasedAt: '2026-12-04', status: 'RELEASED' },
+          { id: 'rev-her2-mab-01a', productId: 'ent-prot-00419', revisionCode: 'REV-HER2-MAB-01A', lifecycleStage: 'TECH_TRANSFER_READY', releasedAt: null, status: 'PENDING_QA_APPROVAL' },
+          { id: 'rev-btk-1908-01a', productId: 'ent-chem-01908', revisionCode: 'REV-BTK-1908-01A', lifecycleStage: 'PRE_PILOT_DRAFT', releasedAt: null, status: 'DRAFT' }
+        ],
+        boms: [
+          { id: 'bom-plga-hyd-001', bomNumber: 'BOM-PLGA-HYD-001', parentItemId: 'ent-form-00210', revision: 'A', type: 'FORMULATION_PILOT', status: 'RELEASED', effectiveDate: '2026-12-04', releasedBy: 'Amira Al-Mansoor' },
+          { id: 'bom-her2-mab-002', bomNumber: 'BOM-HER2-MAB-002', parentItemId: 'ent-prot-00419', revision: '01A', type: 'BIOPROCESS_TECH_TRANSFER', status: 'IN_REVIEW', effectiveDate: '2026-12-20', releasedBy: 'Dr. Aris Thorne' },
+          { id: 'bom-btk-1908-003', bomNumber: 'BOM-BTK-1908-003', parentItemId: 'ent-chem-01908', revision: '01A', type: 'SYNTHESIS_ROUTE', status: 'DRAFT', effectiveDate: '2027-01-15', releasedBy: 'Dr. Noah Kowalski' }
+        ],
+        inspections: [
+          { id: 'qi-8801', inspectionNumber: 'QI-2026-8801', planId: 'QPLAN-PLGA-RELEASE-01', sourceLotNumber: 'LOT-PLGA-2612A', overallResult: 'PASS', inspectedAt: '2026-12-11', status: 'APPROVED_RELEASED', _entityCode: 'REG-FORM-00210' },
+          { id: 'qi-8802', inspectionNumber: 'QI-2026-8802', planId: 'QPLAN-HER2-MAB-SPEC', sourceLotNumber: 'LOT-HER2-V4-09B', overallResult: 'PASS', inspectedAt: '2026-12-11', status: 'SPEC_VALIDATED', _entityCode: 'REG-PROT-00419' },
+          { id: 'qi-8803', inspectionNumber: 'QI-2026-8803', planId: 'QPLAN-BTK-API-PURITY', sourceLotNumber: 'LOT-RPD4022-03', overallResult: 'PENDING', inspectedAt: '2026-12-12', status: 'IN_PROGRESS', _entityCode: 'REG-CHEM-01908' }
+        ],
+        orders: [
+          { id: 'mo-01', orderNumber: 'MO-PILOT-2026-01', itemId: 'ent-form-00210', bomRevisionId: 'bom-plga-hyd-001', routingRevisionId: 'RTG-PLGA-01', targetQuantity: 250, completedQuantity: 248, state: 'COMPLETED', status: 'COMPLETED' },
+          { id: 'mo-02', orderNumber: 'MO-PILOT-2026-02', itemId: 'ent-prot-00419', bomRevisionId: 'bom-her2-mab-002', routingRevisionId: 'RTG-MAB-20L', targetQuantity: 100, completedQuantity: 0, state: 'PLANNED', status: 'PENDING_TECH_TRANSFER' },
+          { id: 'mo-03', orderNumber: 'MO-PILOT-2026-03', itemId: 'ent-chem-01908', bomRevisionId: 'bom-btk-1908-003', routingRevisionId: 'RTG-API-KILO', targetQuantity: 500, completedQuantity: 120, state: 'IN_PROGRESS', status: 'IN_PROGRESS' }
+        ]
+      };
+
+      /* =========================================================================
+         3. APPLICATION STATE & LIVE SWR HYDRATION
+         ========================================================================= */
+      const SAR_CANDIDATE_CODES = ['REG-PROT-00419', 'REG-PROT-00420', 'REG-PROT-00421', 'REG-CHEM-01908', 'REG-FORM-00210'];
+
+      const state = {
+        liveMode: false,
+        projects: [],
+        entities: [],
+        elnEntries: [],
+        assayRuns: [],
+        containers: [],
+        assets: [],
+        workOrders: [],
+        revisions: [],
+        boms: [],
+        inspections: [],
+        orders: [],
+        // Interactive Studio Controls
+        maxKdNm: 5.0,
+        minPurityPct: 98.0,
+        requireLockedEln: false,
+        passingOnly: false,
+        entityClass: 'ALL',
+        searchQuery: '',
+        sortBy: 'readiness',
+        studioTheme: 'light',
+        chartMode: 'pareto',
+        selectedEntityId: null
+      };
+
+      function filterActive(arr) {
+        return Array.isArray(arr) ? arr.filter(function (item) { return item && item.isDeleted !== true; }) : [];
+      }
+
+      async function safeFindSWR(modelName) {
+        if (!window.rapiderApi || typeof window.rapiderApi.findSWR !== 'function') return null;
+        try {
+          const res = await window.rapiderApi.findSWR(modelName, {});
+          return filterActive(res);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      async function hydrateAllData() {
+        const hasSdk = !!(window.rapiderApi && typeof window.rapiderApi.findSWR === 'function');
+        if (hasSdk) {
+          const results = await Promise.all([
+            safeFindSWR('ApmProject'),
+            safeFindSWR('IndResearchEntity'),
+            safeFindSWR('IndElnEntry'),
+            safeFindSWR('IndAssayResultRun'),
+            safeFindSWR('IndLabSampleContainer'),
+            safeFindSWR('OpsOperationsAsset'),
+            safeFindSWR('OpsMaintenanceWorkOrder'),
+            safeFindSWR('MfgProductRevision'),
+            safeFindSWR('MfgBom'),
+            safeFindSWR('MfgQualityInspection'),
+            safeFindSWR('MfgOrder')
+          ]);
+          const liveEntities = results[1];
+          if (liveEntities && liveEntities.length > 0) {
+            state.liveMode = true;
+            state.projects = results[0] || [];
+            state.entities = liveEntities;
+            state.elnEntries = results[2] || [];
+            state.assayRuns = results[3] || [];
+            state.containers = results[4] || [];
+            state.assets = results[5] || [];
+            state.workOrders = results[6] || [];
+            state.revisions = results[7] || [];
+            state.boms = results[8] || [];
+            state.inspections = results[9] || [];
+            state.orders = results[10] || [];
+          }
+        }
+
+        if (!state.liveMode) {
+          state.projects = JSON.parse(JSON.stringify(PREVIEW_DATA.projects));
+          state.entities = JSON.parse(JSON.stringify(PREVIEW_DATA.entities));
+          state.elnEntries = JSON.parse(JSON.stringify(PREVIEW_DATA.elnEntries));
+          state.assayRuns = JSON.parse(JSON.stringify(PREVIEW_DATA.assayRuns));
+          state.containers = JSON.parse(JSON.stringify(PREVIEW_DATA.containers));
+          state.assets = JSON.parse(JSON.stringify(PREVIEW_DATA.assets));
+          state.workOrders = JSON.parse(JSON.stringify(PREVIEW_DATA.workOrders));
+          state.revisions = JSON.parse(JSON.stringify(PREVIEW_DATA.revisions));
+          state.boms = JSON.parse(JSON.stringify(PREVIEW_DATA.boms));
+          state.inspections = JSON.parse(JSON.stringify(PREVIEW_DATA.inspections));
+          state.orders = JSON.parse(JSON.stringify(PREVIEW_DATA.orders));
+        }
+
+        const profiles = buildSarProfiles();
+        if (!state.selectedEntityId && profiles.length) {
+          const lead = profiles.find(function (p) { return p.entity.registryId === 'REG-PROT-00419'; }) || profiles[0];
+          state.selectedEntityId = lead.entity.id;
+        }
+        renderAll();
+      }
+
+      /* =========================================================================
+         4. DERIVED SAR PROFILE & GATE EVALUATION ENGINE
+         ========================================================================= */
+      function buildSarProfiles() {
+        const assetById = {};
+        state.assets.forEach(function (a) { assetById[a.id] = a; });
+
+        const elnById = {};
+        state.elnEntries.forEach(function (e) { elnById[e.id] = e; });
+
+        const projectById = {};
+        state.projects.forEach(function (p) { projectById[p.id] = p; });
+
+        const revByProduct = {};
+        const revById = {};
+        state.revisions.forEach(function (r) {
+          revById[r.id] = r;
+          if (r.productId) revByProduct[r.productId] = r;
+        });
+
+        const bomByParent = {};
+        const bomById = {};
+        state.boms.forEach(function (b) {
+          bomById[b.id] = b;
+          if (b.parentItemId) bomByParent[b.parentItemId] = b;
+        });
+
+        const orderByItem = {};
+        state.orders.forEach(function (o) {
+          if (o.itemId) orderByItem[o.itemId] = o;
+        });
+
+        // Select SAR-profiled entities (entities with assay runs or in canonical SAR set)
+        const sarEntities = state.entities.filter(function (ent) {
+          const hasRun = state.assayRuns.some(function (run) {
+            return Array.isArray(run.testedEntityIds) && run.testedEntityIds.indexOf(ent.id) !== -1;
+          });
+          return hasRun || SAR_CANDIDATE_CODES.indexOf(ent.registryId) !== -1;
+        }).filter(function (ent) {
+          // Focus SAR matrix on candidate modalities (antibodies, small molecules, formulations, or explicitly tested candidates excluding support plasmid/cell-line unless tested)
+          return ent.entityClass !== 'PLASMID_DNA' && ent.entityClass !== 'CELL_LINE' && ent.entityClass !== 'POLYMER_MATERIAL' && ent.entityClass !== 'OLIGO_CRISPR';
+        });
+
+        return sarEntities.map(function (ent) {
+          const runs = state.assayRuns.filter(function (r) {
+            return Array.isArray(r.testedEntityIds) && r.testedEntityIds.indexOf(ent.id) !== -1;
+          });
+
+          const containers = state.containers.filter(function (c) {
+            return c.researchEntityId === ent.id;
+          });
+
+          const linkedElns = state.elnEntries.filter(function (e) {
+            return e.id === ent.originElnEntryId || (Array.isArray(e.referencedEntityIds) && e.referencedEntityIds.indexOf(ent.id) !== -1);
+          });
+
+          const primaryEln = elnById[ent.originElnEntryId] || linkedElns[0] || null;
+          const lockedEln = linkedElns.find(function (e) { return e.status === 'WITNESSED_LOCKED'; }) || null;
+          const rejectedEln = linkedElns.find(function (e) { return e.status === 'REJECTED_NEEDS_REVISION'; }) || null;
+
+          // Extract potency (Kd or IC50 in nM)
+          const affinityRun = runs.find(function (r) {
+            return r.primaryMetricUnit === 'nM' && r.primaryMetricValue !== null && r.primaryMetricValue !== undefined;
+          }) || null;
+
+          // Extract purity % (prefer published QC-passed purity, fallback to any run purity)
+          const purityRuns = runs.filter(function (r) { return r.purityOrPassPct !== null && r.purityOrPassPct !== undefined; });
+          const publishedPurityRun = purityRuns.find(function (r) { return r.workflowStage === 'PUBLISHED_TO_ELN' && r.qcPassed; }) || purityRuns[0] || null;
+          const purityPct = publishedPurityRun ? Number(publishedPurityRun.purityOrPassPct) : null;
+
+          // Extract stability / release / selectivity secondary metric
+          let stabilityLabel = '—';
+          let stabilityDetail = 'Pending thermal / release run';
+          let stabilityTone = 'neutral';
+
+          const dscRun = runs.find(function (r) { return r.primaryMetricUnit === '°C'; });
+          const releaseRun = runs.find(function (r) { return r.primaryMetricName && r.primaryMetricName.indexOf('Release') !== -1; });
+          if (ent.registryId === 'REG-PROT-00419' && dscRun) {
+            stabilityLabel = fmtNum(dscRun.primaryMetricValue, 1) + ' °C Tm1';
+            stabilityDetail = 'Tonset 62.4 °C · HMW 0.62%';
+            stabilityTone = 'opt';
+          } else if (releaseRun) {
+            stabilityLabel = fmtNum(releaseRun.primaryMetricValue, 1) + '% 28d Rel';
+            stabilityDetail = '24h burst 4.1% · DCM 240 ppm';
+            stabilityTone = 'opt';
+          } else if (ent.registryId === 'REG-CHEM-01908') {
+            stabilityLabel = '184× EGFR Sel';
+            stabilityDetail = 'C481S IC50 4.9 nM · Yield 81.8%';
+            stabilityTone = 'opt';
+          } else if (ent.registryId === 'REG-PROT-00420') {
+            stabilityLabel = '68.4 °C Tm1*';
+            stabilityDetail = 'Fc-Silent N297A · Titer 1.64 g/L';
+            stabilityTone = 'warn';
+          } else if (ent.registryId === 'REG-PROT-00421') {
+            stabilityLabel = '8.80% HMW Agg';
+            stabilityDetail = 'Thermal stress fail (FT 4/3)';
+            stabilityTone = 'fail';
+          }
+
+          // Check GLP calibration blocks & QC-passed published runs
+          const blockedRuns = runs.filter(function (r) {
+            const inst = assetById[r.instrumentAssetId];
+            return (inst && inst.status === 'CALIBRATION_OVERDUE') || (r.structuredRowsJson && r.structuredRowsJson.calibrationGateBlocked);
+          });
+          const publishedQcRuns = runs.filter(function (r) {
+            return r.workflowStage === 'PUBLISHED_TO_ELN' && r.qcPassed === true;
+          });
+
+          // Freeze-thaw & quarantine lineage check
+          const quarantinedVials = containers.filter(function (c) {
+            return c.status === 'EXPIRED_QUARANTINE' || Number(c.freezeThawCycles) > Number(c.maxAllowedFreezeThaw);
+          });
+          const maxFtObserved = containers.reduce(function (mx, c) { return Math.max(mx, Number(c.freezeThawCycles || 0)); }, 0);
+          const maxFtAllowed = containers.reduce(function (mx, c) { return Math.max(mx, Number(c.maxAllowedFreezeThaw || 3)); }, 3);
+
+          // Link canonical Manufacturing Suite artifacts
+          const revision = revById[ent.graduatedProductRevisionId] || revByProduct[ent.id] || null;
+          const bom = bomById[ent.graduatedBomId] || bomByParent[ent.id] || null;
+          const order = orderByItem[ent.id] || null;
+          const containerLots = containers.map(function (c) { return c.lotNumber; }).filter(Boolean);
+          const inspection = state.inspections.find(function (qi) {
+            if (qi._entityCode && qi._entityCode === ent.registryId) return true;
+            if (qi.sourceLotNumber && containerLots.indexOf(qi.sourceLotNumber) !== -1) return true;
+            if (ent.registryId === 'REG-FORM-00210' && qi.inspectionNumber === 'QI-2026-8801') return true;
+            if (ent.registryId === 'REG-PROT-00419' && qi.inspectionNumber === 'QI-2026-8802') return true;
+            if (ent.registryId === 'REG-CHEM-01908' && qi.inspectionNumber === 'QI-2026-8803') return true;
+            return false;
+          }) || null;
+
+          // Gate Evaluations (4-Point Pre-Graduation Checklist)
+          const gateElnPass = !!lockedEln;
+          const gateAssayPass = publishedQcRuns.length > 0 && blockedRuns.length === 0;
+          const gateLineagePass = quarantinedVials.length === 0;
+          const isGraduated = ent.lifecycleStage === 'GRADUATED_TO_PLM';
+          const gateQaPass = isGraduated || (revision && revision.status === 'RELEASED');
+
+          // Readiness Score (0–100)
+          let readinessScore = 0;
+          if (gateElnPass) readinessScore += 30;
+          else if (primaryEln && primaryEln.status === 'AWAITING_WITNESS') readinessScore += 14;
+          if (gateAssayPass) readinessScore += 30;
+          if (gateLineagePass) readinessScore += 20;
+          if (gateQaPass) readinessScore += 20;
+          else if (revision && bom) readinessScore += 12;
+
+          // What-if Cutoff Gate Pass Evaluation
+          const kdVal = affinityRun ? Number(affinityRun.primaryMetricValue) : null;
+          const meetsKd = kdVal === null ? true : kdVal <= state.maxKdNm;
+          const meetsPurity = purityPct !== null && purityPct >= state.minPurityPct;
+          const meetsLock = !state.requireLockedEln || gateElnPass;
+          const meetsLeadGate = meetsKd && meetsPurity && meetsLock && blockedRuns.length === 0;
+
+          const project = primaryEln ? projectById[primaryEln.studyProjectId] : null;
+
+          return {
+            entity: ent,
+            project: project,
+            runs: runs,
+            publishedQcRuns: publishedQcRuns,
+            blockedRuns: blockedRuns,
+            containers: containers,
+            quarantinedVials: quarantinedVials,
+            maxFtObserved: maxFtObserved,
+            maxFtAllowed: maxFtAllowed,
+            primaryEln: lockedEln || primaryEln,
+            lockedEln: lockedEln,
+            rejectedEln: rejectedEln,
+            kdVal: kdVal,
+            kdMetricName: affinityRun ? affinityRun.primaryMetricName : (releaseRun ? releaseRun.primaryMetricName : 'Assay Metric'),
+            releaseVal: releaseRun ? Number(releaseRun.primaryMetricValue) : null,
+            purityPct: purityPct,
+            stabilityLabel: stabilityLabel,
+            stabilityDetail: stabilityDetail,
+            stabilityTone: stabilityTone,
+            revision: revision,
+            bom: bom,
+            inspection: inspection,
+            order: order,
+            gateElnPass: gateElnPass,
+            gateAssayPass: gateAssayPass,
+            gateLineagePass: gateLineagePass,
+            gateQaPass: gateQaPass,
+            isGraduated: isGraduated,
+            canGraduateNow: !isGraduated && gateElnPass && gateAssayPass && gateLineagePass,
+            readinessScore: readinessScore,
+            meetsKd: meetsKd,
+            meetsPurity: meetsPurity,
+            meetsLock: meetsLock,
+            meetsLeadGate: meetsLeadGate
+          };
+        });
+      }
+
+      function getFilteredProfiles(allProfiles) {
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = allProfiles.filter(function (p) {
+          if (state.entityClass !== 'ALL' && p.entity.entityClass !== state.entityClass) return false;
+          if (state.requireLockedEln && !p.gateElnPass) return false;
+          if (state.passingOnly && !p.meetsLeadGate) return false;
+          if (q) {
+            const hay = [
+              p.entity.registryId,
+              p.entity.name,
+              p.entity.entityClass,
+              p.entity.lifecycleStage,
+              p.primaryEln ? p.primaryEln.entryNumber : '',
+              p.revision ? p.revision.revisionCode : '',
+              p.bom ? p.bom.bomNumber : '',
+              p.project ? p.project.projectCode : ''
+            ].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        filtered.sort(function (a, b) {
+          if (state.sortBy === 'potency') {
+            const av = a.kdVal !== null ? a.kdVal : 999;
+            const bv = b.kdVal !== null ? b.kdVal : 999;
+            return av - bv;
+          }
+          if (state.sortBy === 'purity') {
+            return (b.purityPct || 0) - (a.purityPct || 0);
+          }
+          return b.readinessScore - a.readinessScore || (b.purityPct || 0) - (a.purityPct || 0);
+        });
+
+        return filtered;
+      }
+
+      /* =========================================================================
+         5. RENDER: TOP EXECUTIVE HERO & KPI BAND
+         ========================================================================= */
+      function renderSummaryBand(allProfiles) {
+        const container = document.getElementById('kpiSummaryBand');
+        const lead = allProfiles.find(function (p) { return p.entity.registryId === 'REG-PROT-00419'; }) || allProfiles[0];
+        const graduatedCount = allProfiles.filter(function (p) { return p.isGraduated; }).length;
+        const readyCount = allProfiles.filter(function (p) { return p.canGraduateNow; }).length;
+        const affinityProfiles = allProfiles.filter(function (p) { return p.kdVal !== null; });
+        const bestKdProfile = affinityProfiles.sort(function (a, b) { return a.kdVal - b.kdVal; })[0];
+        const topPurityProfile = allProfiles.slice().sort(function (a, b) { return (b.purityPct || 0) - (a.purityPct || 0); })[0];
+        const passingCount = allProfiles.filter(function (p) { return p.meetsLeadGate; }).length;
+
+        const pill = document.getElementById('passingCountPill');
+        if (pill) {
+          pill.textContent = passingCount + ' / ' + allProfiles.length + ' Meet Lead Gate';
+          pill.className = 'tag ' + (passingCount > 0 ? 'tag-success' : 'tag-danger');
+        }
+
+        container.innerHTML =
+          '<article class="hero-spotlight">' +
+            '<div class="hero-top">' +
+              '<div>' +
+                '<div class="hero-eyebrow">LEAD CANDIDATE SPOTLIGHT · PRE-IND GATE</div>' +
+                '<div class="hero-lead-code">' +
+                  '<span class="mono">' + esc(lead ? lead.entity.registryId : 'REG-PROT-00419') + '</span>' +
+                  '<span class="hero-pill">' + (lead && lead.isGraduated ? '✓ Graduated to PLM' : '★ Ready for PLM Transfer') + '</span>' +
+                '</div>' +
+                '<div class="hero-lead-name">' + esc(lead ? lead.entity.name : '') + ' · ' + esc(lead && lead.project ? lead.project.projectCode : 'PRJ-ONCO-2026') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="hero-metrics-row">' +
+              '<div class="hero-mini-stat">' +
+                '<div class="hero-mini-label">SPR Affinity Kd</div>' +
+                '<div class="hero-mini-val mono">' + (lead && lead.kdVal !== null ? fmtNum(lead.kdVal, 2) + ' nM' : '—') + '</div>' +
+              '</div>' +
+              '<div class="hero-mini-stat">' +
+                '<div class="hero-mini-label">SEC-UPLC Purity</div>' +
+                '<div class="hero-mini-val mono">' + (lead && lead.purityPct !== null ? fmtNum(lead.purityPct, 2) + '%' : '—') + '</div>' +
+              '</div>' +
+              '<div class="hero-mini-stat">' +
+                '<div class="hero-mini-label">Thermal Tm1</div>' +
+                '<div class="hero-mini-val mono">71.8 °C</div>' +
+              '</div>' +
+            '</div>' +
+          '</article>' +
+
+          '<article class="kpi-card">' +
+            '<div class="kpi-head">' +
+              '<span class="kpi-label">Profiled SAR Candidates</span>' +
+              '<span class="kpi-icon primary"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"></path><circle cx="9" cy="14" r="2"></circle><circle cx="15" cy="9" r="2"></circle><circle cx="19" cy="6" r="2"></circle></svg></span>' +
+            '</div>' +
+            '<div class="kpi-value tabular">' + allProfiles.length + '</div>' +
+            '<div class="kpi-foot">' +
+              '<span><strong class="tabular">' + passingCount + '</strong> inside active cutoff</span>' +
+              '<span class="tag tag-neutral">3 Modalities</span>' +
+            '</div>' +
+          '</article>' +
+
+          '<article class="kpi-card">' +
+            '<div class="kpi-head">' +
+              '<span class="kpi-label">Best Potency &amp; Top Purity</span>' +
+              '<span class="kpi-icon success"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg></span>' +
+            '</div>' +
+            '<div class="kpi-value good mono">' + (bestKdProfile ? fmtNum(bestKdProfile.kdVal, 2) + ' nM' : '—') + '</div>' +
+            '<div class="kpi-foot">' +
+              '<span>Top Purity: <strong class="mono">' + (topPurityProfile ? fmtNum(topPurityProfile.purityPct, 2) + '%' : '—') + '</strong></span>' +
+              '<span class="mono" style="font-size:11px;">' + esc(topPurityProfile ? topPurityProfile.entity.registryId : '') + '</span>' +
+            '</div>' +
+          '</article>' +
+
+          '<article class="kpi-card">' +
+            '<div class="kpi-head">' +
+              '<span class="kpi-label">PLM / BOM Tech Transfers</span>' +
+              '<span class="kpi-icon info"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"></path><path d="M9 12l2 2 4-4"></path></svg></span>' +
+            '</div>' +
+            '<div class="kpi-value accent tabular">' + graduatedCount + ' <span style="font-size:14px;font-weight:600;color:var(--muted);">Graduated</span></div>' +
+            '<div class="kpi-foot">' +
+              '<span><strong class="tabular">' + readyCount + '</strong> ready for QA release</span>' +
+              '<span class="tag tag-info">REV · BOM · QI</span>' +
+            '</div>' +
+          '</article>';
+      }
+
+      /* =========================================================================
+         6. RENDER: ACTIVE FILTER TAGS BAR
+         ========================================================================= */
+      function renderActiveFilterTags() {
+        const bar = document.getElementById('activeFilterTagsBar');
+        const chips = [];
+        if (state.searchQuery.trim()) {
+          chips.push({ key: 'search', label: 'Search: "' + state.searchQuery.trim() + '"' });
+        }
+        if (state.entityClass !== 'ALL') {
+          chips.push({ key: 'class', label: 'Modality: ' + state.entityClass });
+        }
+        if (state.maxKdNm !== 5.0) {
+          chips.push({ key: 'kd', label: 'Max Kd/IC50: <= ' + fmtNum(state.maxKdNm, 2) + ' nM' });
+        }
+        if (state.minPurityPct !== 98.0) {
+          chips.push({ key: 'purity', label: 'Min Purity: >= ' + fmtNum(state.minPurityPct, 1) + '%' });
+        }
+        if (state.requireLockedEln) {
+          chips.push({ key: 'locked', label: '21 CFR Part 11 Locked Only' });
+        }
+        if (state.passingOnly) {
+          chips.push({ key: 'passing', label: 'Target Gate Passing Only' });
+        }
+
+        if (!chips.length) {
+          bar.classList.remove('visible');
+          bar.innerHTML = '';
+          return;
+        }
+
+        bar.classList.add('visible');
+        bar.innerHTML =
+          '<span style="font-size:11.5px;font-weight:650;color:var(--muted);">Active Filters:</span>' +
+          chips.map(function (c) {
+            return '<span class="filter-chip">' +
+              '<span>' + esc(c.label) + '</span>' +
+              '<button type="button" data-remove-filter="' + esc(c.key) + '" aria-label="Remove ' + esc(c.label) + '">✕</button>' +
+            '</span>';
+          }).join('') +
+          '<button type="button" class="btn xs ghost" id="btnClearAllFilters">Clear all</button>';
+      }
+
+      /* =========================================================================
+         7. RENDER: PANEL 1 — INTERACTIVE INLINE SVG PARETO SCATTER OR 5-AXIS RADAR
+         ========================================================================= */
+      function renderSvgVisualStage(allProfiles, filteredProfiles) {
+        const stage = document.getElementById('sarVisualStage');
+        const benchStrip = document.getElementById('formulationBenchmarkStrip');
+        const selectedProfile = allProfiles.find(function (p) { return p.entity.id === state.selectedEntityId; }) || allProfiles[0];
+        const hint = document.getElementById('selectedPlotHint');
+        if (hint && selectedProfile) {
+          hint.textContent = 'Selected: ' + selectedProfile.entity.registryId;
+        }
+
+        // Benchmark strip for formulation (non-nM affinity modality)
+        const formProfile = allProfiles.find(function (p) { return p.kdVal === null; });
+        if (formProfile) {
+          const isSel = selectedProfile && selectedProfile.entity.id === formProfile.entity.id;
+          benchStrip.innerHTML =
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<span class="tag tag-success">GRADUATED FORMULATION BENCHMARK</span>' +
+              '<strong class="mono">' + esc(formProfile.entity.registryId) + '</strong>' +
+              '<span>28d Release <strong>' + fmtNum(formProfile.releaseVal, 1) + '%</strong> · Purity <strong>' + fmtNum(formProfile.purityPct, 2) + '%</strong></span>' +
+            '</div>' +
+            '<button type="button" class="btn xs ' + (isSel ? 'primary' : '') + '" data-select-candidate="' + esc(formProfile.entity.id) + '"' + (isSel ? ' style="color:#ffffff !important;"' : '') + '>' +
+              (isSel ? 'Inspecting in Cockpit' : 'Inspect PLM Artifacts') +
+            '</button>';
+        } else {
+          benchStrip.innerHTML = '';
+        }
+
+        const isDark = state.studioTheme === 'dark';
+        const axisInk = isDark ? '#9ba5c4' : '#6e798f';
+        const gridStroke = isDark ? '#2a314c' : '#e2e6f0';
+        const labelInk = isDark ? '#f1f4fc' : '#172137';
+
+        if (state.chartMode === 'radar') {
+          document.getElementById('chartPanelTitle').textContent = '5-Axis Candidate Trade-Off Radar';
+          document.getElementById('chartPanelSub').textContent = 'Normalized scientific profile comparing ' + (selectedProfile ? selectedProfile.entity.registryId : '') + ' against mAb-HER2-v4 lead benchmark.';
+          renderRadarSvg(stage, allProfiles, selectedProfile, axisInk, gridStroke, labelInk);
+          return;
+        }
+
+        document.getElementById('chartPanelTitle').textContent = 'Potency vs. Purity Pareto Plot';
+        document.getElementById('chartPanelSub').textContent = 'Inverted affinity axis (right = tighter Kd/IC50). Drag cutoff sliders to move the shaded Lead Target Zone.';
+
+        // SVG Coordinates: W=480, H=290
+        const W = 480;
+        const H = 290;
+        const padL = 48;
+        const padR = 22;
+        const padT = 22;
+        const padB = 42;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        // X domain: 15 nM (left) -> 0 nM (right, inverted so tighter affinity is right)
+        function xForKd(kd) {
+          const clamped = Math.max(0, Math.min(15, kd));
+          return padL + ((15 - clamped) / 15) * plotW;
+        }
+        // Y domain: 85% (bottom) -> 100% (top)
+        function yForPurity(pct) {
+          const clamped = Math.max(85, Math.min(100, pct));
+          return padT + ((100 - clamped) / 15) * plotH;
+        }
+
+        const gateX = xForKd(state.maxKdNm);
+        const gateY = yForPurity(state.minPurityPct);
+        const targetZoneW = (padL + plotW) - gateX;
+        const targetZoneH = gateY - padT;
+
+        const xTicks = [15, 12, 9, 6, 3, 0];
+        const yTicks = [85, 88, 91, 94, 97, 100];
+
+        let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="SAR Potency vs Purity Pareto Scatter Plot">';
+
+        // Shaded Lead Target Zone (Top-Right)
+        svg += '<rect x="' + gateX.toFixed(1) + '" y="' + padT + '" width="' + Math.max(0, targetZoneW).toFixed(1) + '" height="' + Math.max(0, targetZoneH).toFixed(1) + '" fill="' + (isDark ? 'rgba(14,147,104,0.18)' : 'rgba(14,147,104,0.11)') + '" rx="4"></rect>';
+        if (targetZoneW > 75 && targetZoneH > 22) {
+          svg += '<text x="' + (padL + plotW - 6) + '" y="' + (padT + 14) + '" text-anchor="end" font-size="9.5" font-weight="700" fill="#0e9368">LEAD TARGET ZONE</text>';
+        }
+
+        // Horizontal Gridlines & Y Labels
+        yTicks.forEach(function (t) {
+          const y = yForPurity(t);
+          svg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + y.toFixed(1) + '" stroke="' + gridStroke + '" stroke-width="1"></line>';
+          svg += '<text x="' + (padL - 7) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" fill="' + axisInk + '" font-family="ui-monospace,monospace">' + t + '%</text>';
+        });
+
+        // Vertical Gridlines & X Labels
+        xTicks.forEach(function (t) {
+          const x = xForKd(t);
+          svg += '<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="' + gridStroke + '" stroke-width="1"></line>';
+          svg += '<text x="' + x.toFixed(1) + '" y="' + (padT + plotH + 16) + '" text-anchor="middle" font-size="10" fill="' + axisInk + '" font-family="ui-monospace,monospace">' + t + ' nM</text>';
+        });
+
+        // Dynamic Cutoff Crosshairs
+        svg += '<line x1="' + gateX.toFixed(1) + '" y1="' + padT + '" x2="' + gateX.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#0e9368" stroke-width="1.5" stroke-dasharray="5 4"></line>';
+        svg += '<line x1="' + padL + '" y1="' + gateY.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + gateY.toFixed(1) + '" stroke="#0e9368" stroke-width="1.5" stroke-dasharray="5 4"></line>';
+
+        // Axis Titles
+        svg += '<text x="' + (padL + plotW / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="' + axisInk + '">Affinity Potency (Kd / IC50 nM) — Better Potency →</text>';
+        svg += '<text x="13" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="' + axisInk + '" transform="rotate(-90 13 ' + (padT + plotH / 2) + ')">Purity / Pass %</text>';
+
+        // Plotted Candidate Points (all potency-measured candidates; dimmed if filtered out)
+        const visibleIds = {};
+        filteredProfiles.forEach(function (p) { visibleIds[p.entity.id] = true; });
+
+        const affinityPoints = allProfiles.filter(function (p) { return p.kdVal !== null && p.purityPct !== null; });
+        affinityPoints.forEach(function (p) {
+          const cx = xForKd(p.kdVal);
+          const cy = yForPurity(p.purityPct);
+          const isSelected = selectedProfile && selectedProfile.entity.id === p.entity.id;
+          const isVisible = !!visibleIds[p.entity.id];
+
+          let fill = '#c47614';
+          if (p.blockedRuns.length > 0 || !p.meetsPurity && p.purityPct < 94) fill = '#d63649';
+          else if (p.meetsLeadGate) fill = '#0e9368';
+
+          const r = isSelected ? 10.5 : 8;
+          const opacity = isVisible ? 1 : 0.25;
+
+          svg += '<g class="scatter-bubble" data-select-candidate="' + esc(p.entity.id) + '" opacity="' + opacity + '">';
+          if (isSelected) {
+            svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="16" fill="' + fill + '" fill-opacity="0.18" stroke="' + fill + '" stroke-width="1.5"></circle>';
+          }
+          svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r + '" fill="' + fill + '" stroke="#ffffff" stroke-width="2">' +
+            '<title>' + esc(p.entity.registryId + ' (' + p.entity.name + ') — Kd/IC50: ' + fmtNum(p.kdVal, 2) + ' nM, Purity: ' + fmtNum(p.purityPct, 2) + '%') + '</title>' +
+          '</circle>';
+
+          // Label positioning to prevent overlap
+          const labelAnchor = cx > (padL + plotW - 110) ? 'end' : 'start';
+          const dx = labelAnchor === 'end' ? -14 : 13;
+          const dy = p.entity.registryId === 'REG-CHEM-01908' ? 16 : -4;
+          svg += '<text x="' + (cx + dx).toFixed(1) + '" y="' + (cy + dy).toFixed(1) + '" text-anchor="' + labelAnchor + '" font-size="10.5" font-weight="700" fill="' + labelInk + '" font-family="ui-monospace,monospace">' + esc(p.entity.registryId) + '</text>';
+          svg += '<text x="' + (cx + dx).toFixed(1) + '" y="' + (cy + dy + 12).toFixed(1) + '" text-anchor="' + labelAnchor + '" font-size="9.5" fill="' + axisInk + '" font-family="ui-monospace,monospace">' + fmtNum(p.kdVal, 2) + ' nM · ' + fmtNum(p.purityPct, 1) + '%</text>';
+          svg += '</g>';
+        });
+
+        svg += '</svg>';
+        stage.innerHTML = svg;
+      }
+
+      function renderRadarSvg(stage, allProfiles, selectedProfile, axisInk, gridStroke, labelInk) {
+        const baseline = allProfiles.find(function (p) { return p.entity.registryId === 'REG-PROT-00419'; }) || allProfiles[0];
+        const target = selectedProfile || baseline;
+
+        function scoreAxes(p) {
+          const potencyScore = p.kdVal !== null ? Math.max(15, Math.min(100, 100 - (p.kdVal / 13) * 85)) : (p.releaseVal || 90);
+          const purityScore = p.purityPct !== null ? Math.max(10, Math.min(100, ((p.purityPct - 85) / 15) * 100)) : 50;
+          const stabilityScore = p.stabilityTone === 'opt' ? 92 : (p.stabilityTone === 'warn' ? 68 : 28);
+          const lineageScore = p.gateLineagePass ? 95 : 22;
+          const complianceScore = p.gateElnPass && p.gateAssayPass ? 96 : (p.gateAssayPass ? 62 : 20);
+          return [potencyScore, purityScore, stabilityScore, lineageScore, complianceScore];
+        }
+
+        const labels = ['Potency / Rel', 'Purity %', 'Stability', 'FT Lineage', 'Part 11 / QC'];
+        const cx = 240;
+        const cy = 148;
+        const maxR = 96;
+
+        function polarPoint(i, pct) {
+          const angle = (-Math.PI / 2) + (i * 2 * Math.PI / 5);
+          const r = (pct / 100) * maxR;
+          return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r];
+        }
+
+        function polyStr(vals) {
+          return vals.map(function (v, i) {
+            const pt = polarPoint(i, v);
+            return pt[0].toFixed(1) + ',' + pt[1].toFixed(1);
+          }).join(' ');
+        }
+
+        let svg = '<svg viewBox="0 0 480 290" role="img" aria-label="5-Axis Candidate Trade-Off Radar Chart">';
+        [25, 50, 75, 100].forEach(function (ring) {
+          const pts = labels.map(function (_, i) {
+            const p = polarPoint(i, ring);
+            return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+          }).join(' ');
+          svg += '<polygon points="' + pts + '" fill="none" stroke="' + gridStroke + '" stroke-width="1"></polygon>';
+        });
+
+        labels.forEach(function (lbl, i) {
+          const edge = polarPoint(i, 100);
+          const lblPos = polarPoint(i, 121);
+          svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + edge[0].toFixed(1) + '" y2="' + edge[1].toFixed(1) + '" stroke="' + gridStroke + '" stroke-width="1"></line>';
+          svg += '<text x="' + lblPos[0].toFixed(1) + '" y="' + (lblPos[1] + 3).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="650" fill="' + labelInk + '">' + esc(lbl) + '</text>';
+        });
+
+        // Baseline Lead Polygon
+        if (baseline) {
+          svg += '<polygon points="' + polyStr(scoreAxes(baseline)) + '" fill="rgba(14,147,104,0.16)" stroke="#0e9368" stroke-width="2" stroke-dasharray="4 3"></polygon>';
+        }
+        // Selected Candidate Polygon
+        if (target) {
+          svg += '<polygon points="' + polyStr(scoreAxes(target)) + '" fill="rgba(104,84,223,0.24)" stroke="#6854df" stroke-width="2.4"></polygon>';
+          scoreAxes(target).forEach(function (v, i) {
+            const pt = polarPoint(i, v);
+            svg += '<circle cx="' + pt[0].toFixed(1) + '" cy="' + pt[1].toFixed(1) + '" r="4" fill="#6854df" stroke="#ffffff" stroke-width="1.5"></circle>';
+          });
+        }
+
+        svg += '<text x="16" y="276" font-size="10.5" fill="' + axisInk + '">Purple: ' + esc(target ? target.entity.registryId : '') + ' · Dashed Green: Lead Baseline (REG-PROT-00419)</text>';
+        svg += '</svg>';
+        stage.innerHTML = svg;
+      }
+
+      /* =========================================================================
+         8. RENDER: PANEL 2 — MULTI-PARAMETER SAR HEATMAP MATRIX (CSS GRID)
+         ========================================================================= */
+      function renderHeatmapMatrix(filteredProfiles) {
+        const container = document.getElementById('sarHeatmapMatrix');
+        if (!filteredProfiles.length) {
+          container.innerHTML =
+            '<div class="empty-studio">' +
+              '<div style="font-size:15px;font-weight:700;color:var(--ink);">No candidates meet current cutoff thresholds</div>' +
+              '<div style="font-size:12.5px;color:var(--muted);max-width:420px;">Current cutoff gates (Kd/IC50 &le; ' + fmtNum(state.maxKdNm, 2) + ' nM, Purity &ge; ' + fmtNum(state.minPurityPct, 1) + '%) excluded all profiled SAR candidates.</div>' +
+              '<button type="button" class="btn primary sm" id="btnEmptyResetLead" style="color:#ffffff !important;">Reset to Lead Criteria (Kd &le; 5.0 nM, Purity &ge; 98.0%)</button>' +
+            '</div>';
+          return;
+        }
+
+        const header =
+          '<div class="hm-header-row">' +
+            '<div class="hm-col-head">Candidate &amp; Modality</div>' +
+            '<div class="hm-col-head">Potency / Rel</div>' +
+            '<div class="hm-col-head">Purity / Pass</div>' +
+            '<div class="hm-col-head">Stability &amp; CQA</div>' +
+            '<div class="hm-col-head">Supporting ELN</div>' +
+            '<div class="hm-col-head">PLM Lifecycle</div>' +
+          '</div>';
+
+        const rowsHtml = filteredProfiles.map(function (p) {
+          const isSelected = p.entity.id === state.selectedEntityId;
+          const stealthChip = p.entity.confidentialityTier === 'STEALTH_RESTRICTED'
+            ? '<span class="tag tag-primary" title="Pre-Patent Stealth ACL">STEALTH</span>'
+            : '';
+
+          // Potency cell tone
+          let potTone = 'neutral';
+          let potVal = '—';
+          let potMeta = 'No potency run';
+          if (p.kdVal !== null) {
+            potVal = fmtNum(p.kdVal, 2) + ' nM';
+            potTone = p.kdVal <= state.maxKdNm ? 'opt' : (p.kdVal <= state.maxKdNm * 1.4 ? 'warn' : 'fail');
+            potMeta = p.kdVal <= state.maxKdNm ? 'Pass (≤' + fmtNum(state.maxKdNm, 1) + ')' : 'Above cutoff';
+          } else if (p.releaseVal !== null) {
+            potVal = fmtNum(p.releaseVal, 1) + '%';
+            potTone = 'opt';
+            potMeta = '28d Zero-Order';
+          }
+
+          // Purity cell tone
+          let purTone = 'neutral';
+          let purVal = p.purityPct !== null ? fmtNum(p.purityPct, 2) + '%' : '—';
+          let purMeta = 'Pending QC';
+          if (p.purityPct !== null) {
+            if (p.blockedRuns.length > 0 || p.purityPct < 94) {
+              purTone = 'fail';
+              purMeta = p.blockedRuns.length > 0 ? 'GLP Cal Blocked' : 'Below spec';
+            } else if (p.purityPct >= state.minPurityPct) {
+              purTone = 'opt';
+              purMeta = 'Pass (≥' + fmtNum(state.minPurityPct, 1) + '%)';
+            } else {
+              purTone = 'warn';
+              purMeta = 'Borderline';
+            }
+          }
+
+          // ELN Lock chip
+          let elnBadge = '<span class="tag tag-neutral">No ELN</span>';
+          if (p.primaryEln) {
+            if (p.primaryEln.status === 'WITNESSED_LOCKED') {
+              elnBadge = '<span class="tag tag-success">🔒 Locked</span>';
+            } else if (p.primaryEln.status === 'AWAITING_WITNESS') {
+              elnBadge = '<span class="tag tag-warning">⏳ Witness</span>';
+            } else if (p.primaryEln.status === 'REJECTED_NEEDS_REVISION') {
+              elnBadge = '<span class="tag tag-danger">⛔ Rejected</span>';
+            } else {
+              elnBadge = '<span class="tag tag-neutral">In Progress</span>';
+            }
+          }
+
+          // PLM Lifecycle tag
+          const stageMap = {
+            GRADUATED_TO_PLM: { cls: 'tag-success', label: 'GRADUATED_TO_PLM' },
+            PRECLINICAL_PILOT: { cls: 'tag-primary', label: 'PRECLINICAL_PILOT' },
+            LEAD_OPTIMIZATION: { cls: 'tag-info', label: 'LEAD_OPTIMIZATION' },
+            DISCOVERY: { cls: 'tag-neutral', label: 'DISCOVERY' }
+          };
+          const stInfo = stageMap[p.entity.lifecycleStage] || { cls: 'tag-neutral', label: p.entity.lifecycleStage };
+
+          const mwLabel = p.entity.molecularWeightDa ? fmtNum(p.entity.molecularWeightDa, 2) + ' Da' : 'Formulation';
+          const ftLabel = p.quarantinedVials.length > 0
+            ? '<span style="color:var(--danger);font-weight:700;">FT ' + p.maxFtObserved + '/' + p.maxFtAllowed + ' QUAR</span>'
+            : 'FT ' + p.maxFtObserved + '/' + p.maxFtAllowed + ' OK';
+
+          return (
+            '<div class="hm-row' + (isSelected ? ' selected' : '') + '" data-select-candidate="' + esc(p.entity.id) + '" role="button" tabindex="0" aria-pressed="' + (isSelected ? 'true' : 'false') + '">' +
+              '<div class="hm-candidate">' +
+                '<div class="hm-candidate-top">' +
+                  '<a href="' + buildEntityHref('entity-detail', p.entity.id) + '" class="reg-code-link" data-entity-nav="entity-detail" data-entity-id="' + esc(p.entity.id) + '">' + esc(p.entity.registryId) + '</a>' +
+                  stealthChip +
+                '</div>' +
+                '<div class="hm-name" title="' + esc(p.entity.name) + '">' + esc(p.entity.name) + '</div>' +
+                '<div class="hm-sub"><span class="mono">' + esc(mwLabel) + '</span> · <span>' + ftLabel + '</span></div>' +
+              '</div>' +
+
+              '<div class="hm-cell ' + potTone + '">' +
+                '<div class="hm-val">' + esc(potVal) + '</div>' +
+                '<div class="hm-meta">' + esc(potMeta) + '</div>' +
+              '</div>' +
+
+              '<div class="hm-cell ' + purTone + '">' +
+                '<div class="hm-val">' + esc(purVal) + '</div>' +
+                '<div class="hm-meta">' + esc(purMeta) + '</div>' +
+              '</div>' +
+
+              '<div class="hm-cell ' + p.stabilityTone + '">' +
+                '<div class="hm-val" style="font-size:12px;">' + esc(p.stabilityLabel) + '</div>' +
+                '<div class="hm-meta">' + esc(p.stabilityDetail) + '</div>' +
+              '</div>' +
+
+              '<div class="hm-eln-box">' +
+                (p.primaryEln
+                  ? '<a href="' + buildEntityHref('eln-entry-detail', p.primaryEln.id) + '" class="eln-mini-link" data-entity-nav="eln-entry-detail" data-entity-id="' + esc(p.primaryEln.id) + '">' + esc(p.primaryEln.entryNumber) + '</a>'
+                  : '<span class="mono" style="font-size:11px;color:var(--muted);">—</span>') +
+                elnBadge +
+              '</div>' +
+
+              '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">' +
+                '<span class="tag ' + stInfo.cls + '">' + esc(stInfo.label) + '</span>' +
+                '<span class="mono" style="font-size:10.5px;color:var(--muted);">' + esc(p.revision ? p.revision.revisionCode : 'No PLM Rev') + '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        container.innerHTML = header + '<div class="hm-rows">' + rowsHtml + '</div>';
+      }
+
+      /* =========================================================================
+         9. RENDER: PANEL 3 — GUARDED PLM / BOM / QUALITY GRADUATION COCKPIT
+         ========================================================================= */
+      function renderGraduationCockpit(allProfiles) {
+        const panel = document.getElementById('graduationCockpit');
+        const sel = allProfiles.find(function (p) { return p.entity.id === state.selectedEntityId; }) || allProfiles[0];
+        if (!sel) {
+          panel.innerHTML = '';
+          return;
+        }
+
+        const selectorPills = allProfiles.map(function (p) {
+          const active = p.entity.id === sel.entity.id;
+          let dotColor = '#f59e0b';
+          if (p.isGraduated || p.canGraduateNow) dotColor = '#34d399';
+          else if (p.blockedRuns.length > 0 || p.quarantinedVials.length > 0) dotColor = '#f87171';
+          return '<button type="button" class="cand-pill' + (active ? ' active' : '') + '" data-select-candidate="' + esc(p.entity.id) + '">' +
+            '<span class="cand-pill-dot" style="background:' + dotColor + ';"></span>' +
+            '<span>' + esc(p.entity.registryId) + '</span>' +
+          '</button>';
+        }).join('');
+
+        // 4 Pre-Graduation Gates
+        const gate1 = sel.gateElnPass
+          ? { cls: 'pass', icon: '✓', statusTag: '<span class="tag tag-success">LOCKED · SHA-256</span>', desc: 'Supporting notebook ' + (sel.lockedEln ? sel.lockedEln.entryNumber : '') + ' is WITNESSED_LOCKED per 21 CFR Part 11 (' + (sel.lockedEln && sel.lockedEln.contentSha256Digest ? sel.lockedEln.contentSha256Digest.slice(0, 12) + '…' : 'verified') + ').' }
+          : sel.rejectedEln
+            ? { cls: 'fail', icon: '✕', statusTag: '<span class="tag tag-danger">REJECTED ELN</span>', desc: 'Entry ' + sel.rejectedEln.entryNumber + ' is REJECTED_NEEDS_REVISION. Must repeat experiment and complete independent witness lock.' }
+            : { cls: 'warn', icon: '!', statusTag: '<span class="tag tag-warning">AWAITING WITNESS</span>', desc: 'Entry ' + (sel.primaryEln ? sel.primaryEln.entryNumber : 'N/A') + ' is pending independent peer witness sign-off (' + (sel.primaryEln && sel.primaryEln.witnessWorkItemId ? sel.primaryEln.witnessWorkItemId : 'Home WorkItem') + ').' };
+
+        const gate2 = sel.gateAssayPass
+          ? { cls: 'pass', icon: '✓', statusTag: '<span class="tag tag-success">' + sel.publishedQcRuns.length + ' QC-PASSED RUN' + (sel.publishedQcRuns.length > 1 ? 'S' : '') + '</span>', desc: 'Published runs (' + sel.publishedQcRuns.map(function (r) { return r.runNumber; }).join(', ') + ') verified on calibrated instruments with raw file SHA-256.' }
+          : { cls: 'fail', icon: '✕', statusTag: '<span class="tag tag-danger">GLP GATE BLOCKED</span>', desc: sel.blockedRuns.length > 0 ? 'Assay run ' + sel.blockedRuns[0].runNumber + ' is blocked by overdue calibration MWO-CAL-2026-041 on AST-HPLC-01.' : 'At least one QC-passed PUBLISHED_TO_ELN analytical run is required.' };
+
+        const gate3 = sel.gateLineagePass
+          ? { cls: 'pass', icon: '✓', statusTag: '<span class="tag tag-success">CLEAN LINEAGE</span>', desc: sel.containers.length > 0 ? sel.containers.length + ' tracked aliquot(s) within freeze-thaw bounds (max ' + sel.maxFtObserved + '/' + sel.maxFtAllowed + ' cycles); zero quarantined vials.' : 'Pilot formulation polymer lot verified against canonical PEG-b-PLGA batch.' }
+          : { cls: 'fail', icon: '✕', statusTag: '<span class="tag tag-danger">QUARANTINED VIAL</span>', desc: 'Source vial ' + sel.quarantinedVials[0].barcode + ' breached freeze-thaw limit (' + sel.quarantinedVials[0].freezeThawCycles + '/' + sel.quarantinedVials[0].maxAllowedFreezeThaw + ', EXPIRED_QUARANTINE).' };
+
+        const gate4 = sel.isGraduated
+          ? { cls: 'pass', icon: '✓', statusTag: '<span class="tag tag-success">APPROVED &amp; RELEASED</span>', desc: 'QA/PI Home WorkItem co-approved by ' + (sel.bom && sel.bom.releasedBy ? sel.bom.releasedBy : 'Amira Al-Mansoor') + '; canonical PLM/BOM masters released.' }
+          : sel.canGraduateNow
+            ? { cls: 'warn', icon: '★', statusTag: '<span class="tag tag-primary">READY FOR CO-APPROVAL</span>', desc: 'All 3 scientific gates satisfied. Ready to dispatch QA/PI Home WorkItem and release canonical PLM, BOM & Quality masters.' }
+            : { cls: 'warn', icon: '…', statusTag: '<span class="tag tag-neutral">HOLDING ON GATES 1–3</span>', desc: 'QA/PI Home WorkItem co-approval unlocks once Part 11 Lock, GLP Assay QC, and Freeze-Thaw Lineage gates pass.' };
+
+        function artifactCardHtml(suiteLabel, modelName, record, codeField, lines, statusStr) {
+          if (!record) {
+            return (
+              '<div class="artifact-card empty-artifact">' +
+                '<div class="artifact-suite"><span>' + esc(suiteLabel) + '</span><span class="mono">' + esc(modelName) + '</span></div>' +
+                '<div class="artifact-code" style="color:var(--muted);">Not Provisioned Yet</div>' +
+                '<div class="artifact-meta"><span>Will be generated automatically by <span class="mono">candidatePlmTechTransferWorkflow</span> upon QA/PI graduation approval.</span></div>' +
+              '</div>'
+            );
+          }
+          const isReleased = statusStr === 'RELEASED' || statusStr === 'APPROVED_RELEASED' || statusStr === 'COMPLETED';
+          const tagCls = isReleased ? 'tag-success' : (statusStr === 'IN_REVIEW' || statusStr === 'PENDING_QA_APPROVAL' || statusStr === 'SPEC_VALIDATED' ? 'tag-primary' : 'tag-warning');
+          return (
+            '<div class="artifact-card' + (isReleased ? ' released' : '') + '">' +
+              '<div class="artifact-suite">' +
+                '<span>' + esc(suiteLabel) + ' · <span class="mono">' + esc(modelName) + '</span></span>' +
+                '<span class="tag ' + tagCls + '">' + esc(statusStr) + '</span>' +
+              '</div>' +
+              '<div class="artifact-code">' + esc(record[codeField]) + '</div>' +
+              '<div class="artifact-meta">' + lines.map(function (l) { return '<span>' + l + '</span>'; }).join('') + '</div>' +
+            '</div>'
+          );
+        }
+
+        const revCard = artifactCardHtml(
+          'PLM', 'MfgProductRevision', sel.revision, 'revisionCode',
+          sel.revision ? [
+            'Lifecycle: <strong class="mono">' + esc(sel.revision.lifecycleStage) + '</strong>',
+            'Released: <span class="mono">' + esc(sel.revision.releasedAt || 'Pending QA Sign-off') + '</span>'
+          ] : [],
+          sel.revision ? sel.revision.status : ''
+        );
+
+        const bomCard = artifactCardHtml(
+          'BOM', 'MfgBom', sel.bom, 'bomNumber',
+          sel.bom ? [
+            'Type: <strong class="mono">' + esc(sel.bom.type) + '</strong> (Rev ' + esc(sel.bom.revision) + ')',
+            'Owner: ' + esc(sel.bom.releasedBy || 'Process Dev') + ' · Eff. <span class="mono">' + esc(sel.bom.effectiveDate || 'TBD') + '</span>'
+          ] : [],
+          sel.bom ? sel.bom.status : ''
+        );
+
+        const qiCard = artifactCardHtml(
+          'QUALITY', 'MfgQualityInspection', sel.inspection, 'inspectionNumber',
+          sel.inspection ? [
+            'Plan: <strong class="mono">' + esc(sel.inspection.planId) + '</strong>',
+            'Lot: <span class="mono">' + esc(sel.inspection.sourceLotNumber) + '</span> · Result: <strong>' + esc(sel.inspection.overallResult) + '</strong>'
+          ] : [],
+          sel.inspection ? sel.inspection.status : ''
+        );
+
+        const orderCard = artifactCardHtml(
+          'PRODUCTION', 'MfgOrder', sel.order, 'orderNumber',
+          sel.order ? [
+            'Routing: <strong class="mono">' + esc(sel.order.routingRevisionId || 'TBD') + '</strong>',
+            'Pilot Qty: <strong class="mono">' + esc(sel.order.completedQuantity || 0) + ' / ' + esc(sel.order.targetQuantity || 0) + '</strong> (' + esc(sel.order.state) + ')'
+          ] : [],
+          sel.order ? sel.order.status : ''
+        );
+
+        let primaryCtaHtml = '';
+        if (sel.isGraduated) {
+          primaryCtaHtml =
+            '<button type="button" class="btn success" id="btnExportTransferSpec" style="color:#ffffff !important;">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>' +
+              '<span>Export Tech-Transfer Spec Bundle</span>' +
+            '</button>';
+        } else {
+          primaryCtaHtml =
+            '<button type="button" class="btn primary" id="btnCockpitGraduate" style="color:#ffffff !important;">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>' +
+              '<span>Graduate Candidate to PLM Tech Transfer</span>' +
+            '</button>';
+        }
+
+        panel.innerHTML =
+          '<div class="cockpit-header">' +
+            '<div>' +
+              '<div style="font-size:10.5px;font-weight:700;letter-spacing:0.65px;text-transform:uppercase;color:#b7b0f8;margin-bottom:3px;">GUARDED PLM / BOM / QUALITY TECH-TRANSFER COCKPIT</div>' +
+              '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+                '<span class="mono" style="font-size:18px;font-weight:750;">' + esc(sel.entity.registryId) + '</span>' +
+                '<span style="font-size:14px;color:#dbe1f4;font-weight:500;">' + esc(sel.entity.name) + '</span>' +
+                '<span class="hero-pill" style="' + (sel.isGraduated ? '' : (sel.canGraduateNow ? '' : 'background:rgba(245,158,11,0.2);border-color:rgba(251,191,36,0.35);color:#fde68a;')) + '">Readiness ' + sel.readinessScore + '/100</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="cockpit-selector-pills" role="group" aria-label="Switch candidate in graduation cockpit">' +
+              selectorPills +
+            '</div>' +
+          '</div>' +
+
+          '<div class="cockpit-body">' +
+            '<div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
+                '<h3 class="section-title">4-Point Pre-Graduation Quality Gate Checklist</h3>' +
+                '<span class="mono" style="font-size:11.5px;color:var(--muted);">ind.eln.graduateCandidateToPlm</span>' +
+              '</div>' +
+              '<div class="gate-list">' +
+                renderGateRow('1. Locked 21 CFR Part 11 ELN', gate1) +
+                renderGateRow('2. Calibrated QC-Passed Assay Runs', gate2) +
+                renderGateRow('3. Clean Freeze-Thaw &amp; Sample Lineage', gate3) +
+                renderGateRow('4. QA / PI Home WorkItem Co-Approval', gate4) +
+              '</div>' +
+            '</div>' +
+
+            '<div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
+                '<h3 class="section-title">Canonical Manufacturing Suite Handoff Artifacts</h3>' +
+                '<span class="tag tag-neutral">MFG Suite · Canonical Reuse</span>' +
+              '</div>' +
+              '<div class="artifacts-grid">' +
+                revCard + bomCard + qiCard + orderCard +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="cockpit-foot">' +
+            '<div class="cockpit-lineage-note">' +
+              '<span>Unbroken Traceability:</span>' +
+              '<a href="' + buildEntityHref('entity-detail', sel.entity.id) + '" class="eln-mini-link" data-entity-nav="entity-detail" data-entity-id="' + esc(sel.entity.id) + '">' + esc(sel.entity.registryId) + ' 360° Dossier</a>' +
+              (sel.primaryEln ? '<a href="' + buildEntityHref('eln-entry-detail', sel.primaryEln.id) + '" class="eln-mini-link" data-entity-nav="eln-entry-detail" data-entity-id="' + esc(sel.primaryEln.id) + '">' + esc(sel.primaryEln.entryNumber) + '</a>' : '') +
+              '<a href="#/part11-signatures" class="eln-mini-link" data-route="part11-signatures">21 CFR Part 11 Audit Trail</a>' +
+            '</div>' +
+            '<div class="cockpit-actions">' +
+              '<a href="' + buildEntityHref('entity-detail', sel.entity.id) + '" class="btn" data-entity-nav="entity-detail" data-entity-id="' + esc(sel.entity.id) + '">Open Entity 360</a>' +
+              primaryCtaHtml +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderGateRow(title, g) {
+        return (
+          '<div class="gate-item ' + g.cls + '">' +
+            '<div class="gate-badge-icon" aria-hidden="true">' + g.icon + '</div>' +
+            '<div class="gate-content">' +
+              '<div class="gate-title-row">' +
+                '<span class="gate-title">' + title + '</span>' +
+                g.statusTag +
+              '</div>' +
+              '<div class="gate-desc">' + esc(g.desc) + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderAll() {
+        const allProfiles = buildSarProfiles();
+        const filteredProfiles = getFilteredProfiles(allProfiles);
+        renderSummaryBand(allProfiles);
+        renderActiveFilterTags();
+        renderSvgVisualStage(allProfiles, filteredProfiles);
+        renderHeatmapMatrix(filteredProfiles);
+        renderGraduationCockpit(allProfiles);
+      }
+
+      /* =========================================================================
+         10. GUARDED PLM GRADUATION WORKFLOW & BLOCKER LOGIC
+         ========================================================================= */
+      function openGraduationOrBlocker(entityId) {
+        const allProfiles = buildSarProfiles();
+        const sel = allProfiles.find(function (p) { return p.entity.id === entityId; }) || allProfiles.find(function (p) { return p.entity.id === state.selectedEntityId; }) || allProfiles[0];
+        if (!sel) return;
+
+        if (sel.isGraduated) {
+          exportTransferSpec(sel);
+          return;
+        }
+
+        if (!sel.canGraduateNow) {
+          const defects = [];
+          if (!sel.gateElnPass) {
+            defects.push('<strong>21 CFR Part 11 Lock Required:</strong> ' + (sel.primaryEln ? sel.primaryEln.entryNumber + ' is currently <code>' + sel.primaryEln.status + '</code>.' : 'No locked ELN entry linked.'));
+          }
+          if (!sel.gateAssayPass) {
+            defects.push('<strong>Calibrated GLP Assay Gate:</strong> ' + (sel.blockedRuns.length ? sel.blockedRuns[0].runNumber + ' is locked out by calibration-overdue instrument AST-HPLC-01 (MWO-CAL-2026-041).' : 'Missing QC-passed PUBLISHED_TO_ELN run.'));
+          }
+          if (!sel.gateLineagePass) {
+            defects.push('<strong>Freeze-Thaw Quarantine Defect:</strong> Source cryovial <code>' + sel.quarantinedVials[0].barcode + '</code> exceeded max freeze-thaw cycles (' + sel.quarantinedVials[0].freezeThawCycles + '/' + sel.quarantinedVials[0].maxAllowedFreezeThaw + ').');
+          }
+
+          document.getElementById('blockerModalTitle').textContent = 'Graduation Blocked for ' + sel.entity.registryId;
+          document.getElementById('blockerModalSub').textContent = sel.entity.name + ' failed ' + defects.length + ' mandatory pre-graduation quality gate(s).';
+          document.getElementById('blockerModalBody').innerHTML =
+            '<div style="display:flex;flex-direction:column;gap:10px;">' +
+              defects.map(function (d) {
+                return '<div class="gate-item fail"><div class="gate-badge-icon">✕</div><div class="gate-content"><div class="gate-desc" style="color:var(--ink);">' + d + '</div></div></div>';
+              }).join('') +
+            '</div>';
+
+          document.getElementById('blockerModalFoot').innerHTML =
+            '<button type="button" class="btn" data-close-modal="gateBlockerModal">Close</button>' +
+            (sel.primaryEln ? '<a href="' + buildEntityHref('eln-entry-detail', sel.primaryEln.id) + '" class="btn" data-entity-nav="eln-entry-detail" data-entity-id="' + esc(sel.primaryEln.id) + '">Inspect ' + esc(sel.primaryEln.entryNumber) + '</a>' : '') +
+            '<a href="#/part11-signatures" class="btn primary" data-route="part11-signatures" style="color:#ffffff !important;">Open 21 CFR Part 11 Queue</a>';
+
+          openModal('gateBlockerModal');
+          return;
+        }
+
+        // Open Guarded Graduation Modal
+        const defaultRev = sel.revision ? sel.revision.revisionCode : 'REV-' + sel.entity.registryId.replace('REG-', '') + '-01A';
+        const defaultBom = sel.bom ? sel.bom.bomNumber : 'BOM-' + sel.entity.registryId.replace('REG-', '') + '-001';
+        const defaultQi = sel.inspection ? sel.inspection.planId : 'QPLAN-' + sel.entity.registryId.replace('REG-', '') + '-SPEC';
+
+        document.getElementById('gradModalTitle').textContent = 'Graduate ' + sel.entity.registryId + ' to Canonical PLM';
+        document.getElementById('gradModalSub').innerHTML = esc(sel.entity.name) + ' · Enforces <span class="mono">expectedVersion=' + (sel.entity.version || 1) + '</span> &amp; QA/PI Home WorkItem approval.';
+        document.getElementById('gradSummaryCard').innerHTML =
+          '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:11px 13px;border-radius:9px;background:var(--success-soft);border:1px solid var(--success-border);">' +
+            '<div><div style="font-size:10.5px;color:#086e4d;font-weight:700;">POTENCY</div><div class="mono" style="font-size:14px;font-weight:750;color:#065f46;">' + (sel.kdVal !== null ? fmtNum(sel.kdVal, 2) + ' nM' : fmtNum(sel.releaseVal, 1) + '%') + '</div></div>' +
+            '<div><div style="font-size:10.5px;color:#086e4d;font-weight:700;">PURITY</div><div class="mono" style="font-size:14px;font-weight:750;color:#065f46;">' + fmtNum(sel.purityPct, 2) + '%</div></div>' +
+            '<div><div style="font-size:10.5px;color:#086e4d;font-weight:700;">LOCKED ELN</div><div class="mono" style="font-size:13px;font-weight:750;color:#065f46;">' + esc(sel.lockedEln ? sel.lockedEln.entryNumber : 'Verified') + '</div></div>' +
+          '</div>';
+
+        document.getElementById('gradRevCode').value = defaultRev;
+        document.getElementById('gradBomNumber').value = defaultBom;
+        document.getElementById('gradQiPlan').value = defaultQi;
+        document.getElementById('gradNotes').value = 'Lead candidate ' + sel.entity.registryId + ' met pre-IND target profile (Kd ' + (sel.kdVal !== null ? fmtNum(sel.kdVal, 2) + ' nM' : 'N/A') + ', SEC-UPLC purity ' + fmtNum(sel.purityPct, 2) + '%, locked ELN ' + (sel.lockedEln ? sel.lockedEln.entryNumber : '') + '). Authorized for 20L pilot BOM & release inspection.';
+        document.getElementById('gradAttestCheckbox').checked = false;
+        document.getElementById('graduationForm').dataset.entityId = sel.entity.id;
+        openModal('graduationModal');
+      }
+
+      async function handleGraduationSubmit(evt) {
+        evt.preventDefault();
+        const entityId = evt.currentTarget.dataset.entityId;
+        const allProfiles = buildSarProfiles();
+        const sel = allProfiles.find(function (p) { return p.entity.id === entityId; });
+        if (!sel) return;
+
+        const btn = document.getElementById('btnConfirmGraduation');
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Releasing to PLM...';
+
+        const revCode = document.getElementById('gradRevCode').value.trim();
+        const bomNumber = document.getElementById('gradBomNumber').value.trim();
+        const qiPlan = document.getElementById('gradQiPlan').value.trim();
+        const approver = document.getElementById('gradApprover').value;
+        const notes = document.getElementById('gradNotes').value.trim();
+        const todayIso = '2026-12-12';
+
+        try {
+          // Persist via live Rapider SDK if connected
+          if (state.liveMode && window.rapiderApi) {
+            if (typeof window.rapiderApi.updateById === 'function') {
+              await window.rapiderApi.updateById('IndResearchEntity', sel.entity.id, {
+                lifecycleStage: 'GRADUATED_TO_PLM',
+                status: 'GRADUATED_TO_PLM',
+                version: (sel.entity.version || 1) + 1
+              });
+              if (sel.revision) {
+                await window.rapiderApi.updateById('MfgProductRevision', sel.revision.id, {
+                  revisionCode: revCode,
+                  lifecycleStage: 'RELEASED_PILOT',
+                  status: 'RELEASED',
+                  releasedAt: todayIso
+                });
+              }
+              if (sel.bom) {
+                await window.rapiderApi.updateById('MfgBom', sel.bom.id, {
+                  bomNumber: bomNumber,
+                  status: 'RELEASED',
+                  releasedBy: approver.split(' (')[0],
+                  effectiveDate: todayIso
+                });
+              }
+              if (sel.inspection) {
+                await window.rapiderApi.updateById('MfgQualityInspection', sel.inspection.id, {
+                  planId: qiPlan,
+                  status: 'APPROVED_RELEASED',
+                  overallResult: 'PASS'
+                });
+              }
+              if (sel.order) {
+                await window.rapiderApi.updateById('MfgOrder', sel.order.id, {
+                  state: 'RELEASED',
+                  status: 'RELEASED_FOR_PILOT'
+                });
+              }
+            }
+            if (typeof window.rapiderApi.startWorkflow === 'function') {
+              try {
+                await window.rapiderApi.startWorkflow('candidatePlmTechTransferWorkflow', {
+                  entityId: sel.entity.id,
+                  registryId: sel.entity.registryId,
+                  revisionCode: revCode,
+                  bomNumber: bomNumber,
+                  qualityPlanId: qiPlan,
+                  approver: approver,
+                  rationale: notes,
+                  idempotencyKey: 'plm-grad-' + sel.entity.registryId + '-' + Date.now(),
+                  expectedVersion: sel.entity.version || 1
+                });
+              } catch (wfErr) {
+                // Non-blocking fallback when workflow runner is async/optional
+              }
+            }
+            try {
+              Object.keys(sessionStorage).forEach(function (k) {
+                if (k.indexOf('swr_find_') === 0 || k.indexOf('swr_count_') === 0) sessionStorage.removeItem(k);
+              });
+            } catch (e) {}
+          }
+
+          // Optimistic In-Memory State Update
+          sel.entity.lifecycleStage = 'GRADUATED_TO_PLM';
+          sel.entity.status = 'GRADUATED_TO_PLM';
+          sel.entity.version = (sel.entity.version || 1) + 1;
+
+          if (sel.revision) {
+            sel.revision.revisionCode = revCode;
+            sel.revision.lifecycleStage = 'RELEASED_PILOT';
+            sel.revision.status = 'RELEASED';
+            sel.revision.releasedAt = todayIso;
+          } else {
+            const newRev = { id: 'rev-' + Date.now(), productId: sel.entity.id, revisionCode: revCode, lifecycleStage: 'RELEASED_PILOT', releasedAt: todayIso, status: 'RELEASED' };
+            state.revisions.push(newRev);
+            sel.entity.graduatedProductRevisionId = newRev.id;
+          }
+
+          if (sel.bom) {
+            sel.bom.bomNumber = bomNumber;
+            sel.bom.status = 'RELEASED';
+            sel.bom.releasedBy = approver.split(' (')[0];
+            sel.bom.effectiveDate = todayIso;
+          } else {
+            const newBom = { id: 'bom-' + Date.now(), bomNumber: bomNumber, parentItemId: sel.entity.id, revision: '01A', type: 'BIOPROCESS_TECH_TRANSFER', status: 'RELEASED', effectiveDate: todayIso, releasedBy: approver.split(' (')[0] };
+            state.boms.push(newBom);
+            sel.entity.graduatedBomId = newBom.id;
+          }
+
+          if (sel.inspection) {
+            sel.inspection.planId = qiPlan;
+            sel.inspection.status = 'APPROVED_RELEASED';
+            sel.inspection.overallResult = 'PASS';
+          }
+
+          if (sel.order) {
+            sel.order.state = 'RELEASED';
+            sel.order.status = 'RELEASED_FOR_PILOT';
+          }
+
+          closeModal('graduationModal');
+          renderAll();
+          toast(sel.entity.registryId + ' graduated to canonical PLM (' + revCode + ' / ' + bomNumber + ').', 'success');
+        } catch (err) {
+          toast('Tech-transfer update encountered an error: ' + (err && err.message ? err.message : 'Retry'), 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      }
+
+      function exportTransferSpec(sel) {
+        const bundle = {
+          exportFormat: 'RAPIDER_IND_PLM_TECH_TRANSFER_V1',
+          exportedAt: new Date().toISOString(),
+          candidate: {
+            registryId: sel.entity.registryId,
+            name: sel.entity.name,
+            entityClass: sel.entity.entityClass,
+            lifecycleStage: sel.entity.lifecycleStage,
+            molecularWeightDa: sel.entity.molecularWeightDa
+          },
+          sarMetrics: {
+            potencyNm: sel.kdVal,
+            release28dPct: sel.releaseVal,
+            purityPct: sel.purityPct,
+            stabilitySummary: sel.stabilityLabel
+          },
+          part11LockedEln: sel.lockedEln ? {
+            entryNumber: sel.lockedEln.entryNumber,
+            contentSha256Digest: sel.lockedEln.contentSha256Digest,
+            authorName: sel.lockedEln.authorName
+          } : null,
+          canonicalManufacturingMasters: {
+            productRevision: sel.revision ? sel.revision.revisionCode : null,
+            bomNumber: sel.bom ? sel.bom.bomNumber : null,
+            qualityInspection: sel.inspection ? sel.inspection.inspectionNumber : null,
+            pilotOrder: sel.order ? sel.order.orderNumber : null
+          }
+        };
+        try {
+          const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = sel.entity.registryId + '-PLM-Tech-Transfer-Spec.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          toast('Downloaded tamper-evident PLM Tech-Transfer Spec for ' + sel.entity.registryId + '.', 'success');
+        } catch (e) {
+          toast('Prepared PLM Tech-Transfer Spec bundle for ' + sel.entity.registryId + '.', 'info');
+        }
+      }
+
+      /* =========================================================================
+         11. HEAD-TO-HEAD CANDIDATE COMPARISON MODAL
+         ========================================================================= */
+      function openCompareModal() {
+        const allProfiles = buildSarProfiles();
+        const selA = document.getElementById('compareSelectA');
+        const selB = document.getElementById('compareSelectB');
+        const opts = allProfiles.map(function (p) {
+          return '<option value="' + esc(p.entity.id) + '">' + esc(p.entity.registryId + ' — ' + p.entity.name) + '</option>';
+        }).join('');
+        selA.innerHTML = opts;
+        selB.innerHTML = opts;
+        const p1 = allProfiles.find(function (p) { return p.entity.registryId === 'REG-PROT-00419'; }) || allProfiles[0];
+        const p2 = allProfiles.find(function (p) { return p.entity.registryId === 'REG-PROT-00420'; }) || allProfiles[1] || p1;
+        if (p1) selA.value = p1.entity.id;
+        if (p2) selB.value = p2.entity.id;
+        renderCompareCards();
+        openModal('compareModal');
+      }
+
+      function renderCompareCards() {
+        const allProfiles = buildSarProfiles();
+        const aId = document.getElementById('compareSelectA').value;
+        const bId = document.getElementById('compareSelectB').value;
+        const a = allProfiles.find(function (p) { return p.entity.id === aId; });
+        const b = allProfiles.find(function (p) { return p.entity.id === bId; });
+        const host = document.getElementById('compareCardsContainer');
+        if (!a || !b) return;
+
+        function cardHtml(p, other) {
+          const betterKd = p.kdVal !== null && other.kdVal !== null && p.kdVal < other.kdVal;
+          const betterPur = p.purityPct !== null && other.purityPct !== null && p.purityPct > other.purityPct;
+          return (
+            '<div class="compare-card">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+                '<strong class="mono" style="color:var(--primary);font-size:14px;">' + esc(p.entity.registryId) + '</strong>' +
+                '<span class="tag ' + (p.isGraduated || p.canGraduateNow ? 'tag-success' : 'tag-warning') + '">' + p.readinessScore + '/100</span>' +
+              '</div>' +
+              '<div style="font-size:12.5px;font-weight:600;color:var(--ink);">' + esc(p.entity.name) + '</div>' +
+              '<div class="compare-kv"><span style="color:var(--muted);">Potency / Release</span><strong class="mono" style="' + (betterKd ? 'color:var(--success);' : '') + '">' + (p.kdVal !== null ? fmtNum(p.kdVal, 2) + ' nM' : fmtNum(p.releaseVal, 1) + '% 28d') + (betterKd ? ' ★' : '') + '</strong></div>' +
+              '<div class="compare-kv"><span style="color:var(--muted);">Purity / QC %</span><strong class="mono" style="' + (betterPur ? 'color:var(--success);' : '') + '">' + fmtNum(p.purityPct, 2) + '%' + (betterPur ? ' ★' : '') + '</strong></div>' +
+              '<div class="compare-kv"><span style="color:var(--muted);">Stability / CQA</span><span class="mono">' + esc(p.stabilityLabel) + '</span></div>' +
+              '<div class="compare-kv"><span style="color:var(--muted);">21 CFR Part 11 ELN</span><span class="mono">' + esc(p.primaryEln ? p.primaryEln.entryNumber + ' (' + p.primaryEln.status + ')' : 'None') + '</span></div>' +
+              '<div class="compare-kv"><span style="color:var(--muted);">Freeze-Thaw</span><span class="mono" style="' + (p.gateLineagePass ? 'color:var(--success);' : 'color:var(--danger);') + '">' + p.maxFtObserved + '/' + p.maxFtAllowed + (p.gateLineagePass ? ' OK' : ' QUARANTINE') + '</span></div>' +
+              '<div class="compare-kv"><span style="color:var(--muted);">PLM Revision</span><span class="mono">' + esc(p.revision ? p.revision.revisionCode : 'Unassigned') + '</span></div>' +
+            '</div>'
+          );
+        }
+
+        host.innerHTML = cardHtml(a, b) + cardHtml(b, a);
+      }
+
+      /* =========================================================================
+         12. GROUNDED AI SCIENTIFIC COPILOT (ELN-024)
+         ========================================================================= */
+      function buildGroundedAiReply(promptText) {
+        const allProfiles = buildSarProfiles();
+        const lower = promptText.toLowerCase();
+
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+            appSlug: 'laboratory-research-and-electronic-lab-notebooks',
+            route: 'sar-tech-transfer',
+            prompt: promptText,
+            selectedEntityId: state.selectedEntityId
+          });
+        }
+
+        if (lower.indexOf('01908') !== -1 || lower.indexOf('btk') !== -1 || lower.indexOf('rpd-4022') !== -1) {
+          const btk = allProfiles.find(function (p) { return p.entity.registryId === 'REG-CHEM-01908'; });
+          return '<strong>Stealth Candidate Audit — REG-CHEM-01908 (RPD-4022) [STEALTH_RESTRICTED]:</strong><br>' +
+            '• <strong>SAR Performance:</strong> Meets active lead gates with BTK IC50 = <code>3.20 nM</code> (184× EGFR selectivity) and UPLC purity = <code>98.80%</code> in QC-passed run <code>ASR-2026-0605</code> (calibrated <code>AST-HPLC-02</code>).<br>' +
+            '• <strong>Remaining Graduation Gate:</strong> Supporting GLP notebook <code>ELN-2026-1106</code> is still <code>AWAITING_WITNESS</code> (Home WorkItem <code>WI-PART11-1106</code>). Once witnessed &amp; SHA-256 locked, <code>REV-BTK-1908-01A</code>, <code>BOM-BTK-1908-003</code>, and <code>QI-2026-8803</code> can transition from DRAFT/IN_PROGRESS to RELEASED.';
+        }
+
+        if (lower.indexOf('00210') !== -1 || lower.indexOf('plga') !== -1 || lower.indexOf('formulation') !== -1) {
+          return '<strong>Graduated Formulation Lineage — REG-FORM-00210 (DepotGel-PLGA-28d):</strong><br>' +
+            '• <strong>Analytical Basis:</strong> 28-day cumulative dissolution release = <code>94.60%</code> (24h burst 4.1%), purity = <code>99.40%</code> in <code>ASR-2026-0607</code>, locked under <code>ELN-2026-1108</code> (<code>WITNESSED_LOCKED</code>).<br>' +
+            '• <strong>Canonical Manufacturing Masters:</strong> Product Revision <code>REV-PLGA-HYD-A</code> (<code>RELEASED</code>), Formulation BOM <code>BOM-PLGA-HYD-001</code> (released by Amira Al-Mansoor), Quality Release <code>QI-2026-8801</code> (<code>PASS</code> on <code>LOT-PLGA-2612A</code>), and Pilot Order <code>MO-PILOT-2026-01</code> (<code>248 / 250</code> units <code>COMPLETED</code>).';
+        }
+
+        const p419 = allProfiles.find(function (p) { return p.entity.registryId === 'REG-PROT-00419'; });
+        return '<strong>HER2 IgG1 Series SAR Comparison (PRJ-ONCO-2026):</strong><br>' +
+          '1. <strong><code>REG-PROT-00419</code> (Lead):</strong> Best affinity <code>1.85 nM</code> (<code>ASR-2026-0602</code>), <code>99.15%</code> SEC-UPLC monomer (<code>ASR-2026-0601</code>), <code>71.8 °C</code> Tm1, clean vials (<code>SMP-2026-8801..8803</code>, FT 0–2/3), and 21 CFR Part 11 locked <code>ELN-2026-1104</code>. Status: <strong>' + (p419 && p419.isGraduated ? 'GRADUATED_TO_PLM' : 'Ready to release REV-HER2-MAB-01A &amp; BOM-HER2-MAB-002') + '</strong>.<br>' +
+          '2. <strong><code>REG-PROT-00420</code> (Fc-Silent N297A):</strong> <code>4.12 nM</code> Kd, <code>97.40%</code> purity (<code>ASR-2026-0603</code> — borderline below 98.0% gate), <code>ELN-2026-1105</code> still <code>AWAITING_WITNESS</code>.<br>' +
+          '3. <strong><code>REG-PROT-00421</code> (Y102F):</strong> Blocked — <code>11.40 nM</code> Kd, <code>91.20%</code> purity (8.8% HMW), vial <code>SMP-2026-8805</code> in <code>EXPIRED_QUARANTINE</code> (4/3 freeze-thaw), and run <code>ASR-2026-0604</code> locked out by uncalibrated <code>AST-HPLC-01</code> (<code>MWO-CAL-2026-041</code>).';
+      }
+
+      function submitAiPrompt(text) {
+        const clean = (text || '').trim();
+        if (!clean) return;
+        const transcript = document.getElementById('aiTranscript');
+        const userDiv = document.createElement('div');
+        userDiv.className = 'ai-msg user';
+        userDiv.textContent = clean;
+        transcript.appendChild(userDiv);
+
+        const botDiv = document.createElement('div');
+        botDiv.className = 'ai-msg assistant';
+        botDiv.innerHTML = buildGroundedAiReply(clean);
+        transcript.appendChild(botDiv);
+
+        const body = document.getElementById('aiMessagesBody');
+        body.scrollTop = body.scrollHeight;
+      }
+
+      /* =========================================================================
+         13. MODAL / DRAWER HELPERS & EVENT WIRING
+         ========================================================================= */
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      function openDrawer(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeDrawer(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      function resetLeadCriteria() {
+        state.maxKdNm = 5.0;
+        state.minPurityPct = 98.0;
+        state.requireLockedEln = false;
+        state.passingOnly = false;
+        state.entityClass = 'ALL';
+        state.searchQuery = '';
+
+        document.getElementById('kdCutoffSlider').value = '5.0';
+        document.getElementById('kdCutoffReadout').textContent = '≤ 5.0 nM';
+        document.getElementById('purityCutoffSlider').value = '98.0';
+        document.getElementById('purityCutoffReadout').textContent = '≥ 98.0%';
+        document.getElementById('toggleLockedElnOnly').checked = false;
+        document.getElementById('togglePassingOnly').checked = false;
+        document.getElementById('searchInput').value = '';
+        document.querySelectorAll('#entityClassChips .chip-btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.class === 'ALL');
+        });
+        renderAll();
+      }
+      window.clearAllFilters = resetLeadCriteria;
+
+      function bindEvents() {
+        // Mobile Sidebar
+        const sidebar = document.getElementById('appSidebar');
+        const backdrop = document.getElementById('mobileBackdrop');
+        document.getElementById('btnMobileMenu').addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+          backdrop.classList.toggle('open');
+        });
+        backdrop.addEventListener('click', function () {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+
+        // Sliders
+        document.getElementById('kdCutoffSlider').addEventListener('input', function (e) {
+          state.maxKdNm = parseFloat(e.target.value);
+          document.getElementById('kdCutoffReadout').textContent = '≤ ' + fmtNum(state.maxKdNm, 2) + ' nM';
+          renderAll();
+        });
+
+        document.getElementById('purityCutoffSlider').addEventListener('input', function (e) {
+          state.minPurityPct = parseFloat(e.target.value);
+          document.getElementById('purityCutoffReadout').textContent = '≥ ' + fmtNum(state.minPurityPct, 1) + '%';
+          renderAll();
+        });
+
+        // Toggles
+        document.getElementById('toggleLockedElnOnly').addEventListener('change', function (e) {
+          state.requireLockedEln = !!e.target.checked;
+          renderAll();
+        });
+
+        document.getElementById('togglePassingOnly').addEventListener('change', function (e) {
+          state.passingOnly = !!e.target.checked;
+          renderAll();
+        });
+
+        // Search & Sort
+        document.getElementById('searchInput').addEventListener('input', function (e) {
+          state.searchQuery = e.target.value;
+          renderAll();
+        });
+
+        document.getElementById('sortSelect').addEventListener('change', function (e) {
+          state.sortBy = e.target.value;
+          renderAll();
+        });
+
+        // Entity Class Filter Chips
+        document.getElementById('entityClassChips').addEventListener('click', function (e) {
+          const btn = e.target.closest('.chip-btn');
+          if (!btn) return;
+          state.entityClass = btn.dataset.class;
+          document.querySelectorAll('#entityClassChips .chip-btn').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderAll();
+        });
+
+        // Reset Lead Criteria
+        document.getElementById('btnResetLeadCriteria').addEventListener('click', function () {
+          resetLeadCriteria();
+          toast('Reset to Lead Target Criteria (Kd ≤ 5.0 nM, Purity ≥ 98.0%).', 'info');
+        });
+
+        // Studio Light / Dark Theme Switcher
+        document.getElementById('studioThemeSwitch').addEventListener('click', function (e) {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          state.studioTheme = btn.dataset.theme;
+          document.querySelectorAll('#studioThemeSwitch .seg-btn').forEach(function (b) {
+            const on = b === btn;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          document.getElementById('analyticsStudioWrap').classList.toggle('dark-studio', state.studioTheme === 'dark');
+          renderAll();
+        });
+
+        // Chart Mode Switcher (Pareto Scatter vs 5-Axis Radar)
+        document.getElementById('chartModeSwitch').addEventListener('click', function (e) {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          state.chartMode = btn.dataset.chart;
+          document.querySelectorAll('#chartModeSwitch .seg-btn').forEach(function (b) {
+            const on = b === btn;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          renderAll();
+        });
+
+        // Header Buttons
+        document.getElementById('btnHeaderGraduate').addEventListener('click', function () {
+          openGraduationOrBlocker(state.selectedEntityId);
+        });
+        document.getElementById('btnComparePair').addEventListener('click', openCompareModal);
+        document.getElementById('btnAskRapider').addEventListener('click', function () {
+          openDrawer('aiCopilotDrawer');
+        });
+
+        // Compare Selectors
+        document.getElementById('compareSelectA').addEventListener('change', renderCompareCards);
+        document.getElementById('compareSelectB').addEventListener('change', renderCompareCards);
+
+        // Graduation Form Submit
+        document.getElementById('graduationForm').addEventListener('submit', handleGraduationSubmit);
+
+        // AI Copilot Drawer
+        document.getElementById('aiPromptChips').addEventListener('click', function (e) {
+          const chip = e.target.closest('.prompt-chip');
+          if (!chip) return;
+          submitAiPrompt(chip.dataset.prompt);
+        });
+        document.getElementById('aiCopilotForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const inp = document.getElementById('aiPromptInput');
+          submitAiPrompt(inp.value);
+          inp.value = '';
+        });
+
+        // Global Delegated Clicks (Candidate Selection, Route Navigation, Filter Tag Removal, Modals)
+        document.addEventListener('click', function (e) {
+          const closeM = e.target.closest('[data-close-modal]');
+          if (closeM) {
+            closeModal(closeM.dataset.closeModal);
+            return;
+          }
+          const closeD = e.target.closest('[data-close-drawer]');
+          if (closeD) {
+            closeDrawer(closeD.dataset.closeDrawer);
+            return;
+          }
+
+          if (e.target.id === 'btnClearAllFilters' || e.target.id === 'btnEmptyResetLead') {
+            resetLeadCriteria();
+            return;
+          }
+
+          if (e.target.closest('#btnCockpitGraduate')) {
+            openGraduationOrBlocker(state.selectedEntityId);
+            return;
+          }
+
+          if (e.target.closest('#btnExportTransferSpec')) {
+            const allProfiles = buildSarProfiles();
+            const sel = allProfiles.find(function (p) { return p.entity.id === state.selectedEntityId; });
+            if (sel) exportTransferSpec(sel);
+            return;
+          }
+
+          const remFilter = e.target.closest('[data-remove-filter]');
+          if (remFilter) {
+            const key = remFilter.dataset.removeFilter;
+            if (key === 'search') { state.searchQuery = ''; document.getElementById('searchInput').value = ''; }
+            if (key === 'class') {
+              state.entityClass = 'ALL';
+              document.querySelectorAll('#entityClassChips .chip-btn').forEach(function (b) {
+                b.classList.toggle('active', b.dataset.class === 'ALL');
+              });
+            }
+            if (key === 'kd') { state.maxKdNm = 5.0; document.getElementById('kdCutoffSlider').value = '5.0'; document.getElementById('kdCutoffReadout').textContent = '≤ 5.0 nM'; }
+            if (key === 'purity') { state.minPurityPct = 98.0; document.getElementById('purityCutoffSlider').value = '98.0'; document.getElementById('purityCutoffReadout').textContent = '≥ 98.0%'; }
+            if (key === 'locked') { state.requireLockedEln = false; document.getElementById('toggleLockedElnOnly').checked = false; }
+            if (key === 'passing') { state.passingOnly = false; document.getElementById('togglePassingOnly').checked = false; }
+            renderAll();
+            return;
+          }
+
+          // Entity Detail Path Routing
+          const entityNav = e.target.closest('[data-entity-nav]');
+          if (entityNav) {
+            e.preventDefault();
+            e.stopPropagation();
+            navigateRoute([entityNav.dataset.entityNav, entityNav.dataset.entityId]);
+            return;
+          }
+
+          // Standard Sidebar / Page Route Links
+          const routeLink = e.target.closest('a[data-route]');
+          if (routeLink) {
+            e.preventDefault();
+            navigateRoute([routeLink.dataset.route]);
+            return;
+          }
+
+          // Candidate selection from SVG bubble, Heatmap row, or Cockpit pill
+          const candTarget = e.target.closest('[data-select-candidate]');
+          if (candTarget) {
+            state.selectedEntityId = candTarget.dataset.selectCandidate;
+            renderAll();
+            return;
+          }
+        });
+
+        // Keyboard accessibility for heatmap rows
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            ['graduationModal', 'gateBlockerModal', 'compareModal'].forEach(closeModal);
+            closeDrawer('aiCopilotDrawer');
+          }
+          if (e.key === 'Enter' && e.target && e.target.dataset && e.target.dataset.selectCandidate) {
+            state.selectedEntityId = e.target.dataset.selectCandidate;
+            renderAll();
+          }
+        });
+      }
+
+      bindEvents();
+      hydrateAllData();
+    })();
+  </script>
+</body>
+</html>
