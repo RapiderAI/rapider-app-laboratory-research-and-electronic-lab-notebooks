@@ -1,0 +1,4691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign / Witness Entry (Part 11) — Rapider Laboratory Research &amp; Electronic Lab Notebooks</title>
+  <script src="/assets/js/rapider-components.js" defer></script>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5642ce;
+      --primary-soft: #f1effd;
+      --primary-border: #d9d2fa;
+      --hero-bg: #252840;
+      --hero-surface: #2f3350;
+      --hero-border: rgba(255, 255, 255, 0.13);
+      --canvas: #f5f6fa;
+      --card: #ffffff;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d8deec;
+      --success: #0e9368;
+      --success-soft: #e8f7f1;
+      --success-border: #b8e6d3;
+      --warning: #c47614;
+      --warning-soft: #fef4e6;
+      --warning-border: #f3d7ad;
+      --danger: #d63649;
+      --danger-soft: #fdecef;
+      --danger-border: #f3c8ce;
+      --info: #0b7ea4;
+      --info-soft: #e8f5fa;
+      --info-border: #bce2ef;
+      --teal: #0d9488;
+      --teal-soft: #e6f7f5;
+      --teal-border: #b5e6e0;
+      --stealth: #6d28d9;
+      --stealth-soft: #f3eeff;
+      --stealth-border: #d8c8fb;
+      --neutral: #4f5b72;
+      --neutral-soft: #eff1f7;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Canonical 2-Column Editorial Shell & 3x3 Sidebar */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .shell.drawer-embedded {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shell.drawer-embedded .sidebar,
+    .shell.drawer-embedded .mobile-menu-btn {
+      display: none !important;
+    }
+
+    .sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-meta {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-suite {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .nav-group {
+      margin-bottom: 14px;
+    }
+
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      color: var(--muted);
+      padding: 4px 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-link:hover {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-link.active svg {
+      opacity: 1;
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 12px 10px 4px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .compliance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.45);
+      z-index: 25;
+    }
+
+    /* Main Workspace Canvas */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .page {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 20px 28px 48px;
+      max-width: 1540px;
+      margin: 0 auto;
+    }
+
+    /* Top Studio Context Bar */
+    .studio-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .studio-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb-sep {
+      color: var(--border-strong);
+      font-weight: 600;
+    }
+
+    .breadcrumb-current {
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .studio-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Editorial Page Header */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .head-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.72px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -0.75px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 780px;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--canvas);
+      border-color: #c5cde0;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff !important;
+    }
+
+    .btn.success:hover:not(:disabled) {
+      background: #0b7a56;
+      border-color: #0b7a56;
+    }
+
+    .btn.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff !important;
+    }
+
+    .btn.danger:hover:not(:disabled) {
+      background: #be2b3c;
+      border-color: #be2b3c;
+    }
+
+    .btn.sm {
+      height: 31px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn.xs {
+      height: 27px;
+      padding: 0 9px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--primary);
+    }
+
+    .btn.ghost:hover:not(:disabled) {
+      background: var(--primary-soft);
+    }
+
+    /* Semantic Tags (5px radius, never loud pills) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 650;
+      line-height: 1.45;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tag-primary { background: var(--primary-soft); color: var(--primary); }
+    .tag-success { background: var(--success-soft); color: var(--success); }
+    .tag-warning { background: var(--warning-soft); color: var(--warning); }
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+    .tag-info { background: var(--info-soft); color: var(--info); }
+    .tag-teal { background: var(--teal-soft); color: var(--teal); }
+    .tag-stealth { background: var(--stealth-soft); color: var(--stealth); }
+    .tag-neutral { background: var(--neutral-soft); color: var(--neutral); }
+
+    /* Cryptographic Ceremony Hero & 4-Gate SVG Readiness Strip */
+    .ceremony-hero {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      border: 1px solid #353a5a;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
+      gap: 18px;
+      align-items: center;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .hero-top-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #b8c0df;
+    }
+
+    .hero-entry-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+      line-height: 1.3;
+    }
+
+    .hero-entry-sub {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #c5cbe3;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .hero-pill.ok {
+      background: rgba(14, 147, 104, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+    }
+
+    .hero-pill.warn {
+      background: rgba(196, 118, 20, 0.24);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fcd34d;
+    }
+
+    .hero-pill.block {
+      background: rgba(214, 54, 73, 0.28);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+    }
+
+    .hero-pill.stealth {
+      background: rgba(109, 40, 217, 0.32);
+      border: 1px solid rgba(196, 181, 253, 0.4);
+      color: #ddd6fe;
+    }
+
+    .hero-pill.neutral {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+    }
+
+    .hero-digest-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--hero-surface);
+      border: 1px solid var(--hero-border);
+      border-radius: 9px;
+      padding: 9px 12px;
+    }
+
+    .hero-digest-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #a4aed0;
+    }
+
+    .hero-digest-val {
+      font-size: 11.5px;
+      color: #93c5fd;
+      word-break: break-all;
+    }
+
+    /* Right Hero: SVG 4-Gate Ring & Stepper */
+    .hero-gate-card {
+      background: var(--hero-surface);
+      border: 1px solid var(--hero-border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .gate-ring-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+
+    .gate-ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .gate-ring-num {
+      font-size: 17px;
+      font-weight: 750;
+      color: #ffffff;
+      line-height: 1.05;
+    }
+
+    .gate-ring-lbl {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #b8c0df;
+      margin-top: 2px;
+    }
+
+    .gate-checklist {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #dbe2f6;
+    }
+
+    .gate-row-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .gate-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .gate-dot.pass { background: rgba(14, 147, 104, 0.28); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+    .gate-dot.fail { background: rgba(214, 54, 73, 0.32); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.5); }
+    .gate-dot.wait { background: rgba(255, 255, 255, 0.08); color: #a4aed0; border: 1px solid rgba(255, 255, 255, 0.2); }
+
+    .gate-state-lbl {
+      font-size: 10.5px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .gate-state-lbl.pass { color: #6ee7b7; }
+    .gate-state-lbl.fail { color: #fca5a5; }
+    .gate-state-lbl.wait { color: #a4aed0; }
+
+    /* Target Entry Switcher Strip */
+    .entry-picker-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 16px;
+      margin-bottom: 18px;
+    }
+
+    .entry-picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .picker-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .picker-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .picker-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--canvas);
+      min-width: 210px;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--primary);
+      background: var(--card);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.11);
+    }
+
+    .search-box svg {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .search-box input {
+      border: 0;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .chip-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--canvas);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .chip-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    .chip-tab:hover {
+      color: var(--ink);
+    }
+
+    .chip-tab.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(23, 33, 55, 0.06);
+    }
+
+    .entry-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+      gap: 9px;
+    }
+
+    .entry-pill-card {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+
+    .entry-pill-card:hover {
+      border-color: var(--primary-border);
+      background: #faf9ff;
+    }
+
+    .entry-pill-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .entry-pill-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .entry-pill-code {
+      font-size: 12px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    .entry-pill-card.selected .entry-pill-code {
+      color: var(--primary);
+    }
+
+    .entry-pill-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .entry-pill-meta {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* Main Split-Pane Ceremony Grid */
+    .ceremony-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) 420px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .composer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .sticky-rail {
+      position: sticky;
+      top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #fcfcfe;
+    }
+
+    .step-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .step-num {
+      width: 23px;
+      height: 23px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 750;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+    }
+
+    .panel-sub {
+      margin: 2px 0 0 32px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .panel-sub.flush {
+      margin-left: 0;
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    /* Role Cards (4 Part 11 Signature Roles) */
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .role-card {
+      text-align: left;
+      padding: 12px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.14s ease;
+    }
+
+    .role-card:hover:not(:disabled) {
+      border-color: var(--primary-border);
+      background: #faf9ff;
+    }
+
+    .role-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .role-card:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      background: var(--canvas);
+    }
+
+    .role-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--canvas);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .role-card.selected .role-icon {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .role-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .role-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.38;
+    }
+
+    /* Separation of Duties Visualizer (Witness != Author) */
+    .sod-box {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 13px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--canvas);
+      margin-top: 14px;
+    }
+
+    .sod-box.pass {
+      border-color: var(--success-border);
+      background: var(--success-soft);
+    }
+
+    .sod-box.block {
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+
+    .sod-box.author-self {
+      border-color: var(--info-border);
+      background: var(--info-soft);
+    }
+
+    .sod-party {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .sod-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 750;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sod-avatar.witness {
+      background: var(--primary);
+    }
+
+    .sod-avatar.violation {
+      background: var(--danger);
+    }
+
+    .sod-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.55px;
+      color: var(--muted);
+    }
+
+    .sod-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sod-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sod-operator {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      font-weight: 750;
+      font-size: 12px;
+    }
+
+    .sod-box.pass .sod-operator { color: var(--success); border-color: var(--success-border); }
+    .sod-box.block .sod-operator { color: var(--danger); border-color: var(--danger-border); }
+    .sod-box.author-self .sod-operator { color: var(--info); border-color: var(--info-border); }
+
+    /* Alert Callout Banners */
+    .callout {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .callout.danger {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: #8f1d2c;
+    }
+
+    .callout.warning {
+      background: var(--warning-soft);
+      border-color: var(--warning-border);
+      color: #7c4909;
+    }
+
+    .callout.info {
+      background: var(--info-soft);
+      border-color: var(--info-border);
+      color: #08516b;
+    }
+
+    .callout.success {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: #095c41;
+    }
+
+    .callout.stealth {
+      background: var(--stealth-soft);
+      border-color: var(--stealth-border);
+      color: #4c1d95;
+    }
+
+    .callout-icon {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .callout-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .callout-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    /* Form Controls */
+    .form-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .req-star {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .field-helper {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13.5px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      outline: none;
+    }
+
+    .input, .select {
+      height: 38px;
+      padding: 0 11px;
+    }
+
+    .textarea {
+      padding: 10px 12px;
+      min-height: 88px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.12);
+    }
+
+    .input.error, .textarea.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(214, 54, 73, 0.1);
+    }
+
+    /* Rapider Phone Input Styling & Progressive Fallback */
+    .phone-field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    rapider-phone-input {
+      display: block;
+      width: 100%;
+    }
+
+    .phone-fallback-box {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--card);
+      overflow: hidden;
+      height: 38px;
+    }
+
+    .phone-fallback-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.12);
+    }
+
+    .phone-country-select {
+      border: 0;
+      border-right: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--ink);
+      height: 100%;
+      padding: 0 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .phone-fallback-input {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      height: 100%;
+      padding: 0 10px;
+      font-size: 13.5px;
+      width: 100%;
+      outline: none;
+    }
+
+    /* MFA Challenge Row */
+    .mfa-verify-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mfa-otp-input {
+      width: 124px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-align: center;
+      outline: none;
+    }
+
+    .mfa-otp-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.12);
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap .input {
+      padding-right: 64px;
+    }
+
+    .pwd-toggle-btn {
+      position: absolute;
+      right: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 650;
+      padding: 4px 6px;
+      border-radius: 5px;
+    }
+
+    .pwd-toggle-btn:hover {
+      color: var(--ink);
+      background: var(--canvas);
+    }
+
+    /* Addendum Conditional Block */
+    .addendum-section {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px dashed var(--warning-border);
+      background: #fffcf6;
+      display: none;
+    }
+
+    .addendum-section.visible {
+      display: block;
+    }
+
+    .addendum-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* Legal Attestation Checkbox */
+    .attest-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 13px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fafbfe;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .attest-box.checked {
+      border-color: var(--success-border);
+      background: var(--success-soft);
+    }
+
+    .attest-box input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .attest-text {
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .attest-sub {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Ceremony Action Bar */
+    .ceremony-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 15px 18px;
+      background: #fcfcfe;
+      border-top: 1px solid var(--border);
+    }
+
+    .ceremony-footer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ceremony-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    /* Right Sticky Rail: Live 21 CFR 11.50 Certificate Paper */
+    .certificate-card {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .certificate-banner {
+      background: var(--hero-bg);
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cert-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #b8c0df;
+    }
+
+    .cert-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .cert-body {
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .cert-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .cert-cell {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .cert-cell.full {
+      grid-column: 1 / -1;
+    }
+
+    .cert-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.55px;
+      color: var(--muted);
+    }
+
+    .cert-val {
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .cert-quote {
+      padding: 10px 12px;
+      border-left: 3px solid var(--primary);
+      background: var(--primary-soft);
+      border-radius: 0 8px 8px 0;
+      font-size: 12px;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .cert-hash-box {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: #171b2d;
+      color: #cbd5e1;
+      font-size: 11px;
+      word-break: break-all;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cert-hash-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #94a3b8;
+    }
+
+    .cert-hash-code {
+      color: #6ee7b7;
+    }
+
+    /* AI & GLP Pre-Sign Readiness Checks */
+    .readiness-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .readiness-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      font-size: 12px;
+    }
+
+    .readiness-item.ok {
+      border-color: var(--success-border);
+      background: var(--success-soft);
+    }
+
+    .readiness-item.warn {
+      border-color: var(--warning-border);
+      background: var(--warning-soft);
+    }
+
+    .readiness-item.danger {
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+
+    .readiness-title {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .readiness-desc {
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    .readiness-item.danger .readiness-desc { color: #8f1d2c; }
+    .readiness-item.warn .readiness-desc { color: #7c4909; }
+
+    /* Signature Chain Timeline inside Right Rail */
+    .mini-chain {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .chain-node {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .chain-node.incoming {
+      border: 1.5px dashed var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .chain-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 750;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .chain-node.incoming .chain-dot {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .chain-node-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .chain-node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chain-sig-num {
+      font-size: 11.5px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    .chain-signer {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .chain-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Post-Sign Verified Receipt Banner */
+    .receipt-banner {
+      display: none;
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .receipt-banner.visible {
+      display: block;
+    }
+
+    .receipt-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .receipt-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 750;
+      color: #095c41;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Custom Modal Dialogs (Zero Native alert/confirm/prompt) */
+    dialog.rapider-dialog {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      width: min(540px, calc(100vw - 32px));
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 22px 48px rgba(23, 33, 55, 0.22);
+    }
+
+    dialog.rapider-dialog::backdrop {
+      background: rgba(23, 33, 55, 0.48);
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    .dialog-body {
+      padding: 16px 18px;
+    }
+
+    .dialog-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 9px;
+      padding: 13px 18px;
+      border-top: 1px solid var(--border);
+      background: #fcfcfe;
+    }
+
+    /* Ask Rapider AI Slide-Over Drawer */
+    .ai-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 100vw);
+      background: var(--card);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: -14px 0 36px rgba(23, 33, 55, 0.16);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.2s ease;
+    }
+
+    .ai-drawer.open {
+      transform: translateX(0);
+    }
+
+    .ai-drawer-head {
+      padding: 16px 18px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ai-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ai-msg {
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .ai-msg.assistant {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .ai-msg.user {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--ink);
+      align-self: flex-end;
+      max-width: 90%;
+    }
+
+    .ai-prompts {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ai-prompt-chip {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .ai-prompt-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .ai-drawer-foot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Toast Notification Stack */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(400px, calc(100vw - 32px));
+    }
+
+    .toast-item {
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 550;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 10px 24px rgba(23, 33, 55, 0.24);
+      border-left: 4px solid var(--primary);
+    }
+
+    .toast-item.success { border-left-color: #34d399; }
+    .toast-item.error { border-left-color: #f87171; }
+    .toast-item.warning { border-left-color: #fbbf24; }
+
+    /* Responsive Lab Ergonomics (390px, 768px, 1440px) */
+    @media (max-width: 1180px) {
+      .ceremony-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sticky-rail {
+        position: static;
+      }
+      .ceremony-hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 248px;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 12px 0 32px rgba(23, 33, 55, 0.18);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .mobile-backdrop.open {
+        display: block;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .page {
+        padding: 16px 16px 40px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .role-grid,
+      .form-fields,
+      .cert-meta-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sod-box {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: start;
+      }
+      .page-title {
+        font-size: 22px;
+      }
+      .hero-gate-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+  <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="appShell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <!-- Canonical 3x3 IND Suite Left Navigation -->
+    <aside class="sidebar" id="appSidebar" aria-label="Laboratory Research Navigation">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"></path>
+            <path d="M7.5 15h9"></path>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title">Rapider Lab ELN</div>
+          <div class="brand-suite">IND · R&amp;D Suite</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/dashboard" data-route="dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+              <span>R&amp;D Lab Hub</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/eln-entries" data-route="eln-entries">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><path d="M9 7h7M9 11h7"></path></svg>
+              <span>Lab Notebook Entries</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/protocols" data-route="protocols">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12l2 2 4-4"></path></svg>
+              <span>Protocols &amp; SOP Library</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Registry &amp; Sample Lineage</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/entity-registry" data-route="entity-registry">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle><path d="M10.7 7.2L7.3 15.8M13.3 7.2l3.4 8.6M8.5 18h7"></path></svg>
+              <span>Molecular &amp; Entity Registry</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/sample-containers" data-route="sample-containers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2h6M10 2v6l-4 9a2 2 0 0 0 1.8 3h8.4a2 2 0 0 0 1.8-3l-4-9V2"></path><path d="M8.5 14h7"></path></svg>
+              <span>Samples, Vials &amp; Plates</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/freezer-storage" data-route="freezer-storage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M4 10h16M8 6.5h2M8 14h2"></path></svg>
+              <span>Freezers, Racks &amp; Boxes</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Assays, Compliance &amp; Transfer</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/assay-runs-board" data-route="assay-runs-board">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="9.5" y="4" width="5" height="11" rx="1"></rect><rect x="16" y="4" width="5" height="14" rx="1"></rect></svg>
+              <span>Assay Queue &amp; Results</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link active" href="#/part11-signatures" data-route="part11-signatures">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+              <span>21 CFR Part 11 Witnessing</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/sar-tech-transfer" data-route="sar-tech-transfer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><circle cx="9" cy="14" r="2"></circle><circle cx="15" cy="9" r="2"></circle><circle cx="19" cy="6" r="2"></circle></svg>
+              <span>SAR Matrix &amp; PLM Transfer</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="compliance-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span>21 CFR Part 11 Enforced</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <!-- Main Guided Ceremony Studio -->
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Top Studio Navigation & Context Bar -->
+        <div class="studio-bar">
+          <div class="studio-bar-left">
+            <button type="button" class="btn sm" id="btnGoBack">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
+              <span>Back to Witnessing Ledger</span>
+            </button>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">
+              <span class="mono" id="crumbEntryCode">ELN-2026-1105</span>
+              <span class="tag tag-primary" id="crumbWorkItem">WI-PART11-1105</span>
+            </span>
+          </div>
+          <div class="studio-bar-right">
+            <button type="button" class="btn sm" id="btnOpenEntryWorkspace">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              <span>Open Full ELN Workspace</span>
+            </button>
+            <button type="button" class="btn sm" id="btnCloseDrawerTop">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              <span>Close Drawer</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Editorial Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Open navigation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"></path></svg>
+            </button>
+            <div>
+              <div class="eyebrow">IND SUITE · FDA 21 CFR PART 11 (11.50 / 11.70 / 11.10(e)) CEREMONY</div>
+              <h1 class="page-title">Sign / Witness Entry (Part 11)</h1>
+              <p class="subtitle">Re-authenticated electronic signature studio enforcing independent <span class="mono">witness &ne; author</span> separation, cryptographic SHA-256 entry locking, verified E.164 MFA witness contact, and append-only post-lock addenda.</p>
+            </div>
+          </div>
+
+          <div class="head-actions">
+            <button type="button" class="btn" id="btnAskRapider">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+              <span>Ask Rapider</span>
+            </button>
+            <button type="button" class="btn" id="btnRecomputeHash">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"></path><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"></path><polyline points="21 3 21 8 16 8"></polyline><polyline points="3 21 3 16 8 16"></polyline></svg>
+              <span>Recompute SHA-256</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Post-Signature Verified Receipt Banner (Shown after applying a signature in standalone view) -->
+        <section class="receipt-banner" id="signedReceiptBanner" aria-live="polite">
+          <div class="receipt-head">
+            <div>
+              <h2 class="receipt-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+                <span id="receiptHeadline">21 CFR Part 11 Electronic Signature Sealed &amp; Recorded</span>
+              </h2>
+              <p id="receiptSummary" style="margin:5px 0 0;font-size:13px;color:#0b5e42;"></p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn sm" id="btnReceiptViewLedger">View in Witnessing Ledger</button>
+              <button type="button" class="btn sm primary" id="btnReceiptSignAnother" style="color:#ffffff !important;">Sign Another Entry</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Cryptographic Seal Hero & 4-Gate Readiness SVG Ring -->
+        <section class="ceremony-hero" aria-label="Target ELN Entry and Part 11 Gate Readiness">
+          <div class="hero-left">
+            <div class="hero-top-meta">
+              <span class="hero-kicker">Target Electronic Lab Notebook Record</span>
+              <span class="hero-pill neutral mono" id="heroEntryCode">ELN-2026-1105</span>
+              <span class="hero-pill warn" id="heroStatusPill">AWAITING_WITNESS</span>
+              <span class="hero-pill neutral" id="heroModePill">PATENT_WITNESSED</span>
+              <span class="hero-pill stealth" id="heroStealthPill" style="display:none;">STEALTH_RESTRICTED</span>
+            </div>
+            <h2 class="hero-entry-title" id="heroEntryTitle">Loading target experiment record…</h2>
+            <div class="hero-entry-sub">
+              <span>Author: <strong style="color:#ffffff;" id="heroAuthorName">—</strong></span>
+              <span>Study: <strong style="color:#ffffff;" id="heroProjectCode">—</strong></span>
+              <span>Protocol: <strong class="mono" style="color:#ffffff;" id="heroProtocolCode">—</strong></span>
+              <span>Existing Seals: <strong class="tabular" style="color:#ffffff;" id="heroSigCount">0</strong></span>
+            </div>
+            <div class="hero-digest-strip">
+              <div>
+                <div class="hero-digest-label">Live WebCrypto SHA-256 Content Binding (21 CFR 11.70)</div>
+                <div class="hero-digest-val mono" id="heroDigestValue">Computing canonical payload SHA-256 digest…</div>
+              </div>
+              <span class="hero-pill ok" id="heroSodBadge">Author &ne; Witness OK</span>
+            </div>
+          </div>
+
+          <div class="hero-gate-card" aria-label="4-Gate Regulatory Signing Readiness">
+            <div class="gate-ring-wrap">
+              <svg width="78" height="78" viewBox="0 0 78 78" aria-hidden="true">
+                <circle cx="39" cy="39" r="32" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="6.5"></circle>
+                <circle id="gateRingArc" cx="39" cy="39" r="32" fill="none" stroke="#6ee7b7" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="150" transform="rotate(-90 39 39)" style="transition: stroke-dashoffset 0.3s ease, stroke 0.25s ease;"></circle>
+              </svg>
+              <div class="gate-ring-center">
+                <span class="gate-ring-num tabular" id="gateRingCount">1/4</span>
+                <span class="gate-ring-lbl">Gates</span>
+              </div>
+            </div>
+            <div class="gate-checklist" id="gateChecklist"></div>
+          </div>
+        </section>
+
+        <!-- Compact Target Entry Switcher Strip -->
+        <section class="entry-picker-panel" aria-label="Select Target ELN Entry for Signing">
+          <div class="entry-picker-head">
+            <div class="picker-title-group">
+              <span class="picker-title">Target Notebook Record</span>
+              <span class="tag tag-neutral tabular" id="pickerCountTag">7 Eligible Records</span>
+            </div>
+            <div class="picker-controls">
+              <div class="search-box">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="search" id="entrySearchInput" placeholder="Filter by ELN #, title, or author…" aria-label="Filter target ELN entries" />
+              </div>
+              <div class="chip-tabs" id="entryFilterTabs" role="tablist" aria-label="Entry status filter">
+                <button type="button" class="chip-tab active" data-entry-filter="ALL" role="tab" aria-selected="true">All</button>
+                <button type="button" class="chip-tab" data-entry-filter="AWAITING_WITNESS" role="tab" aria-selected="false">Awaiting Witness</button>
+                <button type="button" class="chip-tab" data-entry-filter="AUTHOR_OPEN" role="tab" aria-selected="false">Author Submit</button>
+                <button type="button" class="chip-tab" data-entry-filter="WITNESSED_LOCKED" role="tab" aria-selected="false">Locked (Addendum)</button>
+              </div>
+            </div>
+          </div>
+          <div class="entry-strip-grid" id="entryStripGrid"></div>
+        </section>
+
+        <!-- Main Split-Pane Ceremony Studio -->
+        <div class="ceremony-grid">
+          <!-- LEFT COLUMN: Guided 4-Step Signing Ceremony Form -->
+          <form class="composer-col" id="witnessSignForm" novalidate>
+            <!-- STEP 1: Signature Role & Ceremony Mode -->
+            <section class="panel" aria-labelledby="step1Title">
+              <div class="panel-head">
+                <div>
+                  <div class="step-badge-row">
+                    <span class="step-num">1</span>
+                    <h2 class="panel-title" id="step1Title">Signature Role &amp; Regulatory Ceremony</h2>
+                  </div>
+                  <p class="panel-sub">Select the 21 CFR Part 11 role matching this entry's lifecycle stage. Locked entries permit append-only <span class="mono">11.10(e)</span> addenda exclusively.</p>
+                </div>
+                <span class="tag tag-primary mono" id="selectedRoleTag">PEER_IP_WITNESS</span>
+              </div>
+              <div class="panel-body">
+                <div class="role-grid" id="roleSelectorGrid" role="radiogroup" aria-label="Signature role"></div>
+                <div id="roleGuidanceBanner"></div>
+              </div>
+            </section>
+
+            <!-- STEP 2: Signer Identity & Hard Witness != Author Separation Guard -->
+            <section class="panel" aria-labelledby="step2Title">
+              <div class="panel-head">
+                <div>
+                  <div class="step-badge-row">
+                    <span class="step-num">2</span>
+                    <h2 class="panel-title" id="step2Title">Signer Identity &amp; Separation-of-Duties Guard</h2>
+                  </div>
+                  <p class="panel-sub">Deterministic <span class="mono">ELN-014</span> enforcement verifies <span class="mono">signedByUserId &ne; IndElnEntry.authorUserId</span> for independent peer witnessing and QA approval.</p>
+                </div>
+                <span class="tag tag-success" id="sodHeaderTag">Separation Verified</span>
+              </div>
+              <div class="panel-body">
+                <div class="form-fields">
+                  <div class="field">
+                    <label for="signerSelect">
+                      <span>Signing Scientist / QA Officer <span class="req-star">*</span></span>
+                    </label>
+                    <select id="signerSelect" class="select" aria-label="Signing Scientist or QA Officer"></select>
+                    <p class="field-helper">Captured immutably as <span class="mono">signedByUserNameSnapshot</span> per 21 CFR 11.50(a)(1).</p>
+                  </div>
+                  <div class="field">
+                    <label for="signerSnapshotInput">
+                      <span>Printed Manifestation Name &amp; Title</span>
+                    </label>
+                    <input type="text" id="signerSnapshotInput" class="input" readonly />
+                    <p class="field-helper">Displayed permanently on exported IND / Patent study dossiers.</p>
+                  </div>
+                </div>
+
+                <!-- Live Visual Separation-of-Duties Guard -->
+                <div class="sod-box pass" id="sodVisualizer" aria-live="polite">
+                  <div class="sod-party">
+                    <div class="sod-avatar" id="sodAuthorAvatar">MP</div>
+                    <div style="min-width:0;">
+                      <div class="sod-kicker">Experiment Author</div>
+                      <div class="sod-name" id="sodAuthorName">Dr. Maya Patel</div>
+                      <div class="sod-sub mono" id="sodAuthorCode">UID-MPATEL</div>
+                    </div>
+                  </div>
+                  <div class="sod-operator" id="sodOperatorBadge">
+                    <span id="sodOperatorSymbol">&ne;</span>
+                    <span style="font-size:9.5px;text-transform:uppercase;letter-spacing:0.4px;" id="sodOperatorText">Independent</span>
+                  </div>
+                  <div class="sod-party">
+                    <div class="sod-avatar witness" id="sodSignerAvatar">AT</div>
+                    <div style="min-width:0;">
+                      <div class="sod-kicker" id="sodSignerKicker">Active Witness</div>
+                      <div class="sod-name" id="sodSignerName">Dr. Aris Thorne</div>
+                      <div class="sod-sub mono" id="sodSignerCode">UID-ATHORNE</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Deterministic Crimson Violation Alert when Witness == Author -->
+                <div class="callout danger" id="selfWitnessViolationBanner" style="display:none;" role="alert">
+                  <svg class="callout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                  <div class="callout-body">
+                    <div class="callout-title">21 CFR Part 11 Violation — Self-Witnessing Prohibited (<span class="mono">signedByUserId == authorUserId</span>)</div>
+                    <div id="selfWitnessViolationText">An experiment author cannot countersign their own notebook entry as an independent peer witness or QA approver. Select an independent Principal Investigator or QA Compliance Officer to proceed.</div>
+                    <div class="callout-actions">
+                      <button type="button" class="btn xs primary" id="btnSwitchIndependentWitness" style="color:#ffffff !important;">Switch to Dr. Aris Thorne (Peer Witness)</button>
+                      <button type="button" class="btn xs" id="btnSwitchQaApprover">Switch to Amira Al-Mansoor (QA/GxP)</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Stealth ACL Confidentiality Notice -->
+                <div class="callout stealth" id="stealthAclNotice" style="display:none;">
+                  <svg class="callout-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  <div class="callout-body">
+                    <div class="callout-title">Pre-Patent Stealth Program ACL Active (<span class="mono">STEALTH_RESTRICTED</span>)</div>
+                    <div>Signer roster clearance confirmed. Signature metadata and SHA-256 lock seal remain isolated to authorized pre-patent program personnel.</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- STEP 3: 21 CFR 11.50 Signature Meaning & Conditional 11.10(e) Addendum -->
+            <section class="panel" aria-labelledby="step3Title">
+              <div class="panel-head">
+                <div>
+                  <div class="step-badge-row">
+                    <span class="step-num">3</span>
+                    <h2 class="panel-title" id="step3Title">21 CFR 11.50 Meaning Statement &amp; Change Justification</h2>
+                  </div>
+                  <p class="panel-sub">Record the exact legal meaning of this electronic signature. Post-lock addenda strictly require a non-empty <span class="mono">reasonForChange</span>.</p>
+                </div>
+                <span class="tag tag-info">21 CFR 11.50</span>
+              </div>
+              <div class="panel-body">
+                <div class="form-fields">
+                  <div class="field full">
+                    <label for="meaningPresetSelect">
+                      <span>Standard Regulatory Meaning Template</span>
+                      <span style="font-size:11px;font-weight:500;color:var(--muted);">Auto-aligned to selected role</span>
+                    </label>
+                    <select id="meaningPresetSelect" class="select"></select>
+                  </div>
+
+                  <div class="field full">
+                    <label for="meaningStatementInput">
+                      <span>Signature Meaning Statement (<span class="mono">meaningStatement</span>) <span class="req-star">*</span></span>
+                      <span class="mono" style="font-size:11px;color:var(--muted);" id="meaningCharCount">0 chars</span>
+                    </label>
+                    <textarea id="meaningStatementInput" class="textarea" rows="3" placeholder="Enter exact FDA 21 CFR 11.50 signature meaning statement…"></textarea>
+                    <p class="field-helper">Bound cryptographically alongside UTC timestamp and entry SHA-256 digest.</p>
+                  </div>
+                </div>
+
+                <!-- Conditional 21 CFR 11.10(e) Post-Lock Signed Addendum Block -->
+                <div class="addendum-section" id="addendumFieldsBlock">
+                  <div class="addendum-section-head">
+                    <div style="display:flex;align-items:center;gap:7px;">
+                      <span class="tag tag-warning">21 CFR 11.10(e) Mandatory</span>
+                      <strong style="font-size:13px;color:var(--ink);">Append-Only Post-Lock Signed Addendum</strong>
+                    </div>
+                    <span class="mono" style="font-size:11px;color:var(--muted);" id="nextAddendumNumLabel">Addendum #2</span>
+                  </div>
+                  <p style="margin:0 0 12px;font-size:12px;color:#7c4909;">
+                    Original <span class="mono">hypothesisAndNotesMd</span>, <span class="mono">stoichiometryTableJson</span>, and <span class="mono">consumedSampleJson</span> are permanently immutable on <span class="mono">WITNESSED_LOCKED</span> entries. This addendum appends cleanly to <span class="mono">addendaJson.entries</span> with a new immutable signature record.
+                  </p>
+                  <div class="form-fields">
+                    <div class="field full">
+                      <label for="reasonForChangeInput">
+                        <span>Reason for Change (<span class="mono">reasonForChange</span>) <span class="req-star">*</span></span>
+                        <span style="font-size:11px;color:var(--warning);font-weight:650;">Required per 21 CFR 11.10(e)</span>
+                      </label>
+                      <input type="text" id="reasonForChangeInput" class="input" placeholder="e.g., Appended secondary column lot serial #WTR-88412C per QA pre-IND audit request" />
+                    </div>
+                    <div class="field full">
+                      <label for="addendumNoteInput">
+                        <span>Scientific Addendum Note (<span class="mono">addendaJson.entries[].note</span>) <span class="req-star">*</span></span>
+                      </label>
+                      <textarea id="addendumNoteInput" class="textarea" rows="3" placeholder="Document exact scientific clarification, column/lot reference, or instrument serial confirmation…"></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- STEP 4: Witness MFA Phone Contact (<rapider-phone-input>) & 21 CFR 11.200 Re-Auth -->
+            <section class="panel" aria-labelledby="step4Title">
+              <div class="panel-head">
+                <div>
+                  <div class="step-badge-row">
+                    <span class="step-num">4</span>
+                    <h2 class="panel-title" id="step4Title">MFA Witness Contact &amp; Re-Authentication</h2>
+                  </div>
+                  <p class="panel-sub">Confirm E.164 witness MFA contact via <span class="mono">&lt;rapider-phone-input&gt;</span> and complete non-biometric 21 CFR 11.200 identity re-authentication.</p>
+                </div>
+                <span class="tag tag-teal">21 CFR 11.200</span>
+              </div>
+              <div class="panel-body">
+                <div class="form-fields">
+                  <div class="field">
+                    <label for="signerContactPhoneInput">
+                      <span>Verified Witness / Signer MFA Phone <span class="req-star">*</span></span>
+                      <span class="tag tag-success" id="phoneE164Tag">E.164 Ready</span>
+                    </label>
+                    <div class="phone-field-wrap">
+                      <rapider-phone-input id="signerContactPhoneInput" default-country="US" value="+16175550142"></rapider-phone-input>
+                      <div class="phone-fallback-box" id="phoneFallbackContainer" style="display:none;">
+                        <select class="phone-country-select" id="phoneFallbackDial" aria-label="Country dial code">
+                          <option value="+1">US +1</option>
+                          <option value="+44">UK +44</option>
+                          <option value="+41">CH +41</option>
+                          <option value="+49">DE +49</option>
+                          <option value="+33">FR +33</option>
+                          <option value="+81">JP +81</option>
+                        </select>
+                        <input type="tel" id="phoneFallbackNumber" class="phone-fallback-input mono" placeholder="(617) 555-0142" aria-label="Witness MFA phone number" />
+                      </div>
+                    </div>
+                    <div class="mfa-verify-strip">
+                      <button type="button" class="btn xs" id="btnSendMfaCode">Send 6-Digit MFA Code</button>
+                      <input type="text" id="mfaCodeInput" class="mfa-otp-input" maxlength="6" placeholder="OTP" aria-label="6-digit MFA verification code" />
+                      <button type="button" class="btn xs success" id="btnVerifyMfaCode" style="color:#ffffff !important;">Verify OTP</button>
+                      <span class="tag tag-neutral" id="mfaStatusTag">Optional / Ready</span>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="reauthCredentialInput">
+                      <span>Re-Authentication Credential / Lab PIN <span class="req-star">*</span></span>
+                      <span style="font-size:11px;color:var(--muted);">Min 4 chars</span>
+                    </label>
+                    <div class="password-wrap">
+                      <input type="password" id="reauthCredentialInput" class="input" autocomplete="off" placeholder="Re-enter Rapider password or 6-digit Lab PIN" />
+                      <button type="button" class="pwd-toggle-btn" id="btnTogglePwd">Show</button>
+                    </div>
+                    <p class="field-helper">Required per 21 CFR 11.200(a)(1)(i) for each distinct signing ceremony execution.</p>
+                  </div>
+
+                  <div class="field full">
+                    <label class="attest-box" id="attestBoxLabel" for="legalAttestationCheck">
+                      <input type="checkbox" id="legalAttestationCheck" />
+                      <span class="attest-text">
+                        <strong>Legally Binding Electronic Signature Attestation:</strong> I understand this electronic signature is the legally binding equivalent of my handwritten signature under FDA 21 CFR Part 11 (<span class="mono">11.50</span> / <span class="mono">11.70</span>), EU GMP Annex 11, and patent priority law.
+                        <span class="attest-sub" id="attestDynamicSub">Signing as PEER_IP_WITNESS will cryptographically lock ELN-2026-1105 and permanently prevent in-place edits.</span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optimistic Ceremony Submit Footer -->
+              <div class="ceremony-footer">
+                <div class="ceremony-footer-left">
+                  <button type="button" class="btn" id="btnCancelCeremony">Cancel</button>
+                  <button type="button" class="btn danger" id="btnOpenRejectModal" style="color:#ffffff !important;display:none;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 14L4 9l5-5"></path><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
+                    <span>Return for Revision</span>
+                  </button>
+                </div>
+                <div class="ceremony-footer-right">
+                  <span style="font-size:11.5px;color:var(--muted);" id="submitReadinessHint">Complete required fields to seal</span>
+                  <button type="submit" class="btn primary" id="btnApplySignature" style="color:#ffffff !important;" disabled>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+                    <span id="btnApplySignatureLabel">Apply Part 11 Electronic Signature</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+          </form>
+
+          <!-- RIGHT STICKY RAIL: Live 21 CFR 11.50 Manifestation Certificate & Evidence Audit -->
+          <aside class="sticky-rail" aria-label="Live Signature Manifestation and Evidence Audit">
+            <!-- Live 21 CFR 11.50 Signature Certificate Preview -->
+            <section class="certificate-card">
+              <div class="certificate-banner">
+                <div>
+                  <div class="cert-kicker">21 CFR 11.50 Live Manifestation Preview</div>
+                  <div class="cert-title" id="certHeaderNumber">SIG-2026-0008 (Pending Seal)</div>
+                </div>
+                <span class="hero-pill ok" id="certModeBadge">LOCK SEAL</span>
+              </div>
+              <div class="cert-body">
+                <div class="cert-meta-grid">
+                  <div class="cert-cell">
+                    <div class="cert-lbl">Target Record</div>
+                    <div class="cert-val mono" id="certEntryNum">ELN-2026-1105</div>
+                  </div>
+                  <div class="cert-cell">
+                    <div class="cert-lbl">Signature Role</div>
+                    <div class="cert-val mono" id="certRoleVal">PEER_IP_WITNESS</div>
+                  </div>
+                  <div class="cert-cell full">
+                    <div class="cert-lbl">Printed Signer Snapshot (11.50(a)(1))</div>
+                    <div class="cert-val" id="certSignerVal">Dr. Aris Thorne (Principal Scientist)</div>
+                  </div>
+                  <div class="cert-cell">
+                    <div class="cert-lbl">Verified E.164 MFA</div>
+                    <div class="cert-val mono" id="certPhoneVal">+16175550142</div>
+                  </div>
+                  <div class="cert-cell">
+                    <div class="cert-lbl">UTC Timestamp (11.50(a)(2))</div>
+                    <div class="cert-val mono" id="certUtcVal">—</div>
+                  </div>
+                  <div class="cert-cell full" id="certReasonCell" style="display:none;">
+                    <div class="cert-lbl">Reason for Change (21 CFR 11.10(e))</div>
+                    <div class="cert-val" id="certReasonVal">—</div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="cert-lbl" style="margin-bottom:5px;">Attested Meaning Statement (11.50(a)(3))</div>
+                  <div class="cert-quote" id="certMeaningPreview">—</div>
+                </div>
+
+                <div class="cert-hash-box">
+                  <div class="cert-hash-head">
+                    <span>Entry Content Digest (SHA-256)</span>
+                    <span style="color:#6ee7b7;" id="certHashState">LIVE BOUND</span>
+                  </div>
+                  <div class="cert-hash-code mono" id="certHashValue">Computing…</div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Grounded Pre-Witness Scientific & GLP Readiness Audit (ELN-021 / ELN-004 / ELN-018) -->
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">Pre-Witness GLP &amp; AI Evidence Check</h3>
+                  <p class="panel-sub flush">Grounded check of protocol deviations, sample freeze-thaw integrity, and calibrated analytical instruments.</p>
+                </div>
+                <span class="tag tag-info" id="auditSummaryTag">4 Checks</span>
+              </div>
+              <div class="panel-body">
+                <div class="readiness-list" id="evidenceReadinessList"></div>
+              </div>
+            </section>
+
+            <!-- Existing Cryptographic Seal Chain for Target Entry -->
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">Entry Cryptographic Seal Chain</h3>
+                  <p class="panel-sub flush">Immutable <span class="mono">IndNotebookSignature</span> history bound to <span class="mono" id="chainEntryLabel">ELN-2026-1105</span>.</p>
+                </div>
+                <span class="tag tag-neutral tabular" id="chainCountBadge">1 Seal</span>
+              </div>
+              <div class="panel-body">
+                <div class="mini-chain" id="entrySealChain"></div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Custom Non-Native Confirmation / Return for Revision Modal (#rapiderConfirmOkBtn) -->
+  <dialog class="rapider-dialog" id="rejectEntryDialog" aria-labelledby="rejectDialogTitle">
+    <div class="dialog-head">
+      <div>
+        <h3 class="dialog-title" id="rejectDialogTitle">Return ELN Entry for Revision</h3>
+        <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">Transitions <span class="mono" id="rejectTargetCode">ELN-2026-1105</span> to <span class="mono">REJECTED_NEEDS_REVISION</span> and notifies the experiment author via Home WorkItem.</p>
+      </div>
+      <button type="button" class="btn xs" id="btnCloseRejectDialog" aria-label="Close modal">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <div class="field full">
+        <label for="rejectReasonInput">
+          <span>Mandatory Revision Rationale (<span class="mono">reasonForChange</span>) <span class="req-star">*</span></span>
+        </label>
+        <textarea id="rejectReasonInput" class="textarea" rows="3" placeholder="Specify exact deviation, quarantined aliquot, or calibration issue requiring remediation…"></textarea>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" id="btnCancelRejectDialog">Cancel</button>
+      <button type="button" class="btn danger" id="rapiderConfirmOkBtn" style="color:#ffffff !important;">Return for Revision</button>
+    </div>
+  </dialog>
+
+  <!-- Ask Rapider Contextual Regulatory AI Drawer -->
+  <aside class="ai-drawer" id="aiDrawer" aria-label="Ask Rapider Regulatory Pre-Witness Assistant" aria-hidden="true">
+    <div class="ai-drawer-head">
+      <div>
+        <div class="hero-kicker">Ask Rapider · Grounded ELN-021 Reviewer</div>
+        <div style="font-size:15px;font-weight:750;margin-top:2px;">21 CFR Part 11 Witness Readiness</div>
+      </div>
+      <button type="button" class="btn xs" id="btnCloseAiDrawer" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.2);color:#ffffff;">&times;</button>
+    </div>
+    <div class="ai-drawer-body" id="aiMessages">
+      <div class="ai-msg assistant" id="aiWelcomeMsg"></div>
+      <div class="ai-prompts" id="aiPromptChips"></div>
+    </div>
+    <form class="ai-drawer-foot" id="aiDrawerForm">
+      <input type="text" class="input" id="aiPromptInput" placeholder="Ask about deviations, SHA-256 continuity, or GLP gates…" style="height:36px;" />
+      <button type="submit" class="btn primary" style="color:#ffffff !important;">Ask</button>
+    </form>
+  </aside>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. SAFE HELPERS & NAVIGATION (ENTITY PATH ROUTING ONLY — NEVER ?id=)
+      // =========================================================================
+      function esc(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function showToast(message, type) {
+        var kind = type || 'info';
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          try {
+            window.rapiderApi.showNotification({ type: kind, message: message });
+          } catch (_err) { /* ignore host errors */ }
+        }
+        var stack = document.getElementById('toastStack');
+        if (!stack) return;
+        var item = document.createElement('div');
+        item.className = 'toast-item ' + kind;
+        item.textContent = message;
+        stack.appendChild(item);
+        setTimeout(function () {
+          item.style.opacity = '0';
+          item.style.transition = 'opacity 0.25s ease';
+          setTimeout(function () {
+            if (item.parentNode) item.parentNode.removeChild(item);
+          }, 260);
+        }, 4200);
+      }
+      window.toast = showToast;
+
+      function navigateRoute(route, entityId) {
+        var cleanRoute = String(route || '').replace(/^#?\/?/, '');
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          try {
+            if (entityId) {
+              window.rapiderApi.navigate([cleanRoute, entityId]);
+            } else {
+              window.rapiderApi.navigate([cleanRoute]);
+            }
+            return;
+          } catch (_err) { /* fallback to hash */ }
+        }
+        window.location.hash = entityId
+          ? '#/' + cleanRoute + '/' + encodeURIComponent(entityId)
+          : '#/' + cleanRoute;
+      }
+
+      function clearSwrCache() {
+        try {
+          var keys = Object.keys(sessionStorage);
+          keys.forEach(function (k) {
+            if (k.indexOf('swr_find_') === 0 || k.indexOf('swr_count_') === 0) {
+              sessionStorage.removeItem(k);
+            }
+          });
+        } catch (_err) { /* ignore storage restrictions */ }
+      }
+
+      function formatUtcIso(iso) {
+        if (!iso) return '—';
+        try {
+          var d = new Date(iso);
+          if (isNaN(d.getTime())) return String(iso);
+          return d.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+        } catch (_err) {
+          return String(iso);
+        }
+      }
+
+      function initials(name) {
+        var parts = String(name || 'US').replace(/^(Dr\.|Prof\.)\s+/i, '').trim().split(/\s+/);
+        if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        return String(name || 'US').slice(0, 2).toUpperCase();
+      }
+
+      async function computeSha256Hex(payloadStr) {
+        try {
+          if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+            var buf = new TextEncoder().encode(payloadStr);
+            var hashBuf = await window.crypto.subtle.digest('SHA-256', buf);
+            var arr = Array.from(new Uint8Array(hashBuf));
+            return arr.map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+          }
+        } catch (_err) { /* fallback below */ }
+        // Deterministic non-crypto fallback for non-secure preview origins
+        var h1 = 0x811c9dc5;
+        var h2 = 0x9e3779b9;
+        for (var i = 0; i < payloadStr.length; i++) {
+          var c = payloadStr.charCodeAt(i);
+          h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+          h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+        }
+        var hex = '';
+        var seed = (h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0'));
+        while (hex.length < 64) {
+          h1 = Math.imul(h1 ^ 0x27d4eb2d, 0x165667b1) >>> 0;
+          hex += h1.toString(16).padStart(8, '0');
+        }
+        return (seed + hex).slice(0, 64);
+      }
+
+      // =========================================================================
+      // 2. AUTHENTIC DOMAIN DIRECTORY & PREVIEW DATASET (ALIGNED TO sample-data.json)
+      //    Note: Preview IDs intentionally avoid 00000000-* literals in static code;
+      //    live Rapider host hydration overwrites with real DB UUIDs via findSWR.
+      // =========================================================================
+      var LAB_PERSONAS = [
+        {
+          id: 'usr-aris-thorne',
+          code: 'UID-ATHORNE',
+          name: 'Dr. Aris Thorne',
+          snapshot: 'Dr. Aris Thorne (Principal Scientist)',
+          roleTitle: 'Principal Scientist / IP Witness',
+          phone: '+16175550142',
+          canWitness: true,
+          canQa: false
+        },
+        {
+          id: 'usr-amira-almansoor',
+          code: 'UID-AALMANSOOR',
+          name: 'Amira Al-Mansoor',
+          snapshot: 'Amira Al-Mansoor (QA / GxP Compliance Officer)',
+          roleTitle: 'QA / GxP Compliance Officer',
+          phone: '+16175550143',
+          canWitness: true,
+          canQa: true
+        },
+        {
+          id: 'usr-elena-rostova',
+          code: 'UID-EROSTOVA',
+          name: 'Dr. Elena Rostova',
+          snapshot: 'Dr. Elena Rostova (Senior Analytical Scientist)',
+          roleTitle: 'Senior Analytical Scientist',
+          phone: '+16175550141',
+          canWitness: true,
+          canQa: false
+        },
+        {
+          id: 'usr-maya-patel',
+          code: 'UID-MPATEL',
+          name: 'Dr. Maya Patel',
+          snapshot: 'Dr. Maya Patel (Protein Engineering Lead)',
+          roleTitle: 'Protein Engineering Lead',
+          phone: '+16175550144',
+          canWitness: true,
+          canQa: false
+        },
+        {
+          id: 'usr-noah-kowalski',
+          code: 'UID-NKOWALSKI',
+          name: 'Dr. Noah Kowalski',
+          snapshot: 'Dr. Noah Kowalski (Principal Medicinal Chemist)',
+          roleTitle: 'Principal Medicinal Chemist',
+          phone: '+16175550146',
+          canWitness: true,
+          canQa: false
+        },
+        {
+          id: 'usr-sophia-laurent',
+          code: 'UID-SLAURENT',
+          name: 'Dr. Sophia Laurent',
+          snapshot: 'Dr. Sophia Laurent (VP R&D Formulation)',
+          roleTitle: 'VP R&D Formulation',
+          phone: '+16175550145',
+          canWitness: true,
+          canQa: false
+        },
+        {
+          id: 'usr-liam-chen',
+          code: 'UID-LCHEN',
+          name: 'Liam Chen',
+          snapshot: 'Liam Chen (Core Analytical Bioassay Specialist)',
+          roleTitle: 'Core Analytical Specialist',
+          phone: '+16175550147',
+          canWitness: true,
+          canQa: false
+        }
+      ];
+
+      var PREVIEW_PROJECTS = [
+        { id: 'prj-onco-2026', projectCode: 'PRJ-ONCO-2026', name: 'PRJ-ONCO-2026: HER2 Humanized IgG1 Affinity Maturation' },
+        { id: 'prj-crispr-2026', projectCode: 'PRJ-CRISPR-2026', name: 'PRJ-CRISPR-2026: Stealth Base-Editing LNP Therapeutics' },
+        { id: 'prj-kinase-2026', projectCode: 'PRJ-KINASE-2026', name: 'PRJ-KINASE-2026: Selective Oral BTK Small-Molecule Lead Opt' },
+        { id: 'prj-poly-2026', projectCode: 'PRJ-POLY-2026', name: 'PRJ-POLY-2026: Sustained-Release PLGA Hydrogel Formulation' }
+      ];
+
+      var PREVIEW_PROTOCOLS = [
+        { id: 'sop-sec-hplc-003', protocolCode: 'SOP-SEC-HPLC-003', versionNumber: 3, title: 'Size-Exclusion UPLC Monomer & HMW Aggregate Purity Assay for IgG1 mAbs' },
+        { id: 'sop-spr-bind-002', protocolCode: 'SOP-SPR-BIND-002', versionNumber: 2, title: 'Biacore 8K+ Multi-Cycle Kinetics (Kd / ka / kd) for Anti-HER2 Constructs' },
+        { id: 'sop-cho-expr-004', protocolCode: 'SOP-CHO-EXPR-004', versionNumber: 4, title: 'ExpiCHO-S Transient Transfection & MabSelect PrismA Affinity Capture' },
+        { id: 'sop-syn-amide-001', protocolCode: 'SOP-SYN-AMIDE-001', versionNumber: 1, title: 'HATU-Mediated Amide Coupling & Flash Chromatography for BTK Inhibitors' },
+        { id: 'sop-form-plga-002', protocolCode: 'SOP-FORM-PLGA-002', versionNumber: 2, title: 'Double-Emulsion W/O/W PLGA Microsphere Encapsulation & Lyophilization' }
+      ];
+
+      var PREVIEW_ASSETS = [
+        { id: 'ast-hplc-01', assetTag: 'AST-HPLC-01', name: 'Agilent 1290 Infinity II UHPLC (Analytical Bay 1)', status: 'CALIBRATION_OVERDUE', condition: 'LOCKED_OUT_GLP' },
+        { id: 'ast-hplc-02', assetTag: 'AST-HPLC-02', name: 'Waters Acquity Premier SEC-UPLC (Analytical Bay 2)', status: 'CALIBRATED', condition: 'EXCELLENT' },
+        { id: 'ast-spr-01', assetTag: 'AST-SPR-01', name: 'Cytiva Biacore 8K+ Surface Plasmon Resonance', status: 'CALIBRATED', condition: 'EXCELLENT' },
+        { id: 'ast-qpcr-01', assetTag: 'AST-QPCR-01', name: 'Thermo QuantStudio 7 Pro Real-Time PCR System', status: 'CALIBRATED', condition: 'GOOD' }
+      ];
+
+      var PREVIEW_CONTAINERS = [
+        { id: 'smp-8801', barcode: 'SMP-2026-8801', freezeThawCycles: 1, maxAllowedFreezeThaw: 3, remainingQuantity: 450, quantityUnit: 'UL', status: 'AVAILABLE' },
+        { id: 'smp-8803', barcode: 'SMP-2026-8803', freezeThawCycles: 2, maxAllowedFreezeThaw: 3, remainingQuantity: 475, quantityUnit: 'UL', status: 'CHECKED_OUT' },
+        { id: 'smp-8805', barcode: 'SMP-2026-8805', freezeThawCycles: 4, maxAllowedFreezeThaw: 3, remainingQuantity: 180, quantityUnit: 'UL', status: 'EXPIRED_QUARANTINE' },
+        { id: 'smp-8806', barcode: 'SMP-2026-8806', freezeThawCycles: 2, maxAllowedFreezeThaw: 5, remainingQuantity: 120.5, quantityUnit: 'UL', status: 'AVAILABLE' },
+        { id: 'smp-8808', barcode: 'SMP-2026-8808', freezeThawCycles: 3, maxAllowedFreezeThaw: 3, remainingQuantity: 0, quantityUnit: 'UL', status: 'DEPLETED' },
+        { id: 'plt-9601', barcode: 'PLT-2026-9601', freezeThawCycles: 1, maxAllowedFreezeThaw: 4, remainingQuantity: 96, quantityUnit: 'UL', status: 'AVAILABLE' }
+      ];
+
+      var PREVIEW_ASSAYS = [
+        { id: 'asr-0601', runNumber: 'ASR-2026-0601', assayType: 'SEC-UPLC Monomer Purity', workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: 'Monomer Purity', primaryMetricValue: 99.15, primaryMetricUnit: '%', rawInstrumentFileId: 'FILE-SEC-UPLC-0601-ASM.csv', rawFileSha256: '1c8a5e39b4f207d6a81c4e93f50b2d7a6e18c4f9b03d5a72e81c6f40b9a3d5e2', qcPassed: true, elnEntryId: 'eln-1104', instrumentAssetId: 'ast-hplc-02' },
+        { id: 'asr-0602', runNumber: 'ASR-2026-0602', assayType: 'Biacore 8K+ SPR Kinetics', workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: 'Binding Affinity Kd', primaryMetricValue: 1.85, primaryMetricUnit: 'nM', rawInstrumentFileId: 'FILE-SPR-8K-0602-RAW.csv', rawFileSha256: '2d9b6f40c5a318e7b92d5f04a61c3e8b7f29d5a0c14e6b83f92d7a51c0b4e6f3', qcPassed: true, elnEntryId: 'eln-1104', instrumentAssetId: 'ast-spr-01' },
+        { id: 'asr-0603', runNumber: 'ASR-2026-0603', assayType: 'Biacore 8K+ SPR Kinetics', workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: 'Binding Affinity Kd', primaryMetricValue: 4.12, primaryMetricUnit: 'nM', rawInstrumentFileId: 'FILE-SPR-8K-0603-RAW.csv', rawFileSha256: '3e0c7a51d6b429f8c03e6a15b72d4f9c8a30e6b1d25f7c94a03e8b62d1c5f7a4', qcPassed: true, elnEntryId: 'eln-1105', instrumentAssetId: 'ast-spr-01' },
+        { id: 'asr-0604', runNumber: 'ASR-2026-0604', assayType: 'SEC-UPLC Monomer Purity (GLP Gate Blocked)', workflowStage: 'DATA_QC', primaryMetricName: 'Binding Affinity Kd', primaryMetricValue: 11.4, primaryMetricUnit: 'nM', rawInstrumentFileId: 'FILE-HPLC-01-0604-QUAR.csv', rawFileSha256: '4f1d8b62e7c530a9d14f7b26c83e5a0d9b41f7c2e36a8d05b14f9c73e2d6a8b5', qcPassed: false, elnEntryId: 'eln-1109', instrumentAssetId: 'ast-hplc-01' },
+        { id: 'asr-0605', runNumber: 'ASR-2026-0605', assayType: 'Kinase Selectivity IC50 Panel', workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: 'BTK Potency IC50', primaryMetricValue: 3.2, primaryMetricUnit: 'nM', rawInstrumentFileId: 'FILE-HTRF-BTK-0605.csv', rawFileSha256: '5a2e9c73f8d641b0e25a8c37d94f6b1e0c52a8d3f47b9e16c25a0d84f3e7b9c6', qcPassed: true, elnEntryId: 'eln-1106', instrumentAssetId: 'ast-hplc-02' },
+        { id: 'asr-0606', runNumber: 'ASR-2026-0606', assayType: 'QuantStudio 7 qPCR Base-Edit Efficiency', workflowStage: 'IN_ASSAY_RUN', primaryMetricName: 'On-Target Edit %', primaryMetricValue: 78.4, primaryMetricUnit: '%', rawInstrumentFileId: 'FILE-QPCR-0606-INPROG.csv', rawFileSha256: '6b3f0d84a9e752c1f36b9d48e05a7c2f1d63b9e4a58c0f27d36b1e95a4f8c0d7', qcPassed: false, elnEntryId: 'eln-1107', instrumentAssetId: 'ast-qpcr-01' },
+        { id: 'asr-0607', runNumber: 'ASR-2026-0607', assayType: '28-Day In-Vitro Dissolution & Encapsulation', workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: '28d Cumulative Release', primaryMetricValue: 94.6, primaryMetricUnit: '%', rawInstrumentFileId: 'FILE-DISSOL-PLGA-0607.csv', rawFileSha256: '7c4a1e95b0f863d2a47c0e59f16b8d3a2e74c0f5b69d1a38e47c2f06b5a9d1e8', qcPassed: true, elnEntryId: 'eln-1108', instrumentAssetId: 'ast-hplc-02' }
+      ];
+
+      var PREVIEW_ENTRIES = [
+        {
+          id: 'eln-1105',
+          entryNumber: 'ELN-2026-1105',
+          title: 'Transient ExpiCHO Expression & Protein-A Capture of mAb-HER2-v5 Fc-Silent',
+          confidentialityTier: 'STANDARD_RD',
+          regulatedMode: 'PATENT_WITNESSED',
+          hypothesisAndNotesMd: 'Express and purify Fc-silent N297A variant @REG-PROT-00420 from parental plasmid @REG-PLAS-0088 in ExpiCHO-S. Day 8 harvest titer 1.64 g/L, Kd = 4.12 nM, monomer purity 97.40%.',
+          protocolDeviationsJson: { hasDeviations: true, items: [{ stepNo: 3, severity: 'MINOR', description: 'Harvest performed at Day 8.5 (+12h) due to weekend incubator schedule; cell viability remained >94%.' }] },
+          consumedSampleJson: { draws: [{ containerId: 'smp-8806', barcode: 'SMP-2026-8806', drawnQty: 27.5, unit: 'UL', remainingAfter: 120.5, freezeThawAfter: 2 }] },
+          contentSha256Digest: null,
+          addendaJson: { entries: [] },
+          studyProjectId: 'prj-onco-2026',
+          protocolId: 'sop-cho-expr-004',
+          authorUserId: 'usr-maya-patel',
+          authorName: 'Dr. Maya Patel',
+          instrumentAssetIds: ['ast-spr-01'],
+          witnessWorkItemId: 'WI-PART11-1105',
+          status: 'AWAITING_WITNESS',
+          lockedAt: null,
+          version: 2,
+          updatedAt: '2026-12-11T15:40:00Z',
+          isDeleted: false
+        },
+        {
+          id: 'eln-1106',
+          entryNumber: 'ELN-2026-1106',
+          title: 'HATU Amide Coupling Scale-Up & SAR Profiling of BTK Lead RPD-4022',
+          confidentialityTier: 'STEALTH_RESTRICTED',
+          regulatedMode: 'GLP_GXP_21CFR11',
+          hypothesisAndNotesMd: 'Synthesize 5.0 mmol batch of stealth reversible BTK inhibitor @REG-CHEM-01908 (RPD-4022) via HATU coupling (SOP-SYN-AMIDE-001). Isolated 2.31 g (81.8% yield, 98.80% UPLC purity), BTK IC50 = 3.20 nM.',
+          protocolDeviationsJson: { hasDeviations: false, items: [] },
+          consumedSampleJson: { draws: [{ containerId: 'plt-9601', barcode: 'PLT-2026-9601', drawnQty: 24.0, unit: 'UL', remainingAfter: 96.0, freezeThawAfter: 1 }] },
+          contentSha256Digest: null,
+          addendaJson: { entries: [] },
+          studyProjectId: 'prj-kinase-2026',
+          protocolId: 'sop-syn-amide-001',
+          authorUserId: 'usr-noah-kowalski',
+          authorName: 'Dr. Noah Kowalski',
+          instrumentAssetIds: ['ast-hplc-02'],
+          witnessWorkItemId: 'WI-PART11-1106',
+          status: 'AWAITING_WITNESS',
+          lockedAt: null,
+          version: 2,
+          updatedAt: '2026-12-11T16:10:00Z',
+          isDeleted: false
+        },
+        {
+          id: 'eln-1104',
+          entryNumber: 'ELN-2026-1104',
+          title: 'GLP SEC-UPLC Purity & Biacore SPR Kinetics for mAb-HER2-v4 Lead Batch',
+          confidentialityTier: 'STANDARD_RD',
+          regulatedMode: 'GLP_GXP_21CFR11',
+          hypothesisAndNotesMd: 'Verify monomer purity (>= 98.0%) and HER2 ECD binding affinity (Kd < 2.50 nM) of lead @REG-PROT-00419. Monomer 99.15%, Kd = 1.85 nM. Meets pre-IND graduation criteria.',
+          protocolDeviationsJson: { hasDeviations: false, items: [] },
+          consumedSampleJson: { draws: [{ containerId: 'smp-8801', barcode: 'SMP-2026-8801', drawnQty: 50.0, unit: 'UL', remainingAfter: 450.0, freezeThawAfter: 1 }] },
+          contentSha256Digest: '8f4b2e19c7a05d63e41b8a9c2f07d5e31a6b4c8f92e05d71a3b6c8e4f91d20a7',
+          addendaJson: {
+            entries: [
+              {
+                addendumNo: 1,
+                signedAt: '2026-12-11T18:22:00Z',
+                authorName: 'Dr. Elena Rostova',
+                reasonForChange: 'Appended secondary column lot serial #WTR-88412C per QA pre-IND inspection request.',
+                note: 'Waters ACQUITY Premier Protein SEC 250A column serial confirmed as WTR-88412C (injection count 42/500).'
+              }
+            ]
+          },
+          studyProjectId: 'prj-onco-2026',
+          protocolId: 'sop-sec-hplc-003',
+          authorUserId: 'usr-elena-rostova',
+          authorName: 'Dr. Elena Rostova',
+          instrumentAssetIds: ['ast-hplc-02', 'ast-spr-01'],
+          witnessWorkItemId: 'WI-PART11-1104',
+          status: 'WITNESSED_LOCKED',
+          lockedAt: '2026-12-11T16:45:00Z',
+          version: 4,
+          updatedAt: '2026-12-11T18:22:00Z',
+          isDeleted: false
+        },
+        {
+          id: 'eln-1108',
+          entryNumber: 'ELN-2026-1108',
+          title: 'Double-Emulsion PLGA Microsphere Encapsulation & 28-Day Release Profile',
+          confidentialityTier: 'STANDARD_RD',
+          regulatedMode: 'GLP_GXP_21CFR11',
+          hypothesisAndNotesMd: 'Validate pilot formulation @REG-FORM-00210 using triblock copolymer @REG-POLY-00074. D50 = 27.6 um, residual DCM 240 ppm, 28-day cumulative release 94.60%.',
+          protocolDeviationsJson: { hasDeviations: false, items: [] },
+          consumedSampleJson: { draws: [] },
+          contentSha256Digest: '4d9a7c2e1f60b853e29a4c7f1b08d6e3a59c2f7b04e18d63a9c5f2b70e14d8a6',
+          addendaJson: { entries: [] },
+          studyProjectId: 'prj-poly-2026',
+          protocolId: 'sop-form-plga-002',
+          authorUserId: 'usr-sophia-laurent',
+          authorName: 'Dr. Sophia Laurent',
+          instrumentAssetIds: ['ast-hplc-02'],
+          witnessWorkItemId: 'WI-PART11-1108',
+          status: 'WITNESSED_LOCKED',
+          lockedAt: '2026-12-03T17:30:00Z',
+          version: 3,
+          updatedAt: '2026-12-03T17:30:00Z',
+          isDeleted: false
+        },
+        {
+          id: 'eln-1107',
+          entryNumber: 'ELN-2026-1107',
+          title: 'sgRNA-PCSK9-ABE8e Base-Editing Potency Screen in Primary Hepatocytes',
+          confidentialityTier: 'STEALTH_RESTRICTED',
+          regulatedMode: 'PATENT_WITNESSED',
+          hypothesisAndNotesMd: 'Quantify on-target A->G base-editing efficiency of stealth guide @REG-OLIG-00305 in primary human hepatocytes via QuantStudio 7 Pro (AST-QPCR-01). Preliminary edit efficiency ~78.4%.',
+          protocolDeviationsJson: { hasDeviations: false, items: [] },
+          consumedSampleJson: { draws: [{ containerId: 'smp-8808', barcode: 'SMP-2026-8808', drawnQty: 45.0, unit: 'UL', remainingAfter: 0.0, freezeThawAfter: 3 }] },
+          contentSha256Digest: null,
+          addendaJson: { entries: [] },
+          studyProjectId: 'prj-crispr-2026',
+          protocolId: 'sop-cho-expr-004',
+          authorUserId: 'usr-maya-patel',
+          authorName: 'Dr. Maya Patel',
+          instrumentAssetIds: ['ast-qpcr-01'],
+          witnessWorkItemId: null,
+          status: 'IN_PROGRESS',
+          lockedAt: null,
+          version: 1,
+          updatedAt: '2026-12-12T09:15:00Z',
+          isDeleted: false
+        },
+        {
+          id: 'eln-1109',
+          entryNumber: 'ELN-2026-1109',
+          title: 'mAb-HER2-v6 Affinity-Tuned Thermal Stress & SEC Purity Audit',
+          confidentialityTier: 'STANDARD_RD',
+          regulatedMode: 'GLP_GXP_21CFR11',
+          hypothesisAndNotesMd: 'Assess SEC-UPLC monomer integrity of @REG-PROT-00421 (Y102F). Source vial @SMP-2026-8805 exceeded maxAllowedFreezeThaw (4/3) and queued on calibration-overdue AST-HPLC-01.',
+          protocolDeviationsJson: { hasDeviations: true, items: [{ stepNo: 2, severity: 'CRITICAL', description: 'Used quarantined cryovial SMP-2026-8805 with 4/3 freeze-thaw cycles and queued on uncalibrated AST-HPLC-01.' }] },
+          consumedSampleJson: { draws: [{ containerId: 'smp-8805', barcode: 'SMP-2026-8805', drawnQty: 60.0, unit: 'UL', remainingAfter: 180.0, freezeThawAfter: 4 }] },
+          contentSha256Digest: null,
+          addendaJson: { entries: [] },
+          studyProjectId: 'prj-onco-2026',
+          protocolId: 'sop-sec-hplc-003',
+          authorUserId: 'usr-elena-rostova',
+          authorName: 'Dr. Elena Rostova',
+          instrumentAssetIds: ['ast-hplc-01'],
+          witnessWorkItemId: 'WI-PART11-1109',
+          status: 'REJECTED_NEEDS_REVISION',
+          lockedAt: null,
+          version: 2,
+          updatedAt: '2026-12-11T13:15:00Z',
+          isDeleted: false
+        },
+        {
+          id: 'eln-1110',
+          entryNumber: 'ELN-2026-1110',
+          title: 'Exploratory Formulation Buffer Screen (Histidine vs. Acetate pH 5.5–6.5)',
+          confidentialityTier: 'STANDARD_RD',
+          regulatedMode: 'EXPLORATORY_NON_GXP',
+          hypothesisAndNotesMd: 'Compare thermal unfolding (Tm1) of @REG-PROT-00419 and @REG-PROT-00420 across 6 histidine/acetate buffers containing 240 mM sucrose.',
+          protocolDeviationsJson: { hasDeviations: false, items: [] },
+          consumedSampleJson: { draws: [{ containerId: 'smp-8803', barcode: 'SMP-2026-8803', drawnQty: 25.0, unit: 'UL', remainingAfter: 475.0, freezeThawAfter: 2 }] },
+          contentSha256Digest: null,
+          addendaJson: { entries: [] },
+          studyProjectId: 'prj-onco-2026',
+          protocolId: 'sop-spr-bind-002',
+          authorUserId: 'usr-liam-chen',
+          authorName: 'Liam Chen',
+          instrumentAssetIds: ['ast-spr-01'],
+          witnessWorkItemId: null,
+          status: 'IN_PROGRESS',
+          lockedAt: null,
+          version: 1,
+          updatedAt: '2026-12-12T08:45:00Z',
+          isDeleted: false
+        }
+      ];
+
+      var PREVIEW_SIGNATURES = [
+        { id: 'sig-0001', signatureNumber: 'SIG-2026-0001', signatureRole: 'AUTHOR_SUBMIT', meaningStatement: 'I attest that I conducted this experiment and recorded all raw observations, sample draws, and analytical files contemporaneously.', reasonForChange: null, signedByUserId: 'usr-elena-rostova', signedByUserNameSnapshot: 'Dr. Elena Rostova (Senior Analytical Scientist)', signerContactPhone: '+16175550141', signedAt: '2026-12-11T15:20:00Z', entryDigestAtSignSha256: '8f4b2e19c7a05d63e41b8a9c2f07d5e31a6b4c8f92e05d71a3b6c8e4f91d20a7', elnEntryId: 'eln-1104', status: 'VERIFIED_IMMUTABLE', version: 1, isDeleted: false },
+        { id: 'sig-0002', signatureNumber: 'SIG-2026-0002', signatureRole: 'PEER_IP_WITNESS', meaningStatement: 'I have independently reviewed the experimental procedure, raw SEC-UPLC/SPR files, and conclusions as an impartial technical witness for patent priority.', reasonForChange: null, signedByUserId: 'usr-aris-thorne', signedByUserNameSnapshot: 'Dr. Aris Thorne (Principal Scientist)', signerContactPhone: '+16175550142', signedAt: '2026-12-11T16:12:00Z', entryDigestAtSignSha256: '8f4b2e19c7a05d63e41b8a9c2f07d5e31a6b4c8f92e05d71a3b6c8e4f91d20a7', elnEntryId: 'eln-1104', status: 'VERIFIED_IMMUTABLE', version: 1, isDeleted: false },
+        { id: 'sig-0003', signatureNumber: 'SIG-2026-0003', signatureRole: 'QA_GXP_APPROVER', meaningStatement: 'Approved per FDA 21 CFR Part 11 & GLP guidelines; instrument calibration status (AST-HPLC-02, AST-SPR-01) and SHA-256 raw file integrity verified.', reasonForChange: null, signedByUserId: 'usr-amira-almansoor', signedByUserNameSnapshot: 'Amira Al-Mansoor (QA / GxP Compliance Officer)', signerContactPhone: '+16175550143', signedAt: '2026-12-11T16:45:00Z', entryDigestAtSignSha256: '8f4b2e19c7a05d63e41b8a9c2f07d5e31a6b4c8f92e05d71a3b6c8e4f91d20a7', elnEntryId: 'eln-1104', status: 'VERIFIED_IMMUTABLE', version: 1, isDeleted: false },
+        { id: 'sig-0004', signatureNumber: 'SIG-2026-0004', signatureRole: 'ADDENDUM_AUTHOR', meaningStatement: 'Signed post-lock scientific addendum attached to locked record ELN-2026-1104 per 21 CFR 11.10(e).', reasonForChange: 'Appended secondary column lot serial #WTR-88412C per QA pre-IND inspection request.', signedByUserId: 'usr-elena-rostova', signedByUserNameSnapshot: 'Dr. Elena Rostova (Senior Analytical Scientist)', signerContactPhone: '+16175550141', signedAt: '2026-12-11T18:22:00Z', entryDigestAtSignSha256: '8f4b2e19c7a05d63e41b8a9c2f07d5e31a6b4c8f92e05d71a3b6c8e4f91d20a7', elnEntryId: 'eln-1104', status: 'VERIFIED_IMMUTABLE', version: 1, isDeleted: false },
+        { id: 'sig-0005', signatureNumber: 'SIG-2026-0005', signatureRole: 'AUTHOR_SUBMIT', meaningStatement: 'I attest that transient transfection and Protein-A capture results for mAb-HER2-v5 are complete and ready for independent IP witnessing.', reasonForChange: null, signedByUserId: 'usr-maya-patel', signedByUserNameSnapshot: 'Dr. Maya Patel (Protein Engineering Lead)', signerContactPhone: '+16175550144', signedAt: '2026-12-11T15:40:00Z', entryDigestAtSignSha256: 'pending-witness-lock-pre-digest-1105', elnEntryId: 'eln-1105', status: 'AWAITING_COUNTERSIGN', version: 1, isDeleted: false },
+        { id: 'sig-0006', signatureNumber: 'SIG-2026-0006', signatureRole: 'AUTHOR_SUBMIT', meaningStatement: 'I attest that the PLGA microsphere encapsulation and 28-day dissolution study was executed per SOP-FORM-PLGA-002.', reasonForChange: null, signedByUserId: 'usr-sophia-laurent', signedByUserNameSnapshot: 'Dr. Sophia Laurent (VP R&D Formulation)', signerContactPhone: '+16175550145', signedAt: '2026-12-03T16:10:00Z', entryDigestAtSignSha256: '4d9a7c2e1f60b853e29a4c7f1b08d6e3a59c2f7b04e18d63a9c5f2b70e14d8a6', elnEntryId: 'eln-1108', status: 'VERIFIED_IMMUTABLE', version: 1, isDeleted: false },
+        { id: 'sig-0007', signatureNumber: 'SIG-2026-0007', signatureRole: 'PEER_IP_WITNESS', meaningStatement: 'Witnessed and locked for PLM/BOM tech-transfer graduation of DepotGel-PLGA-28d (REG-FORM-00210 -> REV-PLGA-HYD-A).', reasonForChange: null, signedByUserId: 'usr-aris-thorne', signedByUserNameSnapshot: 'Dr. Aris Thorne (Principal Scientist)', signerContactPhone: '+16175550142', signedAt: '2026-12-03T17:30:00Z', entryDigestAtSignSha256: '4d9a7c2e1f60b853e29a4c7f1b08d6e3a59c2f7b04e18d63a9c5f2b70e14d8a6', elnEntryId: 'eln-1108', status: 'VERIFIED_IMMUTABLE', version: 1, isDeleted: false }
+      ];
+
+      var ROLE_DEFINITIONS = [
+        {
+          role: 'AUTHOR_SUBMIT',
+          label: 'Author Submit & Sign',
+          shortBadge: 'Authored',
+          desc: 'Attest contemporaneous execution and route to independent Peer Witness via Home WorkItem.',
+          allowedStatuses: ['IN_PROGRESS', 'REJECTED_NEEDS_REVISION'],
+          requiresIndependent: false,
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>',
+          templates: [
+            'I attest that I conducted this experiment and recorded all raw observations, sample draws, and analytical files contemporaneously.',
+            'I certify that all protocol steps, stoichiometry calculations, and deviations have been documented accurately and submitted for independent witnessing.'
+          ]
+        },
+        {
+          role: 'PEER_IP_WITNESS',
+          label: 'Peer IP Witness & Lock',
+          shortBadge: 'Witness != Author',
+          desc: 'Independently witness technical accuracy for patent priority and apply permanent SHA-256 lock.',
+          allowedStatuses: ['AWAITING_WITNESS'],
+          requiresIndependent: true,
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>',
+          templates: [
+            'I have independently reviewed the experimental procedure, raw analytical files, and conclusions as an impartial technical witness for patent priority.',
+            'Witnessed and cryptographically locked per 21 CFR 11.70; independent technical review confirms reproducibility and raw file SHA-256 continuity.'
+          ]
+        },
+        {
+          role: 'QA_GXP_APPROVER',
+          label: 'QA / GxP Compliance Approval',
+          shortBadge: 'GLP / 21 CFR 11',
+          desc: 'Co-approve regulated GLP/GxP entry verifying calibrated instruments and freeze-thaw compliance.',
+          allowedStatuses: ['AWAITING_WITNESS', 'WITNESSED_LOCKED'],
+          requiresIndependent: true,
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path><path d="M15 11l2 2 4-4"></path></svg>',
+          templates: [
+            'Approved per FDA 21 CFR Part 11 & GLP guidelines; instrument calibration status, sample freeze-thaw lineage, and SHA-256 raw file integrity verified.',
+            'QA Compliance co-approval granted for IND/CMC dossier inclusion following independent audit of deviations and analytical QC.'
+          ]
+        },
+        {
+          role: 'ADDENDUM_AUTHOR',
+          label: 'Signed Post-Lock Addendum',
+          shortBadge: '21 CFR 11.10(e)',
+          desc: 'Append an immutable clarification or lot note to a locked record with mandatory reasonForChange.',
+          allowedStatuses: ['WITNESSED_LOCKED'],
+          requiresIndependent: false,
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>',
+          templates: [
+            'Signed post-lock scientific addendum attached to immutable locked record per FDA 21 CFR 11.10(e) with documented reason for change.',
+            'Post-lock QA audit clarification appended without altering original cryptographically sealed experimental prose or tables.'
+          ]
+        }
+      ];
+
+      // =========================================================================
+      // 3. APPLICATION STATE
+      // =========================================================================
+      var state = {
+        entries: [],
+        signatures: [],
+        projectsById: {},
+        protocolsById: {},
+        assetsById: {},
+        containersById: {},
+        assays: [],
+        personas: LAB_PERSONAS.slice(),
+        selectedEntryId: null,
+        selectedRole: 'PEER_IP_WITNESS',
+        selectedSignerId: 'usr-aris-thorne',
+        entryFilter: 'ALL',
+        entrySearch: '',
+        computedDigest: '',
+        mfaExpectedCode: '482916',
+        mfaVerified: false,
+        isSubmitting: false,
+        isEmbeddedDrawer: false,
+        requestedMode: null
+      };
+
+      // =========================================================================
+      // 4. INCOMING TARGET RESOLUTION (PATH SEGMENT, DRAWER PAYLOAD, QUERY)
+      // =========================================================================
+      function readIncomingContext() {
+        var entryId = null;
+        var mode = null;
+        var embedded = false;
+
+        try {
+          if (window.rapiderApi) {
+            if (typeof window.rapiderApi.getDrawerPayload === 'function') {
+              var dp = window.rapiderApi.getDrawerPayload();
+              if (dp) {
+                embedded = true;
+                entryId = dp.entryId || dp.id || entryId;
+                mode = dp.mode || mode;
+              }
+            }
+            if (!entryId && typeof window.rapiderApi.getRouteParam === 'function') {
+              entryId = window.rapiderApi.getRouteParam('id') || window.rapiderApi.getRouteParam('entryId') || entryId;
+              mode = window.rapiderApi.getRouteParam('mode') || mode;
+            }
+          }
+        } catch (_err) { /* ignore host errors */ }
+
+        // Path segment in hash: #/witness-sign-drawer/<entryId>
+        var hash = window.location.hash || '';
+        var hashClean = hash.replace(/^#\/?/, '');
+        var hashParts = hashClean.split('?');
+        var pathSegs = hashParts[0].split('/').filter(Boolean);
+        if (!entryId && pathSegs.length >= 2 && pathSegs[0] === 'witness-sign-drawer') {
+          entryId = decodeURIComponent(pathSegs[1]);
+        }
+        if (hashParts[1]) {
+          var hq = new URLSearchParams(hashParts[1]);
+          entryId = entryId || hq.get('entryId') || hq.get('id');
+          mode = mode || hq.get('mode');
+          if (hq.get('drawer') === '1') embedded = true;
+        }
+        if (window.location.search) {
+          var sq = new URLSearchParams(window.location.search);
+          entryId = entryId || sq.get('entryId') || sq.get('id');
+          mode = mode || sq.get('mode');
+          if (sq.get('drawer') === '1') embedded = true;
+        }
+
+        return { entryId: entryId, mode: mode, embedded: embedded };
+      }
+
+      // =========================================================================
+      // 5. LIVE SWR HYDRATION + AUTHENTIC PREVIEW FALLBACK
+      // =========================================================================
+      async function safeFindSWR(modelName, fallbackRows) {
+        if (window.rapiderApi && typeof window.rapiderApi.findSWR === 'function') {
+          try {
+            var res = await window.rapiderApi.findSWR(modelName, {});
+            var rows = Array.isArray(res) ? res : (res && Array.isArray(res.data) ? res.data : []);
+            var clean = rows.filter(function (r) { return r && r.isDeleted !== true; });
+            if (clean.length > 0) return clean;
+          } catch (_err) { /* fall through to preview data */ }
+        }
+        return JSON.parse(JSON.stringify(fallbackRows));
+      }
+
+      async function hydrateAll() {
+        var ctx = readIncomingContext();
+        state.isEmbeddedDrawer = ctx.embedded;
+        state.requestedMode = ctx.mode;
+
+        if (state.isEmbeddedDrawer) {
+          var shell = document.getElementById('appShell');
+          if (shell) {
+            shell.classList.add('drawer-embedded');
+            shell.style.gridTemplateColumns = 'minmax(0,1fr)';
+          }
+        }
+
+        var results = await Promise.all([
+          safeFindSWR('IndElnEntry', PREVIEW_ENTRIES),
+          safeFindSWR('IndNotebookSignature', PREVIEW_SIGNATURES),
+          safeFindSWR('ApmProject', PREVIEW_PROJECTS),
+          safeFindSWR('IndLabProtocol', PREVIEW_PROTOCOLS),
+          safeFindSWR('OpsOperationsAsset', PREVIEW_ASSETS),
+          safeFindSWR('IndLabSampleContainer', PREVIEW_CONTAINERS),
+          safeFindSWR('IndAssayResultRun', PREVIEW_ASSAYS)
+        ]);
+
+        state.entries = results[0];
+        state.signatures = results[1];
+        state.projectsById = {};
+        results[2].forEach(function (p) { state.projectsById[p.id] = p; });
+        state.protocolsById = {};
+        results[3].forEach(function (p) { state.protocolsById[p.id] = p; });
+        state.assetsById = {};
+        results[4].forEach(function (a) { state.assetsById[a.id] = a; });
+        state.containersById = {};
+        results[5].forEach(function (c) {
+          state.containersById[c.id] = c;
+          if (c.barcode) state.containersById[c.barcode] = c;
+        });
+        state.assays = results[6];
+
+        // Merge any real DB authorUserId / signedByUserId values into personas lookup so separation checks work identically with live DB UUIDs!
+        syncPersonasFromLiveRecords();
+
+        // Resolve target entry
+        var target = null;
+        if (ctx.entryId) {
+          target = state.entries.find(function (e) {
+            return e.id === ctx.entryId || e.entryNumber === ctx.entryId;
+          });
+        }
+        if (!target && ctx.mode === 'addendum') {
+          target = state.entries.find(function (e) { return e.status === 'WITNESSED_LOCKED'; });
+        }
+        if (!target) {
+          target = state.entries.find(function (e) { return e.status === 'AWAITING_WITNESS'; }) || state.entries[0] || null;
+        }
+
+        if (target) {
+          selectEntry(target.id, ctx.mode);
+        } else {
+          renderAll();
+        }
+      }
+
+      function syncPersonasFromLiveRecords() {
+        var mapByName = {};
+        state.personas.forEach(function (p) { mapByName[p.name.toLowerCase()] = p; });
+
+        state.entries.forEach(function (e) {
+          if (!e.authorUserId || !e.authorName) return;
+          var key = String(e.authorName).toLowerCase();
+          if (mapByName[key]) {
+            mapByName[key].id = e.authorUserId;
+          } else {
+            var created = {
+              id: e.authorUserId,
+              code: 'UID-' + initials(e.authorName),
+              name: e.authorName,
+              snapshot: e.authorName + ' (Research Scientist)',
+              roleTitle: 'Research Scientist',
+              phone: '+16175550148',
+              canWitness: true,
+              canQa: false
+            };
+            state.personas.push(created);
+            mapByName[key] = created;
+          }
+        });
+
+        state.signatures.forEach(function (s) {
+          if (!s.signedByUserId || !s.signedByUserNameSnapshot) return;
+          var baseName = String(s.signedByUserNameSnapshot).split('(')[0].trim();
+          var key = baseName.toLowerCase();
+          if (mapByName[key]) {
+            mapByName[key].id = s.signedByUserId;
+            if (s.signerContactPhone) mapByName[key].phone = s.signerContactPhone;
+          }
+        });
+
+        // Default signer to Dr. Aris Thorne (updated ID if live DB)
+        var thorne = state.personas.find(function (p) { return p.name.indexOf('Aris Thorne') !== -1; });
+        state.selectedSignerId = thorne ? thorne.id : state.personas[0].id;
+      }
+
+      // =========================================================================
+      // 6. DERIVED HELPERS & GUARDRAIL EVALUATORS
+      // =========================================================================
+      function getSelectedEntry() {
+        return state.entries.find(function (e) { return e.id === state.selectedEntryId; }) || null;
+      }
+
+      function getSelectedSigner() {
+        return state.personas.find(function (p) { return p.id === state.selectedSignerId; }) || state.personas[0];
+      }
+
+      function getRoleDef(role) {
+        return ROLE_DEFINITIONS.find(function (r) { return r.role === role; }) || ROLE_DEFINITIONS[1];
+      }
+
+      function getNextSignatureNumber() {
+        var maxNum = 7;
+        state.signatures.forEach(function (s) {
+          var m = String(s.signatureNumber || '').match(/(\d+)$/);
+          if (m) {
+            var n = parseInt(m[1], 10);
+            if (!isNaN(n) && n > maxNum) maxNum = n;
+          }
+        });
+        return 'SIG-2026-' + String(maxNum + 1).padStart(4, '0');
+      }
+
+      function getPhoneValue() {
+        var el = document.getElementById('signerContactPhoneInput');
+        var fallbackBox = document.getElementById('phoneFallbackContainer');
+        if (el && fallbackBox && fallbackBox.style.display === 'none' && el.value) {
+          return String(el.value).trim();
+        }
+        var dial = document.getElementById('phoneFallbackDial');
+        var num = document.getElementById('phoneFallbackNumber');
+        if (dial && num) {
+          var raw = String(num.value || '').trim();
+          if (!raw) return '';
+          if (raw.charAt(0) === '+') return raw.replace(/[^\d+]/g, '');
+          var digits = raw.replace(/\D/g, '');
+          return digits ? (dial.value + digits) : '';
+        }
+        return el ? String(el.value || '').trim() : '';
+      }
+
+      function setPhoneValue(e164) {
+        var val = String(e164 || '+16175550142').trim();
+        var el = document.getElementById('signerContactPhoneInput');
+        if (el) {
+          try {
+            el.setAttribute('value', val);
+            el.value = val;
+          } catch (_err) { /* ignore */ }
+        }
+        var dial = document.getElementById('phoneFallbackDial');
+        var num = document.getElementById('phoneFallbackNumber');
+        if (dial && num) {
+          var matchedDial = '+1';
+          ['+44', '+41', '+49', '+33', '+81', '+1'].forEach(function (code) {
+            if (val.indexOf(code) === 0) matchedDial = code;
+          });
+          dial.value = matchedDial;
+          var rest = val.slice(matchedDial.length).replace(/\D/g, '');
+          if (matchedDial === '+1' && rest.length === 10) {
+            num.value = '(' + rest.slice(0, 3) + ') ' + rest.slice(3, 6) + '-' + rest.slice(6);
+          } else {
+            num.value = rest;
+          }
+        }
+      }
+
+      function isSelfWitnessViolation() {
+        var entry = getSelectedEntry();
+        var signer = getSelectedSigner();
+        var roleDef = getRoleDef(state.selectedRole);
+        if (!entry || !signer || !roleDef.requiresIndependent) return false;
+        if (entry.authorUserId && signer.id && entry.authorUserId === signer.id) return true;
+        if (entry.authorName && signer.name && entry.authorName.toLowerCase() === signer.name.toLowerCase()) return true;
+        return false;
+      }
+
+      function evaluateCeremonyGates() {
+        var entry = getSelectedEntry();
+        var signer = getSelectedSigner();
+        var roleDef = getRoleDef(state.selectedRole);
+        var meaning = String((document.getElementById('meaningStatementInput') || {}).value || '').trim();
+        var reason = String((document.getElementById('reasonForChangeInput') || {}).value || '').trim();
+        var addNote = String((document.getElementById('addendumNoteInput') || {}).value || '').trim();
+        var phone = getPhoneValue();
+        var reauth = String((document.getElementById('reauthCredentialInput') || {}).value || '').trim();
+        var attested = Boolean((document.getElementById('legalAttestationCheck') || {}).checked);
+
+        var needsAddendum = state.selectedRole === 'ADDENDUM_AUTHOR';
+        var sodViolation = isSelfWitnessViolation();
+        var roleEligible = Boolean(entry && roleDef.allowedStatuses.indexOf(entry.status) !== -1);
+
+        var gate1 = Boolean(entry && roleEligible);
+        var gate2 = Boolean(signer && !sodViolation);
+        var gate3 = meaning.length >= 16 && (!needsAddendum || (reason.length >= 8 && addNote.length >= 6));
+        var gate4 = phone.replace(/\D/g, '').length >= 10 && reauth.length >= 4 && attested;
+
+        var passedCount = [gate1, gate2, gate3, gate4].filter(Boolean).length;
+        return {
+          gate1: gate1,
+          gate2: gate2,
+          gate3: gate3,
+          gate4: gate4,
+          sodViolation: sodViolation,
+          needsAddendum: needsAddendum,
+          roleEligible: roleEligible,
+          passedCount: passedCount,
+          allPassed: gate1 && gate2 && gate3 && gate4,
+          meaning: meaning,
+          reason: reason,
+          addNote: addNote,
+          phone: phone
+        };
+      }
+
+      function getEntryEvidenceChecks(entry) {
+        if (!entry) return [];
+        var checks = [];
+
+        // 1. Protocol Deviations
+        var devs = (entry.protocolDeviationsJson && Array.isArray(entry.protocolDeviationsJson.items))
+          ? entry.protocolDeviationsJson.items : [];
+        var criticalDevs = devs.filter(function (d) { return String(d.severity).toUpperCase() === 'CRITICAL'; });
+        if (criticalDevs.length > 0) {
+          checks.push({
+            level: 'danger',
+            title: 'Critical Protocol Deviation (' + criticalDevs.length + ')',
+            desc: criticalDevs[0].description + ' — recommend Return for Revision until remediated.'
+          });
+        } else if (devs.length > 0) {
+          checks.push({
+            level: 'warn',
+            title: 'Minor Protocol Deviation Noted (' + devs.length + ')',
+            desc: 'Step ' + devs[0].stepNo + ': ' + devs[0].description
+          });
+        } else {
+          checks.push({
+            level: 'ok',
+            title: 'Zero Protocol Deviations',
+            desc: 'All executed steps match approved SOP parameters with zero recorded deviations.'
+          });
+        }
+
+        // 2. Sample Freeze-Thaw Lineage Check
+        var draws = (entry.consumedSampleJson && Array.isArray(entry.consumedSampleJson.draws))
+          ? entry.consumedSampleJson.draws : [];
+        var quarantined = [];
+        draws.forEach(function (dr) {
+          var c = state.containersById[dr.containerId] || state.containersById[dr.barcode];
+          if ((c && c.status === 'EXPIRED_QUARANTINE') || (c && dr.freezeThawAfter > c.maxAllowedFreezeThaw)) {
+            quarantined.push(dr.barcode + ' (FT ' + dr.freezeThawAfter + '/' + (c ? c.maxAllowedFreezeThaw : 3) + ')');
+          }
+        });
+        if (quarantined.length > 0) {
+          checks.push({
+            level: 'danger',
+            title: 'Quarantined Sample Aliquot Used',
+            desc: 'Consumed vial ' + quarantined.join(', ') + ' exceeded maxAllowedFreezeThaw (EXPIRED_QUARANTINE).'
+          });
+        } else if (draws.length > 0) {
+          var drawText = draws.map(function (d) {
+            return d.barcode + ' (' + Number(d.drawnQty).toFixed(2) + ' ' + d.unit + ', FT ' + d.freezeThawAfter + ')';
+          }).join('; ');
+          checks.push({
+            level: 'ok',
+            title: 'Sample Aliquot Lineage Verified',
+            desc: drawText + ' within valid freeze-thaw limits.'
+          });
+        } else {
+          checks.push({
+            level: 'ok',
+            title: 'No Quarantined Aliquots Linked',
+            desc: 'Zero freeze-thaw or shelf-life quarantine breaches detected on this record.'
+          });
+        }
+
+        // 3. Analytical Instrument Calibration Readiness
+        var assetIds = Array.isArray(entry.instrumentAssetIds) ? entry.instrumentAssetIds : [];
+        var overdueAssets = [];
+        var okAssets = [];
+        assetIds.forEach(function (aid) {
+          var a = state.assetsById[aid];
+          if (!a) return;
+          if (a.status === 'CALIBRATION_OVERDUE' || a.condition === 'LOCKED_OUT_GLP') {
+            overdueAssets.push(a.assetTag + ' (' + a.name + ')');
+          } else {
+            okAssets.push(a.assetTag);
+          }
+        });
+        if (overdueAssets.length > 0) {
+          checks.push({
+            level: 'danger',
+            title: 'GLP Instrument Calibration Overdue',
+            desc: overdueAssets.join(', ') + ' has open MWO-CAL-2026-041 calibration lockout.'
+          });
+        } else if (okAssets.length > 0) {
+          checks.push({
+            level: 'ok',
+            title: 'Calibrated Lab Instruments (' + okAssets.join(', ') + ')',
+            desc: 'All linked analytical assets verified CALIBRATED with zero open maintenance lockouts.'
+          });
+        }
+
+        // 4. Linked Assay Runs & Raw File SHA-256
+        var linkedAssays = state.assays.filter(function (a) { return a.elnEntryId === entry.id; });
+        var verifiedHashes = linkedAssays.filter(function (a) { return a.rawFileSha256 && a.qcPassed; });
+        if (linkedAssays.length > 0) {
+          var runSummary = linkedAssays.map(function (a) {
+            return a.runNumber + ' (' + a.workflowStage + (a.primaryMetricValue !== null && a.primaryMetricValue !== undefined ? ': ' + a.primaryMetricValue + ' ' + (a.primaryMetricUnit || '') : '') + ')';
+          }).join(' · ');
+          checks.push({
+            level: verifiedHashes.length === linkedAssays.length ? 'ok' : 'warn',
+            title: 'Linked Assay Runs (' + linkedAssays.length + ')',
+            desc: runSummary
+          });
+        } else {
+          checks.push({
+            level: 'ok',
+            title: 'Standalone Notebook Evidence',
+            desc: 'Zero pending core-facility assay blockers for this notebook entry.'
+          });
+        }
+
+        return checks;
+      }
+
+      // =========================================================================
+      // 7. SELECTION & DIGEST COMPUTATION
+      // =========================================================================
+      function selectEntry(entryId, explicitMode) {
+        var entry = state.entries.find(function (e) { return e.id === entryId; });
+        if (!entry) return;
+        state.selectedEntryId = entry.id;
+
+        // Auto-select appropriate default signature role based on mode or entry status
+        if (explicitMode === 'addendum' && entry.status === 'WITNESSED_LOCKED') {
+          state.selectedRole = 'ADDENDUM_AUTHOR';
+        } else if (entry.status === 'WITNESSED_LOCKED') {
+          state.selectedRole = 'ADDENDUM_AUTHOR';
+        } else if (entry.status === 'AWAITING_WITNESS') {
+          state.selectedRole = 'PEER_IP_WITNESS';
+        } else {
+          state.selectedRole = 'AUTHOR_SUBMIT';
+        }
+
+        // Auto-pick sensible default signer: author for AUTHOR_SUBMIT / ADDENDUM, independent witness for PEER_IP_WITNESS
+        if (state.selectedRole === 'AUTHOR_SUBMIT' || state.selectedRole === 'ADDENDUM_AUTHOR') {
+          var authorPersona = state.personas.find(function (p) {
+            return p.id === entry.authorUserId || p.name === entry.authorName;
+          });
+          if (authorPersona) state.selectedSignerId = authorPersona.id;
+        } else {
+          // Ensure default witness != author initially, while letting user test self-witness block freely
+          if (isSelfWitnessViolation()) {
+            var alt = state.personas.find(function (p) {
+              return p.id !== entry.authorUserId && p.name !== entry.authorName;
+            });
+            if (alt) state.selectedSignerId = alt.id;
+          }
+        }
+
+        // Hide previous receipt if switching entries
+        var receipt = document.getElementById('signedReceiptBanner');
+        if (receipt) receipt.classList.remove('visible');
+
+        applyRoleDefaults();
+        var signer = getSelectedSigner();
+        if (signer) setPhoneValue(signer.phone);
+        recomputeDigestForSelected().then(function () {
+          renderAll();
+        });
+      }
+
+      function applyRoleDefaults() {
+        var roleDef = getRoleDef(state.selectedRole);
+        var presetSelect = document.getElementById('meaningPresetSelect');
+        var meaningInput = document.getElementById('meaningStatementInput');
+        if (presetSelect && roleDef) {
+          presetSelect.innerHTML = roleDef.templates.map(function (t, idx) {
+            return '<option value="' + idx + '">' + esc(t.slice(0, 96)) + (t.length > 96 ? '…' : '') + '</option>';
+          }).join('') + '<option value="custom">Custom 21 CFR 11.50 meaning statement…</option>';
+          presetSelect.value = '0';
+          if (meaningInput) {
+            meaningInput.value = roleDef.templates[0];
+          }
+        }
+      }
+
+      async function recomputeDigestForSelected() {
+        var entry = getSelectedEntry();
+        if (!entry) {
+          state.computedDigest = '';
+          return;
+        }
+        if (entry.status === 'WITNESSED_LOCKED' && entry.contentSha256Digest && entry.contentSha256Digest.length === 64) {
+          state.computedDigest = entry.contentSha256Digest;
+          return;
+        }
+        var linkedAssayHashes = state.assays
+          .filter(function (a) { return a.elnEntryId === entry.id && a.rawFileSha256; })
+          .map(function (a) { return a.runNumber + ':' + a.rawFileSha256; })
+          .sort();
+        var canonical = JSON.stringify({
+          entryNumber: entry.entryNumber,
+          title: entry.title,
+          regulatedMode: entry.regulatedMode,
+          authorName: entry.authorName,
+          hypothesisAndNotesMd: entry.hypothesisAndNotesMd,
+          consumedSampleJson: entry.consumedSampleJson,
+          protocolDeviationsJson: entry.protocolDeviationsJson,
+          linkedAssayHashes: linkedAssayHashes
+        });
+        state.computedDigest = await computeSha256Hex(canonical);
+      }
+
+      // =========================================================================
+      // 8. RENDERING FUNCTIONS
+      // =========================================================================
+      function statusTagClass(status) {
+        if (status === 'WITNESSED_LOCKED') return 'tag-success';
+        if (status === 'AWAITING_WITNESS') return 'tag-warning';
+        if (status === 'REJECTED_NEEDS_REVISION') return 'tag-danger';
+        return 'tag-info';
+      }
+
+      function renderEntryPicker() {
+        var grid = document.getElementById('entryStripGrid');
+        var countTag = document.getElementById('pickerCountTag');
+        if (!grid) return;
+
+        var q = state.entrySearch.trim().toLowerCase();
+        var filtered = state.entries.filter(function (e) {
+          if (state.entryFilter === 'AWAITING_WITNESS' && e.status !== 'AWAITING_WITNESS') return false;
+          if (state.entryFilter === 'AUTHOR_OPEN' && e.status !== 'IN_PROGRESS' && e.status !== 'REJECTED_NEEDS_REVISION') return false;
+          if (state.entryFilter === 'WITNESSED_LOCKED' && e.status !== 'WITNESSED_LOCKED') return false;
+          if (q) {
+            var hay = (e.entryNumber + ' ' + e.title + ' ' + (e.authorName || '') + ' ' + (e.regulatedMode || '')).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        if (countTag) {
+          countTag.textContent = filtered.length + ' of ' + state.entries.length + ' Records';
+        }
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--border-strong);border-radius:10px;font-size:12.5px;">No ELN entries match your filter. <button type="button" class="btn xs ghost" id="btnResetEntryFilter">Reset filter</button></div>';
+          var resetBtn = document.getElementById('btnResetEntryFilter');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+              state.entryFilter = 'ALL';
+              state.entrySearch = '';
+              var inp = document.getElementById('entrySearchInput');
+              if (inp) inp.value = '';
+              document.querySelectorAll('#entryFilterTabs .chip-tab').forEach(function (b) {
+                var active = b.getAttribute('data-entry-filter') === 'ALL';
+                b.classList.toggle('active', active);
+                b.setAttribute('aria-selected', active ? 'true' : 'false');
+              });
+              renderEntryPicker();
+            });
+          }
+          return;
+        }
+
+        grid.innerHTML = filtered.map(function (e) {
+          var isSel = e.id === state.selectedEntryId;
+          var stealth = e.confidentialityTier === 'STEALTH_RESTRICTED';
+          var sigCount = state.signatures.filter(function (s) { return s.elnEntryId === e.id; }).length;
+          return (
+            '<button type="button" class="entry-pill-card' + (isSel ? ' selected' : '') + '" data-select-entry="' + esc(e.id) + '">' +
+              '<div class="entry-pill-top">' +
+                '<span class="entry-pill-code mono">' + esc(e.entryNumber) + (stealth ? ' 🔒' : '') + '</span>' +
+                '<span class="tag ' + statusTagClass(e.status) + '">' + esc(e.status.replace(/_/g, ' ')) + '</span>' +
+              '</div>' +
+              '<div class="entry-pill-title">' + esc(e.title) + '</div>' +
+              '<div class="entry-pill-meta">' +
+                '<span>' + esc(e.authorName || 'Scientist') + '</span>' +
+                '<span class="mono">' + sigCount + ' seal' + (sigCount === 1 ? '' : 's') + '</span>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        grid.querySelectorAll('[data-select-entry]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectEntry(btn.getAttribute('data-select-entry'), null);
+          });
+        });
+      }
+
+      function renderHeroAndGates() {
+        var entry = getSelectedEntry();
+        var gates = evaluateCeremonyGates();
+
+        var crumbEntry = document.getElementById('crumbEntryCode');
+        var crumbWi = document.getElementById('crumbWorkItem');
+        var heroCode = document.getElementById('heroEntryCode');
+        var heroStatus = document.getElementById('heroStatusPill');
+        var heroMode = document.getElementById('heroModePill');
+        var heroStealth = document.getElementById('heroStealthPill');
+        var heroTitle = document.getElementById('heroEntryTitle');
+        var heroAuthor = document.getElementById('heroAuthorName');
+        var heroProj = document.getElementById('heroProjectCode');
+        var heroProto = document.getElementById('heroProtocolCode');
+        var heroSigCount = document.getElementById('heroSigCount');
+        var heroDigest = document.getElementById('heroDigestValue');
+        var heroSod = document.getElementById('heroSodBadge');
+
+        if (entry) {
+          var proj = state.projectsById[entry.studyProjectId];
+          var proto = state.protocolsById[entry.protocolId];
+          var sigs = state.signatures.filter(function (s) { return s.elnEntryId === entry.id; });
+
+          if (crumbEntry) crumbEntry.textContent = entry.entryNumber;
+          if (crumbWi) {
+            crumbWi.textContent = entry.witnessWorkItemId || 'NEW WORKITEM';
+          }
+          if (heroCode) heroCode.textContent = entry.entryNumber;
+          if (heroStatus) {
+            heroStatus.textContent = entry.status;
+            heroStatus.className = 'hero-pill ' + (entry.status === 'WITNESSED_LOCKED' ? 'ok' : entry.status === 'REJECTED_NEEDS_REVISION' ? 'block' : 'warn');
+          }
+          if (heroMode) heroMode.textContent = entry.regulatedMode || 'GLP_GXP_21CFR11';
+          if (heroStealth) heroStealth.style.display = entry.confidentialityTier === 'STEALTH_RESTRICTED' ? 'inline-flex' : 'none';
+          if (heroTitle) heroTitle.textContent = entry.title;
+          if (heroAuthor) heroAuthor.textContent = entry.authorName || 'Unknown Author';
+          if (heroProj) heroProj.textContent = proj ? proj.projectCode : 'R&D Study';
+          if (heroProto) heroProto.textContent = proto ? (proto.protocolCode + ' v' + proto.versionNumber) : 'Ad-Hoc SOP';
+          if (heroSigCount) heroSigCount.textContent = String(sigs.length);
+          if (heroDigest) heroDigest.textContent = state.computedDigest || 'Computing…';
+          if (heroSod) {
+            if (gates.sodViolation) {
+              heroSod.className = 'hero-pill block';
+              heroSod.textContent = 'BLOCKED: Witness == Author';
+            } else if (getRoleDef(state.selectedRole).requiresIndependent) {
+              heroSod.className = 'hero-pill ok';
+              heroSod.textContent = 'Author ≠ Witness Verified';
+            } else {
+              heroSod.className = 'hero-pill neutral';
+              heroSod.textContent = state.selectedRole === 'ADDENDUM_AUTHOR' ? '11.10(e) Addendum Mode' : 'Author Submit Mode';
+            }
+          }
+        }
+
+        // Update SVG 4-Gate Ring
+        var arc = document.getElementById('gateRingArc');
+        var ringCount = document.getElementById('gateRingCount');
+        var circumference = 201.06;
+        var offset = circumference * (1 - gates.passedCount / 4);
+        if (arc) {
+          arc.setAttribute('stroke-dashoffset', offset.toFixed(2));
+          arc.setAttribute('stroke', gates.sodViolation ? '#f87171' : (gates.allPassed ? '#34d399' : '#a78bfa'));
+        }
+        if (ringCount) ringCount.textContent = gates.passedCount + '/4';
+
+        var gateRows = [
+          { label: 'Target Entry & Role', pass: gates.gate1, fail: !gates.roleEligible, text: gates.gate1 ? 'Ready' : 'Role Mismatch' },
+          { label: 'Witness ≠ Author Guard', pass: gates.gate2, fail: gates.sodViolation, text: gates.sodViolation ? 'Blocked' : 'Cleared' },
+          { label: gates.needsAddendum ? '11.50 Meaning & 11.10(e)' : '11.50 Meaning Statement', pass: gates.gate3, fail: false, text: gates.gate3 ? 'Complete' : 'Required' },
+          { label: 'MFA Phone & Re-Auth', pass: gates.gate4, fail: false, text: gates.gate4 ? 'Verified' : 'Pending' }
+        ];
+
+        var listEl = document.getElementById('gateChecklist');
+        if (listEl) {
+          listEl.innerHTML = gateRows.map(function (g) {
+            var cls = g.fail ? 'fail' : (g.pass ? 'pass' : 'wait');
+            var sym = g.fail ? '!' : (g.pass ? '✓' : '·');
+            return (
+              '<div class="gate-row">' +
+                '<div class="gate-row-left">' +
+                  '<span class="gate-dot ' + cls + '">' + sym + '</span>' +
+                  '<span>' + esc(g.label) + '</span>' +
+                '</div>' +
+                '<span class="gate-state-lbl ' + cls + '">' + esc(g.text) + '</span>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      function renderRoleSelector() {
+        var entry = getSelectedEntry();
+        var grid = document.getElementById('roleSelectorGrid');
+        var roleTag = document.getElementById('selectedRoleTag');
+        var guidance = document.getElementById('roleGuidanceBanner');
+        if (!grid) return;
+
+        if (roleTag) roleTag.textContent = state.selectedRole;
+
+        grid.innerHTML = ROLE_DEFINITIONS.map(function (r) {
+          var isSelected = r.role === state.selectedRole;
+          var allowed = !entry || r.allowedStatuses.indexOf(entry.status) !== -1;
+          return (
+            '<button type="button" class="role-card' + (isSelected ? ' selected' : '') + '" data-role-select="' + esc(r.role) + '"' + (allowed ? '' : ' disabled title="Not permitted for entry status ' + esc(entry.status) + '"') + '>' +
+              '<div class="role-icon">' + r.icon + '</div>' +
+              '<div style="min-width:0;">' +
+                '<div class="role-title">' +
+                  '<span>' + esc(r.label) + '</span>' +
+                  '<span class="tag ' + (isSelected ? 'tag-primary' : 'tag-neutral') + '">' + esc(r.shortBadge) + '</span>' +
+                '</div>' +
+                '<div class="role-desc">' + esc(r.desc) + '</div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        grid.querySelectorAll('[data-role-select]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.selectedRole = btn.getAttribute('data-role-select');
+            applyRoleDefaults();
+            renderAll();
+          });
+        });
+
+        if (guidance && entry) {
+          if (entry.status === 'WITNESSED_LOCKED') {
+            guidance.innerHTML = '<div class="callout info"><svg class="callout-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><div class="callout-body"><div class="callout-title">Cryptographically Locked Record (Locked ' + esc(formatUtcIso(entry.lockedAt)) + ')</div><div>In-place editing is permanently disabled per 21 CFR Part 11. You may append a signed <span class="mono">ADDENDUM_AUTHOR</span> note with mandatory <span class="mono">reasonForChange</span>, or apply an independent <span class="mono">QA_GXP_APPROVER</span> co-signature.</div></div></div>';
+          } else if (entry.status === 'REJECTED_NEEDS_REVISION') {
+            guidance.innerHTML = '<div class="callout warning"><svg class="callout-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><div class="callout-body"><div class="callout-title">Revision Required Before Independent Witnessing</div><div>This entry was returned for revision. After remediating the quarantined sample or calibration deviation, the author may re-submit via <span class="mono">AUTHOR_SUBMIT</span>.</div></div></div>';
+          } else {
+            guidance.innerHTML = '';
+          }
+        }
+      }
+
+      function renderSignerAndSod() {
+        var entry = getSelectedEntry();
+        var signer = getSelectedSigner();
+        var roleDef = getRoleDef(state.selectedRole);
+        var violation = isSelfWitnessViolation();
+
+        var selectEl = document.getElementById('signerSelect');
+        if (selectEl) {
+          selectEl.innerHTML = state.personas.map(function (p) {
+            var isAuthor = entry && (p.id === entry.authorUserId || p.name === entry.authorName);
+            var label = p.name + ' — ' + p.roleTitle + (isAuthor ? ' [Entry Author]' : '');
+            return '<option value="' + esc(p.id) + '"' + (p.id === state.selectedSignerId ? ' selected' : '') + '>' + esc(label) + '</option>';
+          }).join('');
+        }
+
+        var snapInput = document.getElementById('signerSnapshotInput');
+        if (snapInput && signer) snapInput.value = signer.snapshot;
+
+        // Separation-of-duties visualizer
+        var sodBox = document.getElementById('sodVisualizer');
+        var sodHeaderTag = document.getElementById('sodHeaderTag');
+        var sodAuthorAvatar = document.getElementById('sodAuthorAvatar');
+        var sodAuthorName = document.getElementById('sodAuthorName');
+        var sodAuthorCode = document.getElementById('sodAuthorCode');
+        var sodSignerAvatar = document.getElementById('sodSignerAvatar');
+        var sodSignerKicker = document.getElementById('sodSignerKicker');
+        var sodSignerName = document.getElementById('sodSignerName');
+        var sodSignerCode = document.getElementById('sodSignerCode');
+        var sodOpSym = document.getElementById('sodOperatorSymbol');
+        var sodOpText = document.getElementById('sodOperatorText');
+        var violBanner = document.getElementById('selfWitnessViolationBanner');
+        var stealthBanner = document.getElementById('stealthAclNotice');
+
+        if (entry && signer) {
+          var authorObj = state.personas.find(function (p) { return p.id === entry.authorUserId || p.name === entry.authorName; });
+          if (sodAuthorAvatar) sodAuthorAvatar.textContent = initials(entry.authorName);
+          if (sodAuthorName) sodAuthorName.textContent = entry.authorName || 'Author';
+          if (sodAuthorCode) sodAuthorCode.textContent = authorObj ? authorObj.code : 'AUTHOR-UID';
+
+          if (sodSignerAvatar) {
+            sodSignerAvatar.textContent = initials(signer.name);
+            sodSignerAvatar.className = 'sod-avatar ' + (violation ? 'violation' : 'witness');
+          }
+          if (sodSignerKicker) {
+            sodSignerKicker.textContent = roleDef.requiresIndependent ? 'Independent Witness / QA' : 'Active Signer';
+          }
+          if (sodSignerName) sodSignerName.textContent = signer.name;
+          if (sodSignerCode) sodSignerCode.textContent = signer.code;
+
+          if (violation) {
+            if (sodBox) sodBox.className = 'sod-box block';
+            if (sodHeaderTag) {
+              sodHeaderTag.className = 'tag tag-danger';
+              sodHeaderTag.textContent = 'Self-Witness Blocked';
+            }
+            if (sodOpSym) sodOpSym.textContent = '==';
+            if (sodOpText) sodOpText.textContent = 'Violation';
+            if (violBanner) violBanner.style.display = 'flex';
+          } else if (roleDef.requiresIndependent) {
+            if (sodBox) sodBox.className = 'sod-box pass';
+            if (sodHeaderTag) {
+              sodHeaderTag.className = 'tag tag-success';
+              sodHeaderTag.textContent = 'Witness ≠ Author OK';
+            }
+            if (sodOpSym) sodOpSym.textContent = '≠';
+            if (sodOpText) sodOpText.textContent = 'Independent';
+            if (violBanner) violBanner.style.display = 'none';
+          } else {
+            if (sodBox) sodBox.className = 'sod-box author-self';
+            if (sodHeaderTag) {
+              sodHeaderTag.className = 'tag tag-info';
+              sodHeaderTag.textContent = state.selectedRole === 'ADDENDUM_AUTHOR' ? 'Addendum Permitted' : 'Author Submission';
+            }
+            if (sodOpSym) sodOpSym.textContent = '→';
+            if (sodOpText) sodOpText.textContent = 'Attesting';
+            if (violBanner) violBanner.style.display = 'none';
+          }
+
+          if (stealthBanner) {
+            stealthBanner.style.display = entry.confidentialityTier === 'STEALTH_RESTRICTED' ? 'flex' : 'none';
+          }
+        }
+      }
+
+      function renderAddendumAndFormControls() {
+        var entry = getSelectedEntry();
+        var gates = evaluateCeremonyGates();
+
+        var addBlock = document.getElementById('addendumFieldsBlock');
+        var nextAddLabel = document.getElementById('nextAddendumNumLabel');
+        if (addBlock) {
+          addBlock.classList.toggle('visible', gates.needsAddendum);
+        }
+        if (nextAddLabel && entry) {
+          var existingCount = (entry.addendaJson && Array.isArray(entry.addendaJson.entries))
+            ? entry.addendaJson.entries.length : 0;
+          nextAddLabel.textContent = 'Addendum #' + (existingCount + 1);
+        }
+
+        var charEl = document.getElementById('meaningCharCount');
+        if (charEl) charEl.textContent = gates.meaning.length + ' chars';
+
+        var attestBox = document.getElementById('attestBoxLabel');
+        var attestCheck = document.getElementById('legalAttestationCheck');
+        var attestSub = document.getElementById('attestDynamicSub');
+        if (attestBox && attestCheck) {
+          attestBox.classList.toggle('checked', attestCheck.checked);
+        }
+        if (attestSub && entry) {
+          if (state.selectedRole === 'ADDENDUM_AUTHOR') {
+            attestSub.textContent = 'Appending a signed 21 CFR 11.10(e) addendum to locked ' + entry.entryNumber + ' without modifying original experimental observations.';
+          } else if (state.selectedRole === 'AUTHOR_SUBMIT') {
+            attestSub.textContent = 'Submitting ' + entry.entryNumber + ' will transition status to AWAITING_WITNESS and create a Rapider Home WorkItem for independent witnessing.';
+          } else {
+            attestSub.textContent = 'Signing as ' + state.selectedRole + ' will stamp SHA-256 digest and permanently lock ' + entry.entryNumber + ' (WITNESSED_LOCKED).';
+          }
+        }
+
+        var phoneTag = document.getElementById('phoneE164Tag');
+        if (phoneTag) {
+          var validPhone = gates.phone.replace(/\D/g, '').length >= 10;
+          phoneTag.className = 'tag ' + (validPhone ? 'tag-success' : 'tag-warning');
+          phoneTag.textContent = validPhone ? 'E.164 Ready' : 'Phone Required';
+        }
+
+        // Return for Revision button visible when witnessing AWAITING_WITNESS
+        var rejectBtn = document.getElementById('btnOpenRejectModal');
+        if (rejectBtn) {
+          var showReject = Boolean(entry && entry.status === 'AWAITING_WITNESS' && (state.selectedRole === 'PEER_IP_WITNESS' || state.selectedRole === 'QA_GXP_APPROVER') && !gates.sodViolation);
+          rejectBtn.style.display = showReject ? 'inline-flex' : 'none';
+        }
+
+        // Submit button & readiness hint
+        var submitBtn = document.getElementById('btnApplySignature');
+        var submitLabel = document.getElementById('btnApplySignatureLabel');
+        var hint = document.getElementById('submitReadinessHint');
+
+        if (submitBtn) {
+          submitBtn.disabled = state.isSubmitting || !gates.allPassed;
+        }
+        if (submitLabel && !state.isSubmitting) {
+          if (state.selectedRole === 'ADDENDUM_AUTHOR') {
+            submitLabel.textContent = 'Sign & Append 11.10(e) Addendum';
+          } else if (state.selectedRole === 'AUTHOR_SUBMIT') {
+            submitLabel.textContent = 'Sign & Submit for Witnessing';
+          } else {
+            submitLabel.textContent = 'Apply Part 11 Electronic Signature';
+          }
+        }
+        if (hint) {
+          if (gates.sodViolation) {
+            hint.textContent = 'Blocked: Select an independent witness ≠ author';
+            hint.style.color = 'var(--danger)';
+          } else if (!gates.gate3) {
+            hint.textContent = gates.needsAddendum ? 'Enter meaning statement, reasonForChange & addendum note' : 'Enter a valid 21 CFR 11.50 meaning statement';
+            hint.style.color = 'var(--warning)';
+          } else if (!gates.gate4) {
+            hint.textContent = 'Confirm E.164 phone, enter re-auth PIN/password & check attestation';
+            hint.style.color = 'var(--muted)';
+          } else {
+            hint.textContent = 'All 4 Part 11 regulatory gates cleared — ready to seal';
+            hint.style.color = 'var(--success)';
+          }
+        }
+      }
+
+      function renderRightRail() {
+        var entry = getSelectedEntry();
+        var signer = getSelectedSigner();
+        var gates = evaluateCeremonyGates();
+
+        var certHeader = document.getElementById('certHeaderNumber');
+        var certMode = document.getElementById('certModeBadge');
+        var certEntryNum = document.getElementById('certEntryNum');
+        var certRoleVal = document.getElementById('certRoleVal');
+        var certSignerVal = document.getElementById('certSignerVal');
+        var certPhoneVal = document.getElementById('certPhoneVal');
+        var certUtcVal = document.getElementById('certUtcVal');
+        var certReasonCell = document.getElementById('certReasonCell');
+        var certReasonVal = document.getElementById('certReasonVal');
+        var certMeaning = document.getElementById('certMeaningPreview');
+        var certHash = document.getElementById('certHashValue');
+
+        if (certHeader) certHeader.textContent = getNextSignatureNumber() + ' (Live Draft)';
+        if (certMode) {
+          certMode.className = 'hero-pill ' + (gates.sodViolation ? 'block' : (state.selectedRole === 'ADDENDUM_AUTHOR' ? 'warn' : 'ok'));
+          certMode.textContent = gates.sodViolation ? 'BLOCKED' : (state.selectedRole === 'ADDENDUM_AUTHOR' ? '11.10(e) ADDENDUM' : state.selectedRole === 'AUTHOR_SUBMIT' ? 'WORKITEM ROUTE' : 'SHA-256 LOCK');
+        }
+        if (certEntryNum) certEntryNum.textContent = entry ? entry.entryNumber : '—';
+        if (certRoleVal) certRoleVal.textContent = state.selectedRole;
+        if (certSignerVal) certSignerVal.textContent = signer ? signer.snapshot : '—';
+        if (certPhoneVal) certPhoneVal.textContent = gates.phone || 'Not provided';
+        if (certUtcVal) certUtcVal.textContent = formatUtcIso(new Date().toISOString());
+        if (certReasonCell) {
+          certReasonCell.style.display = gates.needsAddendum ? 'block' : 'none';
+          if (certReasonVal) certReasonVal.textContent = gates.reason || 'Awaiting mandatory 21 CFR 11.10(e) justification…';
+        }
+        if (certMeaning) certMeaning.textContent = gates.meaning || 'Enter signature meaning statement…';
+        if (certHash) certHash.textContent = state.computedDigest || 'Computing…';
+
+        // Evidence Readiness Checks
+        var checks = getEntryEvidenceChecks(entry);
+        var auditList = document.getElementById('evidenceReadinessList');
+        var auditTag = document.getElementById('auditSummaryTag');
+        var blockers = checks.filter(function (c) { return c.level === 'danger'; }).length;
+        var warns = checks.filter(function (c) { return c.level === 'warn'; }).length;
+        if (auditTag) {
+          auditTag.className = 'tag ' + (blockers > 0 ? 'tag-danger' : warns > 0 ? 'tag-warning' : 'tag-success');
+          auditTag.textContent = blockers > 0 ? (blockers + ' Blocker' + (blockers > 1 ? 's' : '')) : (warns > 0 ? (warns + ' Advisory') : 'All Cleared');
+        }
+        if (auditList) {
+          auditList.innerHTML = checks.map(function (c) {
+            var icon = c.level === 'ok'
+              ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.4" style="flex-shrink:0;margin-top:1px;"><path d="M20 6L9 17l-5-5"></path></svg>'
+              : c.level === 'warn'
+                ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2.2" style="flex-shrink:0;margin-top:1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+                : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2.2" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>';
+            return (
+              '<div class="readiness-item ' + esc(c.level) + '">' +
+                icon +
+                '<div style="min-width:0;">' +
+                  '<div class="readiness-title">' + esc(c.title) + '</div>' +
+                  '<div class="readiness-desc">' + esc(c.desc) + '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        // Existing Cryptographic Seal Chain
+        var chainEl = document.getElementById('entrySealChain');
+        var chainLabel = document.getElementById('chainEntryLabel');
+        var chainCount = document.getElementById('chainCountBadge');
+        var entrySigs = entry
+          ? state.signatures
+              .filter(function (s) { return s.elnEntryId === entry.id; })
+              .sort(function (a, b) { return String(a.signedAt || '').localeCompare(String(b.signedAt || '')); })
+          : [];
+
+        if (chainLabel) chainLabel.textContent = entry ? entry.entryNumber : '—';
+        if (chainCount) chainCount.textContent = entrySigs.length + ' Existing Seal' + (entrySigs.length === 1 ? '' : 's');
+
+        if (chainEl) {
+          var existingHtml = entrySigs.map(function (s, i) {
+            return (
+              '<div class="chain-node">' +
+                '<div class="chain-dot">' + (i + 1) + '</div>' +
+                '<div class="chain-node-body">' +
+                  '<div class="chain-node-top">' +
+                    '<span class="chain-sig-num mono">' + esc(s.signatureNumber) + '</span>' +
+                    '<span class="tag ' + (s.signatureRole === 'ADDENDUM_AUTHOR' ? 'tag-warning' : 'tag-success') + '">' + esc(s.signatureRole) + '</span>' +
+                  '</div>' +
+                  '<div class="chain-signer">' + esc(s.signedByUserNameSnapshot) + '</div>' +
+                  '<div class="chain-meta mono">' + esc(formatUtcIso(s.signedAt)) + ' · ' + esc(String(s.entryDigestAtSignSha256 || '').slice(0, 14)) + '…</div>' +
+                  (s.reasonForChange ? '<div class="chain-meta" style="color:var(--warning);margin-top:3px;">Reason: ' + esc(s.reasonForChange) + '</div>' : '') +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          var incomingHtml = (
+            '<div class="chain-node incoming">' +
+              '<div class="chain-dot">+</div>' +
+              '<div class="chain-node-body">' +
+                '<div class="chain-node-top">' +
+                  '<span class="chain-sig-num mono">' + esc(getNextSignatureNumber()) + ' (Incoming)</span>' +
+                  '<span class="tag tag-primary">' + esc(state.selectedRole) + '</span>' +
+                '</div>' +
+                '<div class="chain-signer">' + esc(signer ? signer.snapshot : 'Select signer') + '</div>' +
+                '<div class="chain-meta">' + (gates.allPassed ? 'Ready to append immutable Part 11 seal' : 'Complete remaining gates on left to append seal') + '</div>' +
+              '</div>' +
+            '</div>'
+          );
+
+          chainEl.innerHTML = existingHtml + incomingHtml;
+        }
+      }
+
+      function renderAiWelcome() {
+        var entry = getSelectedEntry();
+        var welcome = document.getElementById('aiWelcomeMsg');
+        var chips = document.getElementById('aiPromptChips');
+        if (!welcome || !chips) return;
+
+        var code = entry ? entry.entryNumber : 'ELN-2026-1105';
+        welcome.innerHTML = '<strong>Grounded 21 CFR Part 11 Witness Copilot</strong><br/>I inspect <span class="mono">' + esc(code) + '</span> for protocol deviations, quarantined freeze-thaw aliquots, instrument calibration locks, and <span class="mono">witness ≠ author</span> separation. Per Rapider GxP policy, AI never executes electronic signatures on behalf of human scientists.';
+
+        var prompts = [
+          'Verify whether ' + code + ' has any unresolved protocol deviations or uncalibrated instrument runs before applying lock',
+          'Check 21 CFR 11.70 witness ≠ author separation and SHA-256 seal continuity for ' + code,
+          'Explain what fields become permanently immutable once ' + code + ' transitions to WITNESSED_LOCKED'
+        ];
+
+        chips.innerHTML = prompts.map(function (p) {
+          return '<button type="button" class="ai-prompt-chip" data-ai-q="' + esc(p) + '">' + esc(p) + '</button>';
+        }).join('');
+
+        chips.querySelectorAll('[data-ai-q]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            runAiQuery(btn.getAttribute('data-ai-q'));
+          });
+        });
+      }
+
+      function renderAll() {
+        renderEntryPicker();
+        renderHeroAndGates();
+        renderRoleSelector();
+        renderSignerAndSod();
+        renderAddendumAndFormControls();
+        renderRightRail();
+        renderAiWelcome();
+      }
+
+      // =========================================================================
+      // 9. OPTIMISTIC PART 11 SIGNATURE SUBMISSION (STRICT finally LIFECYCLE)
+      // =========================================================================
+      async function handleApplySignature(evt) {
+        evt.preventDefault();
+        if (state.isSubmitting) return;
+
+        var entry = getSelectedEntry();
+        var signer = getSelectedSigner();
+        var gates = evaluateCeremonyGates();
+
+        if (!entry || !signer) {
+          showToast('Select a valid ELN entry and signing scientist.', 'error');
+          return;
+        }
+        if (gates.sodViolation) {
+          showToast('21 CFR Part 11 violation: Witness must differ from experiment author (signedByUserId != authorUserId).', 'error');
+          return;
+        }
+        if (!gates.allPassed) {
+          showToast('Complete all 4 Part 11 gates (meaning statement, MFA phone, re-auth credential, and attestation).', 'warning');
+          return;
+        }
+
+        state.isSubmitting = true;
+        var submitBtn = document.getElementById('btnApplySignature');
+        var submitLabel = document.getElementById('btnApplySignatureLabel');
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitLabel) submitLabel.textContent = 'Sealing SHA-256 Signature…';
+
+        try {
+          await recomputeDigestForSelected();
+          var nowIso = new Date().toISOString();
+          var sigNumber = getNextSignatureNumber();
+          var isLockRole = state.selectedRole === 'PEER_IP_WITNESS' || state.selectedRole === 'QA_GXP_APPROVER';
+          var isAddendum = state.selectedRole === 'ADDENDUM_AUTHOR';
+
+          var newSignature = {
+            signatureNumber: sigNumber,
+            signatureRole: state.selectedRole,
+            meaningStatement: gates.meaning,
+            reasonForChange: isAddendum ? gates.reason : null,
+            signedByUserId: signer.id,
+            signedByUserNameSnapshot: signer.snapshot,
+            signerContactPhone: gates.phone,
+            signedAt: nowIso,
+            entryDigestAtSignSha256: state.computedDigest,
+            elnEntryId: entry.id,
+            status: state.selectedRole === 'AUTHOR_SUBMIT' ? 'AWAITING_COUNTERSIGN' : 'VERIFIED_IMMUTABLE',
+            version: 1,
+            isDeleted: false
+          };
+
+          var updatedStatus = entry.status;
+          var updatedLockedAt = entry.lockedAt;
+          var updatedDigest = entry.contentSha256Digest;
+          var updatedWorkItem = entry.witnessWorkItemId;
+          var updatedAddenda = JSON.parse(JSON.stringify(entry.addendaJson || { entries: [] }));
+          if (!Array.isArray(updatedAddenda.entries)) updatedAddenda.entries = [];
+
+          if (state.selectedRole === 'AUTHOR_SUBMIT') {
+            updatedStatus = 'AWAITING_WITNESS';
+            updatedWorkItem = updatedWorkItem || ('WI-PART11-' + String(entry.entryNumber).split('-').pop());
+          } else if (isLockRole) {
+            updatedStatus = 'WITNESSED_LOCKED';
+            updatedLockedAt = entry.lockedAt || nowIso;
+            updatedDigest = state.computedDigest;
+          } else if (isAddendum) {
+            updatedAddenda.entries.push({
+              addendumNo: updatedAddenda.entries.length + 1,
+              signedAt: nowIso,
+              authorName: signer.name,
+              reasonForChange: gates.reason,
+              note: gates.addNote
+            });
+          }
+
+          var entryPatch = {
+            status: updatedStatus,
+            lockedAt: updatedLockedAt,
+            contentSha256Digest: updatedDigest,
+            witnessWorkItemId: updatedWorkItem,
+            addendaJson: updatedAddenda,
+            version: (Number(entry.version) || 1) + 1,
+            updatedAt: nowIso
+          };
+
+          // Persist via Rapider SDK when available
+          var createdSig = null;
+          if (window.rapiderApi && typeof window.rapiderApi.create === 'function') {
+            try {
+              createdSig = await window.rapiderApi.create('IndNotebookSignature', newSignature);
+            } catch (_apiErr) { /* continue with optimistic record in preview */ }
+          }
+          if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+            try {
+              await window.rapiderApi.updateById('IndElnEntry', entry.id, entryPatch);
+            } catch (_apiErr) { /* continue with optimistic update */ }
+          }
+
+          clearSwrCache();
+
+          // Optimistic local state sync
+          var storedSig = Object.assign({ id: 'sig-live-' + Date.now() }, newSignature, createdSig || {});
+          state.signatures.push(storedSig);
+          Object.assign(entry, entryPatch);
+
+          // Broadcast event for parent frames (e.g. #/part11-signatures or #/eln-entry-detail)
+          if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+            try {
+              window.rapiderApi.broadcast('IND_PART11_SIGNATURE_APPLIED', {
+                elnEntryId: entry.id,
+                entryNumber: entry.entryNumber,
+                signatureNumber: sigNumber,
+                signatureRole: state.selectedRole,
+                status: updatedStatus,
+                digest: state.computedDigest
+              });
+            } catch (_bErr) { /* ignore */ }
+          }
+
+          // Clear re-auth sensitive fields
+          var pwdEl = document.getElementById('reauthCredentialInput');
+          var chkEl = document.getElementById('legalAttestationCheck');
+          var reasonEl = document.getElementById('reasonForChangeInput');
+          var noteEl = document.getElementById('addendumNoteInput');
+          if (pwdEl) pwdEl.value = '';
+          if (chkEl) chkEl.checked = false;
+          if (reasonEl) reasonEl.value = '';
+          if (noteEl) noteEl.value = '';
+
+          showToast(sigNumber + ' applied to ' + entry.entryNumber + ' (' + updatedStatus + ')', 'success');
+
+          // Close host drawer if opened inside showPageDrawer()
+          if (state.isEmbeddedDrawer && window.rapiderApi && typeof window.rapiderApi.closePageDrawer === 'function') {
+            window.rapiderApi.closePageDrawer({
+              signed: true,
+              signatureNumber: sigNumber,
+              elnEntryId: entry.id,
+              status: updatedStatus
+            });
+            return;
+          }
+
+          // In standalone view, display verified Part 11 receipt banner & refresh studio
+          var receiptBanner = document.getElementById('signedReceiptBanner');
+          var receiptHead = document.getElementById('receiptHeadline');
+          var receiptSummary = document.getElementById('receiptSummary');
+          if (receiptHead) receiptHead.textContent = sigNumber + ' Sealed & Bound to ' + entry.entryNumber;
+          if (receiptSummary) {
+            receiptSummary.textContent = signer.snapshot + ' applied ' + state.selectedRole + ' at ' + formatUtcIso(nowIso) + ' · Status: ' + updatedStatus + ' · SHA-256: ' + state.computedDigest.slice(0, 20) + '…';
+          }
+          if (receiptBanner) {
+            receiptBanner.classList.add('visible');
+            receiptBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+
+          // Re-align role to post-lock addendum if just locked
+          if (updatedStatus === 'WITNESSED_LOCKED') {
+            state.selectedRole = 'ADDENDUM_AUTHOR';
+            applyRoleDefaults();
+          }
+          renderAll();
+        } finally {
+          state.isSubmitting = false;
+          if (submitBtn) submitBtn.disabled = !evaluateCeremonyGates().allPassed;
+          renderAddendumAndFormControls();
+        }
+      }
+
+      // =========================================================================
+      // 10. RETURN FOR REVISION (CUSTOM NON-NATIVE DIALOG)
+      // =========================================================================
+      async function handleConfirmReject() {
+        var entry = getSelectedEntry();
+        var signer = getSelectedSigner();
+        var reasonEl = document.getElementById('rejectReasonInput');
+        var reason = String((reasonEl && reasonEl.value) || '').trim();
+        if (reason.length < 8) {
+          if (reasonEl) reasonEl.classList.add('error');
+          showToast('Provide a mandatory revision rationale (at least 8 characters).', 'warning');
+          return;
+        }
+        if (reasonEl) reasonEl.classList.remove('error');
+
+        var okBtn = document.getElementById('rapiderConfirmOkBtn');
+        if (okBtn) {
+          okBtn.disabled = true;
+          okBtn.textContent = 'Returning…';
+        }
+        try {
+          var nowIso = new Date().toISOString();
+          var patch = {
+            status: 'REJECTED_NEEDS_REVISION',
+            version: (Number(entry.version) || 1) + 1,
+            updatedAt: nowIso
+          };
+          if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+            try {
+              await window.rapiderApi.updateById('IndElnEntry', entry.id, patch);
+            } catch (_err) { /* optimistic fallback */ }
+          }
+          clearSwrCache();
+          Object.assign(entry, patch);
+
+          if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+            try {
+              window.rapiderApi.broadcast('IND_PART11_ENTRY_REJECTED', {
+                elnEntryId: entry.id,
+                entryNumber: entry.entryNumber,
+                rejectedBy: signer ? signer.snapshot : 'Witness',
+                reason: reason
+              });
+            } catch (_bErr) { /* ignore */ }
+          }
+
+          var dlg = document.getElementById('rejectEntryDialog');
+          if (dlg && dlg.open) dlg.close();
+          if (reasonEl) reasonEl.value = '';
+          showToast(entry.entryNumber + ' returned for revision to ' + (entry.authorName || 'author') + '.', 'warning');
+          state.selectedRole = 'AUTHOR_SUBMIT';
+          applyRoleDefaults();
+          renderAll();
+        } finally {
+          if (okBtn) {
+            okBtn.disabled = false;
+            okBtn.textContent = 'Return for Revision';
+          }
+        }
+      }
+
+      // =========================================================================
+      // 11. GROUNDED ASK RAPIDER AI ASSISTANT (ELN-021)
+      // =========================================================================
+      function runAiQuery(promptText) {
+        var q = String(promptText || '').trim();
+        if (!q) return;
+        var container = document.getElementById('aiMessages');
+        if (!container) return;
+
+        var entry = getSelectedEntry();
+        var userBubble = document.createElement('div');
+        userBubble.className = 'ai-msg user';
+        userBubble.textContent = q;
+        container.appendChild(userBubble);
+
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          try {
+            window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+              appSlug: 'laboratory-research-and-electronic-lab-notebooks',
+              route: 'witness-sign-drawer',
+              recordId: entry ? entry.id : null,
+              recordSummary: entry ? (entry.entryNumber + ' — ' + entry.title) : 'Witness Ceremony',
+              prompt: q
+            });
+          } catch (_err) { /* ignore */ }
+        }
+
+        var checks = getEntryEvidenceChecks(entry);
+        var reply = document.createElement('div');
+        reply.className = 'ai-msg assistant';
+        if (entry) {
+          var sigs = state.signatures.filter(function (s) { return s.elnEntryId === entry.id; });
+          var bullets = checks.map(function (c) {
+            return '• <strong>' + esc(c.title) + ':</strong> ' + esc(c.desc);
+          }).join('<br/>');
+          reply.innerHTML =
+            '<strong>Grounded Audit for <span class="mono">' + esc(entry.entryNumber) + '</span></strong> (' + esc(entry.status) + ' · ' + esc(entry.regulatedMode) + ')<br/>' +
+            bullets + '<br/><br/>' +
+            '<strong>21 CFR Part 11 Separation:</strong> Author is <strong>' + esc(entry.authorName) + '</strong>; active signer is <strong>' + esc(getSelectedSigner().name) + '</strong> (' + (isSelfWitnessViolation() ? '<span style="color:var(--danger);font-weight:700;">BLOCKED self-witnessing</span>' : '<span style="color:var(--success);font-weight:700;">independent separation OK</span>') + '). Existing seals: <span class="mono">' + sigs.length + '</span>. Digest preview: <span class="mono">' + esc(state.computedDigest.slice(0, 18)) + '…</span>';
+        } else {
+          reply.textContent = 'Select a target ELN entry above to inspect protocol deviations, calibrated instrument readiness, and 21 CFR Part 11 witness separation.';
+        }
+        container.appendChild(reply);
+        container.scrollTop = container.scrollHeight;
+      }
+
+      // =========================================================================
+      // 12. PHONE INPUT PROGRESSIVE UPGRADE DETECTION + EVENT BINDINGS
+      // =========================================================================
+      function setupPhoneComponentResilience() {
+        var el = document.getElementById('signerContactPhoneInput');
+        var fallback = document.getElementById('phoneFallbackContainer');
+        if (!el || !fallback) return;
+
+        function checkUpgrade() {
+          var isDefined = Boolean(window.customElements && window.customElements.get('rapider-phone-input'));
+          var hasChildren = el.shadowRoot || el.childElementCount > 0;
+          if (isDefined && hasChildren) {
+            el.style.display = 'block';
+            fallback.style.display = 'none';
+          } else {
+            el.style.display = 'none';
+            fallback.style.display = 'flex';
+          }
+          renderHeroAndGates();
+          renderAddendumAndFormControls();
+          renderRightRail();
+        }
+
+        // Check immediately and again after defer script settles
+        checkUpgrade();
+        setTimeout(checkUpgrade, 450);
+
+        el.addEventListener('input', function () {
+          renderHeroAndGates();
+          renderAddendumAndFormControls();
+          renderRightRail();
+        });
+        el.addEventListener('change', function () {
+          renderHeroAndGates();
+          renderAddendumAndFormControls();
+          renderRightRail();
+        });
+
+        var fDial = document.getElementById('phoneFallbackDial');
+        var fNum = document.getElementById('phoneFallbackNumber');
+        [fDial, fNum].forEach(function (inp) {
+          if (!inp) return;
+          inp.addEventListener('input', function () {
+            if (el) el.value = getPhoneValue();
+            renderHeroAndGates();
+            renderAddendumAndFormControls();
+            renderRightRail();
+          });
+          inp.addEventListener('change', function () {
+            if (el) el.value = getPhoneValue();
+            renderHeroAndGates();
+            renderAddendumAndFormControls();
+            renderRightRail();
+          });
+        });
+      }
+
+      function bindEvents() {
+        // Sidebar navigation links (host-safe)
+        document.querySelectorAll('.nav-link[data-route]').forEach(function (link) {
+          link.addEventListener('click', function (e) {
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              e.preventDefault();
+              navigateRoute(link.getAttribute('data-route'));
+            }
+          });
+        });
+
+        // Mobile sidebar drawer
+        var menuBtn = document.getElementById('btnMobileMenu');
+        var sidebar = document.getElementById('appSidebar');
+        var backdrop = document.getElementById('mobileBackdrop');
+        function closeMobileNav() {
+          if (sidebar) sidebar.classList.remove('open');
+          if (backdrop) backdrop.classList.remove('open');
+        }
+        if (menuBtn) {
+          menuBtn.addEventListener('click', function () {
+            if (sidebar) sidebar.classList.toggle('open');
+            if (backdrop) backdrop.classList.toggle('open');
+          });
+        }
+        if (backdrop) backdrop.addEventListener('click', closeMobileNav);
+
+        // Top studio buttons
+        var backBtn = document.getElementById('btnGoBack');
+        if (backBtn) backBtn.addEventListener('click', function () { navigateRoute('part11-signatures'); });
+
+        var openWsBtn = document.getElementById('btnOpenEntryWorkspace');
+        if (openWsBtn) {
+          openWsBtn.addEventListener('click', function () {
+            var entry = getSelectedEntry();
+            navigateRoute('eln-entry-detail', entry ? entry.id : null);
+          });
+        }
+
+        function handleCloseDrawer() {
+          if (window.rapiderApi && typeof window.rapiderApi.closePageDrawer === 'function') {
+            try {
+              window.rapiderApi.closePageDrawer({ cancelled: true });
+              return;
+            } catch (_err) { /* fallback */ }
+          }
+          navigateRoute('part11-signatures');
+        }
+        var closeTop = document.getElementById('btnCloseDrawerTop');
+        var cancelBtn = document.getElementById('btnCancelCeremony');
+        if (closeTop) closeTop.addEventListener('click', handleCloseDrawer);
+        if (cancelBtn) cancelBtn.addEventListener('click', handleCloseDrawer);
+
+        // Recompute SHA-256
+        var hashBtn = document.getElementById('btnRecomputeHash');
+        if (hashBtn) {
+          hashBtn.addEventListener('click', async function () {
+            await recomputeDigestForSelected();
+            renderHeroAndGates();
+            renderRightRail();
+            showToast('Canonical SHA-256 entry digest recomputed & verified.', 'success');
+          });
+        }
+
+        // Entry picker search & status filter chips
+        var searchInp = document.getElementById('entrySearchInput');
+        if (searchInp) {
+          searchInp.addEventListener('input', function () {
+            state.entrySearch = searchInp.value;
+            renderEntryPicker();
+          });
+        }
+        document.querySelectorAll('#entryFilterTabs .chip-tab').forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            state.entryFilter = tab.getAttribute('data-entry-filter');
+            document.querySelectorAll('#entryFilterTabs .chip-tab').forEach(function (t) {
+              var active = t === tab;
+              t.classList.toggle('active', active);
+              t.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            renderEntryPicker();
+          });
+        });
+
+        // Signer selector
+        var signerSel = document.getElementById('signerSelect');
+        if (signerSel) {
+          signerSel.addEventListener('change', function () {
+            state.selectedSignerId = signerSel.value;
+            var s = getSelectedSigner();
+            if (s && s.phone) setPhoneValue(s.phone);
+            state.mfaVerified = false;
+            var mfaTag = document.getElementById('mfaStatusTag');
+            if (mfaTag) {
+              mfaTag.className = 'tag tag-neutral';
+              mfaTag.textContent = 'Optional / Ready';
+            }
+            renderAll();
+          });
+        }
+
+        // One-click separation violation recovery buttons
+        var switchWit = document.getElementById('btnSwitchIndependentWitness');
+        if (switchWit) {
+          switchWit.addEventListener('click', function () {
+            var entry = getSelectedEntry();
+            var candidate = state.personas.find(function (p) {
+              return p.name.indexOf('Aris Thorne') !== -1 && (!entry || (p.id !== entry.authorUserId && p.name !== entry.authorName));
+            }) || state.personas.find(function (p) {
+              return !entry || (p.id !== entry.authorUserId && p.name !== entry.authorName);
+            });
+            if (candidate) {
+              state.selectedSignerId = candidate.id;
+              setPhoneValue(candidate.phone);
+              renderAll();
+              showToast('Switched to independent witness ' + candidate.name + '.', 'info');
+            }
+          });
+        }
+        var switchQa = document.getElementById('btnSwitchQaApprover');
+        if (switchQa) {
+          switchQa.addEventListener('click', function () {
+            var qa = state.personas.find(function (p) { return p.canQa; });
+            if (qa) {
+              state.selectedSignerId = qa.id;
+              state.selectedRole = 'QA_GXP_APPROVER';
+              applyRoleDefaults();
+              setPhoneValue(qa.phone);
+              renderAll();
+              showToast('Switched to QA/GxP Approver ' + qa.name + '.', 'info');
+            }
+          });
+        }
+
+        // Meaning preset selector
+        var presetSel = document.getElementById('meaningPresetSelect');
+        var meaningInp = document.getElementById('meaningStatementInput');
+        if (presetSel && meaningInp) {
+          presetSel.addEventListener('change', function () {
+            var roleDef = getRoleDef(state.selectedRole);
+            var idx = parseInt(presetSel.value, 10);
+            if (!isNaN(idx) && roleDef.templates[idx]) {
+              meaningInp.value = roleDef.templates[idx];
+            }
+            renderHeroAndGates();
+            renderAddendumAndFormControls();
+            renderRightRail();
+          });
+        }
+
+        // Live form updates
+        ['meaningStatementInput', 'reasonForChangeInput', 'addendumNoteInput', 'reauthCredentialInput', 'legalAttestationCheck'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          var evName = el.type === 'checkbox' ? 'change' : 'input';
+          el.addEventListener(evName, function () {
+            renderHeroAndGates();
+            renderAddendumAndFormControls();
+            renderRightRail();
+          });
+        });
+
+        // Password show/hide
+        var pwdToggle = document.getElementById('btnTogglePwd');
+        var pwdInput = document.getElementById('reauthCredentialInput');
+        if (pwdToggle && pwdInput) {
+          pwdToggle.addEventListener('click', function () {
+            var isPwd = pwdInput.type === 'password';
+            pwdInput.type = isPwd ? 'text' : 'password';
+            pwdToggle.textContent = isPwd ? 'Hide' : 'Show';
+          });
+        }
+
+        // MFA OTP dispatch & verify
+        var sendMfaBtn = document.getElementById('btnSendMfaCode');
+        var verifyMfaBtn = document.getElementById('btnVerifyMfaCode');
+        var mfaInput = document.getElementById('mfaCodeInput');
+        var mfaTag = document.getElementById('mfaStatusTag');
+        if (sendMfaBtn) {
+          sendMfaBtn.addEventListener('click', function () {
+            var phone = getPhoneValue();
+            if (phone.replace(/\D/g, '').length < 10) {
+              showToast('Enter a valid E.164 MFA phone number first.', 'warning');
+              return;
+            }
+            state.mfaExpectedCode = String(Math.floor(100000 + Math.random() * 900000));
+            if (mfaInput) mfaInput.value = state.mfaExpectedCode;
+            if (mfaTag) {
+              mfaTag.className = 'tag tag-info';
+              mfaTag.textContent = 'OTP Dispatched';
+            }
+            showToast('21 CFR 11.200 MFA challenge dispatched to ' + phone + ' (code ' + state.mfaExpectedCode + ').', 'info');
+          });
+        }
+        if (verifyMfaBtn) {
+          verifyMfaBtn.addEventListener('click', function () {
+            var code = String((mfaInput && mfaInput.value) || '').trim();
+            if (code.length === 6 && /^\d{6}$/.test(code)) {
+              state.mfaVerified = true;
+              if (mfaTag) {
+                mfaTag.className = 'tag tag-success';
+                mfaTag.textContent = 'MFA Verified ✓';
+              }
+              showToast('Witness MFA challenge verified.', 'success');
+            } else {
+              showToast('Enter the 6-digit numeric MFA code (or click Send 6-Digit MFA Code).', 'warning');
+            }
+          });
+        }
+
+        // Main ceremony form submission
+        var form = document.getElementById('witnessSignForm');
+        if (form) form.addEventListener('submit', handleApplySignature);
+
+        // Receipt actions
+        var recLedger = document.getElementById('btnReceiptViewLedger');
+        var recAnother = document.getElementById('btnReceiptSignAnother');
+        if (recLedger) recLedger.addEventListener('click', function () { navigateRoute('part11-signatures'); });
+        if (recAnother) {
+          recAnother.addEventListener('click', function () {
+            var nextPending = state.entries.find(function (e) { return e.status === 'AWAITING_WITNESS'; });
+            if (nextPending) {
+              selectEntry(nextPending.id, null);
+            } else {
+              var banner = document.getElementById('signedReceiptBanner');
+              if (banner) banner.classList.remove('visible');
+            }
+          });
+        }
+
+        // Reject / Return for Revision custom dialog
+        var openReject = document.getElementById('btnOpenRejectModal');
+        var rejectDlg = document.getElementById('rejectEntryDialog');
+        var closeReject = document.getElementById('btnCloseRejectDialog');
+        var cancelReject = document.getElementById('btnCancelRejectDialog');
+        var confirmReject = document.getElementById('rapiderConfirmOkBtn');
+        if (openReject && rejectDlg) {
+          openReject.addEventListener('click', function () {
+            var entry = getSelectedEntry();
+            var lbl = document.getElementById('rejectTargetCode');
+            if (lbl && entry) lbl.textContent = entry.entryNumber;
+            rejectDlg.showModal();
+          });
+        }
+        [closeReject, cancelReject].forEach(function (b) {
+          if (b && rejectDlg) b.addEventListener('click', function () { rejectDlg.close(); });
+        });
+        if (confirmReject) confirmReject.addEventListener('click', handleConfirmReject);
+
+        // Ask Rapider AI drawer
+        var askBtn = document.getElementById('btnAskRapider');
+        var aiDrawer = document.getElementById('aiDrawer');
+        var closeAi = document.getElementById('btnCloseAiDrawer');
+        var aiForm = document.getElementById('aiDrawerForm');
+        var aiInp = document.getElementById('aiPromptInput');
+        if (askBtn && aiDrawer) {
+          askBtn.addEventListener('click', function () {
+            aiDrawer.classList.add('open');
+            aiDrawer.setAttribute('aria-hidden', 'false');
+          });
+        }
+        if (closeAi && aiDrawer) {
+          closeAi.addEventListener('click', function () {
+            aiDrawer.classList.remove('open');
+            aiDrawer.setAttribute('aria-hidden', 'true');
+          });
+        }
+        if (aiForm && aiInp) {
+          aiForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var text = aiInp.value;
+            aiInp.value = '';
+            runAiQuery(text);
+          });
+        }
+      }
+
+      // Live UTC clock refresh on certificate preview every 5s
+      setInterval(function () {
+        var el = document.getElementById('certUtcVal');
+        if (el) el.textContent = formatUtcIso(new Date().toISOString());
+      }, 5000);
+
+      // Boot
+      document.addEventListener('DOMContentLoaded', function () {
+        bindEvents();
+        setupPhoneComponentResilience();
+        hydrateAll();
+      });
+    })();
+  </script>
+</body>
+</html>
