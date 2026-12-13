@@ -1,0 +1,3927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protocols &amp; SOP Library — Rapider Laboratory Research &amp; Electronic Lab Notebooks</title>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5642ce;
+      --primary-soft: #f1effd;
+      --hero-bg: #252840;
+      --hero-surface: #2f3350;
+      --canvas: #f5f6fa;
+      --card: #ffffff;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d8deec;
+      --success: #0e9368;
+      --success-soft: #e8f7f1;
+      --warning: #c47614;
+      --warning-soft: #fef4e6;
+      --danger: #d63649;
+      --danger-soft: #fdecef;
+      --info: #0b7ea4;
+      --info-soft: #e8f5fa;
+      --neutral: #4f5b72;
+      --neutral-soft: #eff1f7;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Shell & Sidebar */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-meta {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-suite {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .nav-group {
+      margin-bottom: 14px;
+    }
+
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      color: var(--muted);
+      padding: 4px 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-link:hover {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-link.active svg {
+      opacity: 1;
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 12px 10px 4px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .compliance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.45);
+      z-index: 25;
+    }
+
+    /* Main Workspace */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .page {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 24px 28px 40px;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    /* Editorial Header */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .head-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -0.75px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 680px;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--canvas);
+      border-color: #c5cde0;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff !important;
+    }
+
+    .btn.danger:hover:not(:disabled) {
+      background: #be2b3c;
+      border-color: #be2b3c;
+    }
+
+    .btn.sm {
+      height: 31px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn.icon-only {
+      width: 31px;
+      height: 31px;
+      padding: 0;
+      color: var(--muted);
+    }
+
+    .btn.icon-only.danger-ghost:hover {
+      background: var(--danger-soft);
+      border-color: #f4c6cd;
+      color: var(--danger);
+    }
+
+    .btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--primary);
+    }
+
+    .btn.ghost:hover {
+      background: var(--primary-soft);
+    }
+
+    /* Semantic Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tag-primary { background: var(--primary-soft); color: var(--primary); }
+    .tag-success { background: var(--success-soft); color: var(--success); }
+    .tag-warning { background: var(--warning-soft); color: var(--warning); }
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+    .tag-info { background: var(--info-soft); color: var(--info); }
+    .tag-neutral { background: var(--neutral-soft); color: var(--neutral); }
+
+    /* Telemetry Summary Band (Hero + 3 Compact Scientific Metric Cards) */
+    .summary-band {
+      display: grid;
+      grid-template-columns: 1.45fr repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .hero-card {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #b7c0de;
+      margin-bottom: 4px;
+    }
+
+    .hero-value {
+      font-size: 30px;
+      font-weight: 750;
+      letter-spacing: -0.9px;
+      line-height: 1.05;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      color: #c7cee6;
+      margin-top: 4px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(14, 147, 104, 0.22);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .hero-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hero-bar-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: #b7c0de;
+    }
+
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.14s ease;
+    }
+
+    .metric-card.clickable {
+      cursor: pointer;
+    }
+
+    .metric-card.clickable:hover {
+      border-color: var(--primary);
+    }
+
+    .metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .metric-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .metric-value {
+      font-size: 26px;
+      font-weight: 750;
+      letter-spacing: -0.65px;
+      line-height: 1.1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-value.accent {
+      color: var(--primary);
+    }
+
+    .metric-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Filter & Discovery Control Deck */
+    .filter-deck {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 280px;
+      min-width: 220px;
+      max-width: 440px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--canvas);
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--primary);
+      background: var(--card);
+    }
+
+    .search-box svg {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .search-box input {
+      border: 0;
+      background: transparent;
+      width: 100%;
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+      font-family: inherit;
+    }
+
+    .filter-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-select {
+      height: 36px;
+      padding: 0 28px 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .filter-select:focus {
+      border-color: var(--primary);
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(23, 33, 55, 0.08);
+    }
+
+    .domain-pills-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .domain-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .domain-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.14s ease;
+    }
+
+    .domain-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .domain-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .domain-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .pill-count {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Active Filter Tags Bar (#activeFilterTagsBar) */
+    #activeFilterTagsBar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    #activeFilterTagsBar.visible {
+      display: flex;
+    }
+
+    .active-chips-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .filter-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      padding: 0 2px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* Visual SOP Card Gallery (3-Column Responsive Bento Directory) */
+    .sop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .sop-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .sop-card:hover {
+      border-color: #c4cbed;
+      transform: translateY(-1px);
+    }
+
+    .sop-card.is-superseded {
+      background: #fbfbfd;
+      border-style: dashed;
+    }
+
+    .sop-ribbon {
+      height: 4px;
+      width: 100%;
+    }
+
+    .sop-card-body {
+      padding: 16px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .sop-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sop-code-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .sop-code-link {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: transparent;
+      border: 0;
+      padding: 0;
+      text-align: left;
+    }
+
+    .sop-code-link:hover {
+      text-decoration: underline;
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .sop-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.25px;
+      line-height: 1.35;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Biosafety & GHS Pictogram Strip */
+    .hazard-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #fafbfe;
+      border: 1px solid var(--border);
+    }
+
+    .ghs-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ghs-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px 2px 3px;
+      border-radius: 5px;
+      background: #ffffff;
+      border: 1px solid #f0cfd4;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #9e1f2f;
+    }
+
+    /* Step Flow Preview */
+    .step-preview-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+    }
+
+    .step-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .step-mini-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .step-mini-item {
+      display: grid;
+      grid-template-columns: 18px minmax(0, 1fr) auto;
+      gap: 7px;
+      align-items: baseline;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .step-num-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      color: var(--primary);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-mini-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .step-mini-time {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    /* PPE & Adoption Row */
+    .ppe-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .ppe-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--neutral-soft);
+      color: var(--neutral);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .adoption-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+
+    .adoption-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .sop-card-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: #fafbfe;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .foot-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* Version Family Matrix View (Secondary Non-Table View) */
+    .family-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .family-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .family-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .family-versions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .family-ver-tile {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      background: #fafbfe;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .family-ver-tile.active-ver {
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Slide-Over Inspector & AI Copilot Drawer */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.42);
+      display: none;
+      justify-content: flex-end;
+      z-index: 60;
+    }
+
+    .drawer-overlay.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: 580px;
+      max-width: 100vw;
+      height: 100vh;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(23, 33, 55, 0.16);
+    }
+
+    .drawer-panel.narrow {
+      width: 440px;
+    }
+
+    .drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 10px 20px 0;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfe;
+    }
+
+    .drawer-tab {
+      border: 0;
+      background: transparent;
+      padding: 8px 12px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+
+    .drawer-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .drawer-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: #fafbfe;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Inspector Step Checklist & Safety Banner */
+    .safety-banner {
+      border: 1px solid #f2cfd5;
+      background: #fff8f9;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ghs-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .ghs-detail-card {
+      background: #ffffff;
+      border: 1px solid #f2cfd5;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .step-full-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--card);
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .step-index-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-param-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink);
+    }
+
+    /* Stoichiometry / Molarity Simulator */
+    .calc-panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fafbfe;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .calc-scale-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .scale-presets {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .scale-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .scale-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .stoich-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stoich-row-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 0.85fr));
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stoich-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stoich-val {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Diff Comparison Card */
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .diff-col {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      background: #fafbfe;
+    }
+
+    .diff-col.new {
+      background: #f4fbf8;
+      border-color: #bfe8d6;
+    }
+
+    .diff-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .diff-row:last-child {
+      border-bottom: 0;
+    }
+
+    /* Linked ELN Execution List */
+    .linked-eln-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      transition: border-color 0.14s ease;
+    }
+
+    .linked-eln-item:hover {
+      border-color: var(--primary);
+    }
+
+    /* Modal Dialogs (Instantiate, Editor, Custom Confirm) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 70;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 620px;
+      max-width: 100%;
+      max-height: 90vh;
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 48px rgba(23, 33, 55, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-box.compact {
+      width: 440px;
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: #fafbfe;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 11px;
+      outline: none;
+    }
+
+    .field-input:focus,
+    .field-select:focus,
+    .field-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .ghs-check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .ghs-check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fafbfe;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .step-editor-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) 74px minmax(0, 1.1fr) 30px;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .safety-ack-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      background: var(--warning-soft);
+      border: 1px solid #f1d4a7;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    /* AI Copilot Drawer Styles */
+    .prompt-chip {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: #fafbfe;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .prompt-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .ai-msg {
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .ai-msg.user {
+      background: var(--primary-soft);
+      color: var(--ink);
+      align-self: flex-end;
+      max-width: 90%;
+      font-weight: 500;
+    }
+
+    .ai-msg.assistant {
+      background: #f8f9fd;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .ai-form {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .ai-input {
+      flex: 1;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .ai-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Empty State */
+    .empty-gallery {
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 40px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Toast Stack */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 22px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast-item {
+      background: var(--hero-bg);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(23, 33, 55, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 390px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1260px) {
+      .summary-band {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hero-card {
+        grid-column: span 2;
+      }
+      .sop-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .sidebar {
+        position: fixed;
+        left: -240px;
+        top: 0;
+        width: 224px;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .mobile-backdrop.open {
+        display: block;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .page {
+        padding: 18px 16px 32px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .summary-band,
+      .sop-grid,
+      .form-grid-2,
+      .diff-grid,
+      .ghs-check-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero-card {
+        grid-column: span 1;
+      }
+      .stoich-row-card {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .step-editor-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+    <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <aside class="sidebar" id="appSidebar" aria-label="Laboratory Research Navigation">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.8 18.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9.5V3"></path>
+            <path d="M7.5 15h9"></path>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title">Rapider R&amp;D ELN</div>
+          <div class="brand-suite">IND Suite · Lab Hub</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/dashboard" data-route="dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+              <span>R&amp;D Lab Hub</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/eln-entries" data-route="eln-entries">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><path d="M8 7h8"></path><path d="M8 11h6"></path></svg>
+              <span>Lab Notebook Entries</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link active" href="#/protocols" data-route="protocols">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12l2 2 4-4"></path></svg>
+              <span>Protocols &amp; SOP Library</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Registry &amp; Sample Lineage</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/entity-registry" data-route="entity-registry">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"></path><path d="M12 12l8.5-5"></path><path d="M12 12v10"></path><path d="M12 12L3.5 7"></path></svg>
+              <span>Molecular &amp; Entity Registry</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/sample-containers" data-route="sample-containers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h8"></path><path d="M9 3v14a3 3 0 0 0 6 0V3"></path><path d="M9 11h6"></path></svg>
+              <span>Samples, Vials &amp; Plates</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/freezer-storage" data-route="freezer-storage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M4 10h16"></path><path d="M8 6h2"></path><path d="M8 14h2"></path></svg>
+              <span>Freezers, Racks &amp; Boxes</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Assays, Compliance &amp; Transfer</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/assay-runs-board" data-route="assay-runs-board">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="11" rx="1"></rect><rect x="17" y="4" width="4" height="14" rx="1"></rect></svg>
+              <span>Assay Queue &amp; Results</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/part11-signatures" data-route="part11-signatures">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+              <span>21 CFR Part 11 Witnessing</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/sar-tech-transfer" data-route="sar-tech-transfer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><circle cx="9" cy="14" r="2"></circle><circle cx="15" cy="9" r="2.5"></circle><circle cx="19" cy="13" r="1.5"></circle></svg>
+              <span>SAR Matrix &amp; PLM Transfer</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="compliance-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+          <span>SOP Version Lock Active</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Open navigation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"></path></svg>
+            </button>
+            <div>
+              <div class="eyebrow">IND SUITE · CONTROLLED SOP REPOSITORY</div>
+              <h1 class="page-title">Protocols &amp; SOP Library</h1>
+              <p class="subtitle">Version-controlled scientific SOP blueprints with biosafety tiers, GHS hazard pictograms, molarity scaling templates, and one-click ELN instantiation.</p>
+            </div>
+          </div>
+
+          <div class="head-actions">
+            <button type="button" class="btn" id="btnAskRapider">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+              <span>Ask Rapider</span>
+            </button>
+            <button type="button" class="btn primary" id="btnNewProtocol" style="color:#ffffff !important;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"></path></svg>
+              <span>Author New SOP</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Scientific Protocol Telemetry Band -->
+        <section class="summary-band" id="summaryBand" aria-label="Protocol library summary"></section>
+
+        <!-- Discovery, Multi-Facet Filter & View Switcher Deck -->
+        <section class="filter-deck" aria-label="Filter SOP catalog">
+          <div class="filter-top-row">
+            <div class="search-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              <input type="search" id="protocolSearchInput" placeholder="Search SOP code, title, step, PPE, or approver..." aria-label="Search protocols" />
+            </div>
+
+            <div class="filter-controls">
+              <select id="bslFilterSelect" class="filter-select" aria-label="Filter by biosafety level">
+                <option value="ALL">All Biosafety (BSL)</option>
+                <option value="BSL_1">BSL-1 Standard</option>
+                <option value="BSL_2">BSL-2 Containment</option>
+                <option value="BSL_3">BSL-3 High Containment</option>
+                <option value="CHEM_FUME_HOOD">Chemical Fume Hood</option>
+              </select>
+
+              <select id="statusFilterSelect" class="filter-select" aria-label="Filter by lifecycle status">
+                <option value="ALL">All Statuses</option>
+                <option value="APPROVED_ACTIVE">Approved Active</option>
+                <option value="DRAFT">Draft</option>
+                <option value="SUPERSEDED">Superseded</option>
+                <option value="ARCHIVED">Archived</option>
+              </select>
+
+              <select id="ghsFilterSelect" class="filter-select" aria-label="Filter by GHS hazard code">
+                <option value="ALL">All GHS Hazards</option>
+                <option value="GHS02">GHS02 · Flammable</option>
+                <option value="GHS06">GHS06 · Acute Toxicity</option>
+                <option value="GHS07">GHS07 · Irritant / Caution</option>
+                <option value="GHS08">GHS08 · Health Hazard</option>
+              </select>
+
+              <div class="seg-control" role="tablist" aria-label="Protocol workspace view">
+                <button type="button" class="seg-btn active" data-view="gallery" role="tab" aria-selected="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+                  <span>Card Gallery</span>
+                </button>
+                <button type="button" class="seg-btn" data-view="families" role="tab" aria-selected="false">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v12"></path><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>
+                  <span>Version Families</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="domain-pills-row">
+            <div class="domain-pills" id="domainPillsBar" role="group" aria-label="Filter by scientific domain"></div>
+            <div style="font-size:12px;color:var(--muted);" id="catalogCountLabel">Showing 6 of 6 protocol versions</div>
+          </div>
+
+          <!-- Mandatory Active Filter Tags Bar -->
+          <div id="activeFilterTagsBar" aria-live="polite">
+            <div class="active-chips-wrap" id="activeChipsContainer"></div>
+            <button type="button" class="btn sm ghost" id="btnClearAllFilters">Clear all</button>
+          </div>
+        </section>
+
+        <!-- Primary Visual SOP Directory Container -->
+        <section id="protocolDirectoryRoot" aria-label="Scientific SOP catalog"></section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Slide-Over SOP Step, Safety & Molarity Inspector Drawer -->
+  <div class="drawer-overlay" id="sopInspectorDrawer" role="dialog" aria-modal="true" aria-labelledby="inspectorTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div style="min-width:0;">
+          <div class="eyebrow" id="inspectorEyebrow" style="margin-bottom:4px;">CONTROLLED SOP BLUEPRINT</div>
+          <h2 id="inspectorTitle" style="margin:0;font-size:16px;font-weight:750;line-height:1.3;color:var(--ink);">Protocol Inspector</h2>
+          <div id="inspectorMetaBadges" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;"></div>
+        </div>
+        <button type="button" class="btn sm" id="btnCloseInspector" aria-label="Close protocol inspector">Close</button>
+      </div>
+
+      <div class="drawer-tabs" role="tablist" aria-label="Protocol inspection views">
+        <button type="button" class="drawer-tab active" data-inspector-tab="steps" role="tab" aria-selected="true">Steps &amp; Safety</button>
+        <button type="button" class="drawer-tab" data-inspector-tab="molarity" role="tab" aria-selected="false">Molarity &amp; Scaling</button>
+        <button type="button" class="drawer-tab" data-inspector-tab="lineage" role="tab" aria-selected="false">Versions &amp; ELN Runs</button>
+      </div>
+
+      <div class="drawer-body" id="inspectorBody"></div>
+      <div class="drawer-foot" id="inspectorFooter"></div>
+    </div>
+  </div>
+
+  <!-- Instantiate Experiment from SOP Modal (ELN-002 + ELN-003 + ELN-008) -->
+  <div class="modal-overlay" id="instantiateModal" role="dialog" aria-modal="true" aria-labelledby="instantiateModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom:2px;">INSTANTIATE EXPERIMENT · ELN-002</div>
+          <h2 id="instantiateModalTitle" style="margin:0;font-size:17px;font-weight:750;">Launch Lab Notebook Entry from SOP</h2>
+        </div>
+        <button type="button" class="btn sm" id="btnCloseInstantiate" aria-label="Close instantiate modal">Close</button>
+      </div>
+
+      <form id="instantiateForm" style="display:flex;flex-direction:column;min-height:0;flex:1;">
+        <div class="modal-body" id="instantiateModalBody"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn" id="btnCancelInstantiate">Cancel</button>
+          <button type="submit" class="btn primary" id="btnSubmitInstantiate" style="color:#ffffff !important;">Create &amp; Open ELN Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Author / Edit Draft SOP Modal -->
+  <div class="modal-overlay" id="protocolEditorModal" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" id="editorEyebrow" style="margin-bottom:2px;">SOP AUTHORING STUDIO</div>
+          <h2 id="editorModalTitle" style="margin:0;font-size:17px;font-weight:750;">Author New SOP Protocol</h2>
+        </div>
+        <button type="button" class="btn sm" id="btnCloseEditor" aria-label="Close SOP editor">Close</button>
+      </div>
+
+      <form id="protocolEditorForm" style="display:flex;flex-direction:column;min-height:0;flex:1;">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="edProtocolCode">Protocol Code</label>
+              <input type="text" id="edProtocolCode" class="field-input mono" placeholder="SOP-SEC-HPLC-004" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="edVersionNumber">Version Number</label>
+              <input type="number" id="edVersionNumber" class="field-input mono" min="1" value="1" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="edTitle">SOP Title</label>
+            <input type="text" id="edTitle" class="field-input" placeholder="e.g., Capillary Electrophoresis SDS-PAGE Purity Assay for IgG1" required />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="edDomainType">Scientific Domain</label>
+              <select id="edDomainType" class="field-select">
+                <option value="ANALYTICAL_QC">ANALYTICAL_QC</option>
+                <option value="MOLECULAR_BIO">MOLECULAR_BIO</option>
+                <option value="SYNTHETIC_CHEM">SYNTHETIC_CHEM</option>
+                <option value="FORMULATION">FORMULATION</option>
+                <option value="MATERIALS">MATERIALS</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="edBiosafetyLevel">Biosafety / Containment Level</label>
+              <select id="edBiosafetyLevel" class="field-select">
+                <option value="BSL_1">BSL_1 (Standard Lab)</option>
+                <option value="BSL_2">BSL_2 (Biosafety Cabinet)</option>
+                <option value="BSL_3">BSL_3 (High Containment)</option>
+                <option value="CHEM_FUME_HOOD">CHEM_FUME_HOOD (Certified Hood)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="edInstrumentClass">Required Instrument Class</label>
+              <select id="edInstrumentClass" class="field-select">
+                <option value="ANALYTICAL_INSTRUMENT">ANALYTICAL_INSTRUMENT</option>
+                <option value="MOLECULAR_INSTRUMENT">MOLECULAR_INSTRUMENT</option>
+                <option value="COLD_STORAGE_EQUIPMENT">COLD_STORAGE_EQUIPMENT</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="edPpe">Required PPE (comma-separated)</label>
+              <input type="text" id="edPpe" class="field-input" placeholder="Nitrile Gloves, Safety Goggles, Lab Coat" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">GHS Hazard Pictograms (ELN-008)</span>
+            <div class="ghs-check-grid" id="edGhsGrid">
+              <label class="ghs-check-label"><input type="checkbox" value="GHS02" /> <span>GHS02 · Flammable</span></label>
+              <label class="ghs-check-label"><input type="checkbox" value="GHS06" /> <span>GHS06 · Acute Toxicity</span></label>
+              <label class="ghs-check-label"><input type="checkbox" value="GHS07" /> <span>GHS07 · Irritant / Caution</span></label>
+              <label class="ghs-check-label"><input type="checkbox" value="GHS08" /> <span>GHS08 · Health Hazard</span></label>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span class="field-label">Numbered Procedure Steps &amp; Release Parameters</span>
+              <button type="button" class="btn sm" id="btnAddEditorStep">+ Add Step</button>
+            </div>
+            <div id="edStepsContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn" id="btnCancelEditor">Cancel</button>
+          <button type="submit" class="btn primary" id="btnSaveProtocol" style="color:#ffffff !important;">Save Draft SOP</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal (Zero Native confirm/alert) -->
+  <div class="modal-overlay" id="confirmDeleteModal" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle">
+    <div class="modal-box compact">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" style="color:var(--danger);margin-bottom:2px;">DRAFT REMOVAL CONFIRMATION</div>
+          <h2 id="confirmDeleteTitle" style="margin:0;font-size:16px;font-weight:750;">Delete Draft SOP Protocol</h2>
+        </div>
+        <button type="button" class="btn sm" id="btnCloseConfirmDelete" aria-label="Close confirmation">Close</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmDeleteMessage" style="margin:0;font-size:13.5px;color:var(--ink);line-height:1.55;"></p>
+        <div style="font-size:12px;color:var(--muted);padding:10px 12px;border-radius:8px;background:var(--canvas);border:1px solid var(--border);">
+          Only <strong>DRAFT</strong> SOPs without locked ELN references can be removed. Approved or superseded SOP versions remain immutable for 21 CFR Part 11 traceability.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCancelConfirmDelete">Cancel</button>
+        <button type="button" class="btn danger" id="rapiderConfirmOkBtn" style="color:#ffffff !important;">Delete Draft SOP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grounded AI Scientific SOP & Safety Copilot Drawer -->
+  <div class="drawer-overlay" id="aiCopilotDrawer" role="dialog" aria-modal="true" aria-labelledby="aiDrawerTitle">
+    <div class="drawer-panel narrow">
+      <div class="drawer-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom:2px;">GROUNDED SOP &amp; SAFETY COPILOT · ELN-024</div>
+          <h3 id="aiDrawerTitle" style="margin:0;font-size:15px;font-weight:700;">Ask Rapider SOP Intelligence</h3>
+        </div>
+        <button type="button" class="btn sm" id="btnCloseAiDrawer" aria-label="Close AI Copilot">Close</button>
+      </div>
+      <div class="drawer-body" id="aiMessages">
+        <div class="ai-msg assistant">
+          <strong>Grounded to live SOP &amp; ELN records.</strong> Ask about version diffs, GHS hazard controls, PPE compliance, molarity scaling templates, or historical ELN execution outcomes citing exact <span class="mono">SOP-*</span> and <span class="mono">ELN-*</span> identifiers.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <button type="button" class="prompt-chip" data-ai-prompt="Compare SOP-SEC-HPLC-003 v3 against superseded v2 and summarize cycle-time and column improvements.">Compare SOP-SEC-HPLC-003 v3 against superseded v2</button>
+          <button type="button" class="prompt-chip" data-ai-prompt="List required PPE, biosafety level, and GHS hazard controls for SOP-SYN-AMIDE-001.">List required PPE &amp; GHS hazards for SOP-SYN-AMIDE-001</button>
+          <button type="button" class="prompt-chip" data-ai-prompt="Which active SOPs have the highest ELN execution count and any linked protocol deviations?">Which active SOPs have the highest ELN adoption &amp; deviations?</button>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <form class="ai-form" id="aiPromptForm">
+          <input type="text" class="ai-input" id="aiPromptInput" placeholder="Ask about SOP versions, GHS hazards, PPE..." autocomplete="off" />
+          <button type="submit" class="btn primary" style="color:#ffffff !important;">Ask</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Utilities & Scope Exports ----------
+      function esc(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function toast(message, type) {
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          window.rapiderApi.showNotification({ type: type || 'info', message: message });
+          return;
+        }
+        var stack = document.getElementById('toastStack');
+        if (!stack) return;
+        var item = document.createElement('div');
+        item.className = 'toast-item';
+        var dotColor = type === 'success' ? '#34d399' : type === 'warning' ? '#fbbf24' : type === 'error' ? '#f87171' : '#a78bfa';
+        item.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:' + dotColor + ';flex-shrink:0;"></span><span>' + esc(message) + '</span>';
+        stack.appendChild(item);
+        setTimeout(function () {
+          item.style.opacity = '0';
+          item.style.transition = 'opacity 0.25s ease';
+          setTimeout(function () { if (item.parentNode) item.parentNode.removeChild(item); }, 260);
+        }, 3200);
+      }
+      window.toast = toast;
+
+      function navigateTo(route, id) {
+        var cleanRoute = String(route || 'protocols').replace(/^#?\//, '');
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          if (id) {
+            window.rapiderApi.navigate([cleanRoute, id]);
+          } else {
+            window.rapiderApi.navigate([cleanRoute]);
+          }
+          return;
+        }
+        window.location.hash = id ? '#/' + cleanRoute + '/' + encodeURIComponent(id) : '#/' + cleanRoute;
+      }
+
+      function clearSwrCache() {
+        try {
+          Object.keys(sessionStorage).forEach(function (k) {
+            if (k.indexOf('swr_find_') === 0 || k.indexOf('swr_count_') === 0) {
+              sessionStorage.removeItem(k);
+            }
+          });
+        } catch (e) { /* ignore storage restrictions */ }
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return '—';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return months[d.getUTCMonth()] + ' ' + String(d.getUTCDate()).padStart(2, '0') + ', ' + d.getUTCFullYear();
+      }
+
+      function formatDec(num, decimals) {
+        var n = Number(num);
+        if (!isFinite(n)) return '—';
+        return n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      }
+
+      // ---------- Domain Metadata, GHS Pictograms & Molarity Templates ----------
+      var DOMAIN_META = {
+        ANALYTICAL_QC: { label: 'Analytical QC', color: '#0b7ea4', soft: '#e8f5fa', tagClass: 'tag-info' },
+        MOLECULAR_BIO: { label: 'Molecular Bio', color: '#6854df', soft: '#f1effd', tagClass: 'tag-primary' },
+        SYNTHETIC_CHEM: { label: 'Synthetic Chem', color: '#c47614', soft: '#fef4e6', tagClass: 'tag-warning' },
+        FORMULATION: { label: 'Formulation', color: '#0e9368', soft: '#e8f7f1', tagClass: 'tag-success' },
+        MATERIALS: { label: 'Materials', color: '#4f5b72', soft: '#eff1f7', tagClass: 'tag-neutral' }
+      };
+
+      var BSL_META = {
+        BSL_1: { label: 'BSL-1', full: 'BSL-1 Standard Lab', tagClass: 'tag-success' },
+        BSL_2: { label: 'BSL-2', full: 'BSL-2 Biosafety Containment', tagClass: 'tag-warning' },
+        BSL_3: { label: 'BSL-3', full: 'BSL-3 High Containment', tagClass: 'tag-danger' },
+        BSL_4: { label: 'BSL-4', full: 'BSL-4 Maximum Containment', tagClass: 'tag-danger' },
+        CHEM_FUME_HOOD: { label: 'Fume Hood', full: 'Certified Chemical Fume Hood', tagClass: 'tag-danger' }
+      };
+
+      var STATUS_META = {
+        APPROVED_ACTIVE: { label: 'Approved Active', tagClass: 'tag-success' },
+        DRAFT: { label: 'Draft', tagClass: 'tag-warning' },
+        SUPERSEDED: { label: 'Superseded', tagClass: 'tag-neutral' },
+        ARCHIVED: { label: 'Archived', tagClass: 'tag-neutral' }
+      };
+
+      var GHS_CATALOG = {
+        GHS02: {
+          code: 'GHS02',
+          name: 'Flammable',
+          detail: 'Flammable solvents or vapors (ACN, DCM, MeOH). Keep away from ignition sources.',
+          glyph: '<path d="M12 6.8c.7 1.8 2.4 2.7 2.4 4.9a2.4 2.4 0 1 1-4.8 0c0-1 .5-1.9 1-2.5.1.8.6 1.2 1.1 1.2-.2-1.3-.3-2.5.3-3.6z" fill="#172137"/>'
+        },
+        GHS06: {
+          code: 'GHS06',
+          name: 'Acute Toxicity',
+          detail: 'Toxic / fatal reagents (coupling agents, DMF). Mandatory fume hood & Viton gloves.',
+          glyph: '<circle cx="12" cy="10.4" r="2.3" fill="#172137"/><circle cx="11.1" cy="10.2" r="0.45" fill="#fff"/><circle cx="12.9" cy="10.2" r="0.45" fill="#fff"/><path d="M9.4 14.3l5.2-1.8M14.6 14.3l-5.2-1.8" stroke="#172137" stroke-width="1.2" stroke-linecap="round"/>'
+        },
+        GHS07: {
+          code: 'GHS07',
+          name: 'Irritant / Caution',
+          detail: 'Skin/eye irritant or acute hazard. Standard nitrile gloves and eye protection required.',
+          glyph: '<path d="M12 8.2v4.1" stroke="#172137" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="14.5" r="1.05" fill="#172137"/>'
+        },
+        GHS08: {
+          code: 'GHS08',
+          name: 'Health Hazard',
+          detail: 'Carcinogen, sensitizer, or biological aerosol hazard. Secondary containment enforced.',
+          glyph: '<circle cx="12" cy="8.7" r="1.35" fill="#172137"/><path d="M9.5 14.6c.4-2 1.3-3 2.5-3s2.1 1 2.5 3" fill="#172137"/><path d="M12 11.2l.8 1.4-.8 1.4-.8-1.4z" fill="#ffffff"/>'
+        }
+      };
+
+      function renderGhsDiamondSvg(code, size) {
+        var info = GHS_CATALOG[code] || GHS_CATALOG.GHS07;
+        var s = size || 20;
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' +
+          '<polygon points="12,2 22,12 12,22 2,12" fill="#ffffff" stroke="#d63649" stroke-width="2.1"/>' +
+          info.glyph +
+          '</svg>';
+      }
+
+      // Stoichiometry / Buffer Dilution Templates per SOP Code (ELN-003)
+      var MOLARITY_TEMPLATES = {
+        'SOP-SEC-HPLC-003': {
+          mode: 'Buffer & Protein Dilution',
+          baseLabel: '1.00x Sample Prep (125.00 uL final)',
+          unit: 'uL',
+          targetYieldNote: 'Target Working Conc: 1.00 mg/mL (6.75 uM IgG1) · Gate >= 98.00% Monomer',
+          rows: [
+            { component: 'Purified IgG1 Stock (2.50 mg/mL)', mwDa: 148210.45, baseQty: 50.0, unit: 'uL', molarEq: 1.0, role: 'Analyte' },
+            { component: '2X PBS Mobile Phase (pH 7.4)', mwDa: null, baseQty: 75.0, unit: 'uL', molarEq: null, role: 'Diluent' },
+            { component: 'BEH200 System Suitability Std', mwDa: 150000.0, baseQty: 15.0, unit: 'uL', molarEq: 1.0, role: 'Control' }
+          ]
+        },
+        'SOP-SPR-BIND-002': {
+          mode: '8-Point 2-Fold Serial Dilution',
+          baseLabel: '1.00x Assay Plate (50.00 -> 0.39 nM)',
+          unit: 'uL',
+          targetYieldNote: '1:1 Langmuir Global Fit Chi2 < 1.5 · Target Lead Gate Kd < 2.50 nM',
+          rows: [
+            { component: 'Recombinant HER2-ECD Stock (500 nM)', mwDa: 71500.0, baseQty: 30.0, unit: 'uL', molarEq: 1.0, role: 'Top Point' },
+            { component: 'HBS-EP+ Running Buffer (1X)', mwDa: null, baseQty: 270.0, unit: 'uL', molarEq: null, role: 'Serial Diluent' },
+            { component: '10 mM Glycine-HCl pH 1.5 Regen', mwDa: 75.07, baseQty: 120.0, unit: 'uL', molarEq: null, role: 'Regeneration' }
+          ]
+        },
+        'SOP-CHO-EXPR-004': {
+          mode: 'Transfection Complexation',
+          baseLabel: '1.00x Culture Scale (50.00 mL ExpiCHO)',
+          unit: 'mL',
+          targetYieldNote: 'HC:LC Mass Ratio 1:1.5 · Expected Day 8 Titer >= 1.20 g/L',
+          rows: [
+            { component: 'Expression Plasmid DNA (1.45 ug/uL)', mwDa: 4215840.25, baseQty: 27.5, unit: 'uL', molarEq: 1.0, role: 'Vector' },
+            { component: 'ExpiFectamine CHO Reagent', mwDa: null, baseQty: 160.0, unit: 'uL', molarEq: null, role: 'Carrier' },
+            { component: 'ExpiCHO Expression Medium (1X)', mwDa: null, baseQty: 50.0, unit: 'mL', molarEq: null, role: 'Culture Media' }
+          ]
+        },
+        'SOP-SYN-AMIDE-001': {
+          mode: 'Reaction Stoichiometry (Decimal128)',
+          baseLabel: '1.00x Reaction Scale (1.00 mmol Limiting)',
+          unit: 'mg',
+          targetYieldNote: 'Theoretical Product (MW 564.58): 564.58 mg / mmol · Isolated Target >= 78.0%',
+          rows: [
+            { component: 'Carboxylic Acid Core (Limiting)', mwDa: 318.29, baseQty: 318.29, unit: 'mg', molarEq: 1.0, role: 'Limiting' },
+            { component: 'HATU Coupling Reagent', mwDa: 380.23, baseQty: 456.28, unit: 'mg', molarEq: 1.2, role: 'Coupling' },
+            { component: 'Aminopyrimidine Partner', mwDa: 264.28, baseQty: 290.71, unit: 'mg', molarEq: 1.1, role: 'Nucleophile' },
+            { component: 'DIPEA Anhydrous Base', mwDa: 129.24, baseQty: 323.10, unit: 'mg', molarEq: 2.5, role: 'Base' }
+          ]
+        },
+        'SOP-FORM-PLGA-002': {
+          mode: 'Formulation Batch Recipe (% w/v)',
+          baseLabel: '1.00x Pilot Batch (100.00 mL Organic)',
+          unit: 'mg',
+          targetYieldNote: 'Target D50: 28.0 +/- 3.0 um · Residual DCM < 600 ppm · Encapsulation >= 85.0%',
+          rows: [
+            { component: 'PEG-b-PLGA (75:25, 45 kDa)', mwDa: 45200.0, baseQty: 15000.0, unit: 'mg', molarEq: 1.0, role: 'Matrix Polymer' },
+            { component: 'Trehalose Cryoprotectant (4.5% w/v)', mwDa: 342.3, baseQty: 4500.0, unit: 'mg', molarEq: null, role: 'Lyoprotectant' },
+            { component: 'PVA Emulsifier Phase (1.0% w/v)', mwDa: 31000.0, baseQty: 250.0, unit: 'mL', molarEq: null, role: 'Surfactant' }
+          ]
+        }
+      };
+
+      // ---------- Authentic Preview Dataset (1:1 Aligned with sample-data.json, non-zero preview IDs) ----------
+      var PREVIEW_DATA = {
+        IndLabProtocol: [
+          {
+            id: 'sop-sec-hplc-003-v3',
+            protocolCode: 'SOP-SEC-HPLC-003',
+            title: 'Size-Exclusion UPLC Monomer & HMW Aggregate Purity Assay for IgG1 mAbs',
+            versionNumber: 3,
+            domainType: 'ANALYTICAL_QC',
+            biosafetyLevel: 'CHEM_FUME_HOOD',
+            ghsHazardCodes: ['GHS02', 'GHS07'],
+            stepsSchemaJson: {
+              estimatedDurationMin: 95,
+              requiredInstrumentClass: 'ANALYTICAL_INSTRUMENT',
+              ppe: ['Nitrile Gloves', 'Safety Goggles', 'Lab Coat'],
+              steps: [
+                { stepNo: 1, name: 'Equilibrate ACQUITY Premier Protein SEC 250A Column', timerMin: 20, targetParam: '0.30 mL/min PBS 2X pH 7.4' },
+                { stepNo: 2, name: 'Dilute IgG1 Sample Aliquot to 1.00 mg/mL Working Stock', timerMin: 10, targetParam: '50.00 uL draw + 75.00 uL mobile phase' },
+                { stepNo: 3, name: 'Inject System Suitability BEH200 Standard & Triplicate Unknowns', timerMin: 45, targetParam: '5.00 uL injection, UV 280 nm & 214 nm' },
+                { stepNo: 4, name: 'Integrate Monomer, HMW & LMW Peaks and Export CSV/ASM', timerMin: 20, targetParam: 'Release Gate >= 98.00% monomer' }
+              ]
+            },
+            approvedByName: 'Dr. Aris Thorne',
+            status: 'APPROVED_ACTIVE',
+            version: 3,
+            updatedAt: '2026-11-12T14:20:00Z',
+            isDeleted: false
+          },
+          {
+            id: 'sop-spr-bind-002-v2',
+            protocolCode: 'SOP-SPR-BIND-002',
+            title: 'Biacore 8K+ Multi-Cycle Kinetics (Kd / ka / kd) for Anti-HER2 Constructs',
+            versionNumber: 2,
+            domainType: 'ANALYTICAL_QC',
+            biosafetyLevel: 'BSL_1',
+            ghsHazardCodes: ['GHS07'],
+            stepsSchemaJson: {
+              estimatedDurationMin: 120,
+              requiredInstrumentClass: 'ANALYTICAL_INSTRUMENT',
+              ppe: ['Nitrile Gloves', 'Lab Coat'],
+              steps: [
+                { stepNo: 1, name: 'Condition Series S Sensor Chip Protein A in HBS-EP+', timerMin: 15, targetParam: '25.0 °C, 30 uL/min' },
+                { stepNo: 2, name: 'Prepare 2-Fold Serial Dilution of Recombinant HER2 ECD (50 nM to 0.39 nM)', timerMin: 25, targetParam: '8-point curve in 96-well plate' },
+                { stepNo: 3, name: 'Run Multi-Cycle Association (180s) & Dissociation (600s)', timerMin: 65, targetParam: '1:1 Langmuir global fit Chi2 < 1.5' },
+                { stepNo: 4, name: 'Verify Double-Referenced Sensograms & Publish Kd', timerMin: 15, targetParam: 'Target Lead Gate Kd < 2.50 nM' }
+              ]
+            },
+            approvedByName: 'Dr. Aris Thorne',
+            status: 'APPROVED_ACTIVE',
+            version: 2,
+            updatedAt: '2026-11-20T09:45:00Z',
+            isDeleted: false
+          },
+          {
+            id: 'sop-cho-expr-004-v4',
+            protocolCode: 'SOP-CHO-EXPR-004',
+            title: 'ExpiCHO-S Transient Transfection & MabSelect PrismA Affinity Capture',
+            versionNumber: 4,
+            domainType: 'MOLECULAR_BIO',
+            biosafetyLevel: 'BSL_2',
+            ghsHazardCodes: ['GHS07', 'GHS08'],
+            stepsSchemaJson: {
+              estimatedDurationMin: 240,
+              requiredInstrumentClass: 'MOLECULAR_INSTRUMENT',
+              ppe: ['BSL-2 Biosafety Cabinet', 'Double Nitrile Gloves', 'Lab Coat'],
+              steps: [
+                { stepNo: 1, name: 'Seed ExpiCHO-S Cells at 6.0 x 10^6 viable cells/mL', timerMin: 30, targetParam: 'Viability >= 97.0%' },
+                { stepNo: 2, name: 'Complex Plasmid DNA (0.8 ug/mL) with ExpiFectamine CHO Reagent', timerMin: 20, targetParam: 'HC:LC mass ratio 1:1.5' },
+                { stepNo: 3, name: 'Harvest Supernatant Day 8 & Clarify via 0.22 um PES Filter', timerMin: 40, targetParam: 'Expected Titer >= 1.20 g/L' },
+                { stepNo: 4, name: 'Elute from MabSelect PrismA & Buffer Exchange into 20 mM Histidine pH 6.0', timerMin: 150, targetParam: 'Final Conc 2.50 mg/mL, aliquot 500 uL cryovials' }
+              ]
+            },
+            approvedByName: 'Amira Al-Mansoor',
+            status: 'APPROVED_ACTIVE',
+            version: 4,
+            updatedAt: '2026-10-30T16:10:00Z',
+            isDeleted: false
+          },
+          {
+            id: 'sop-syn-amide-001-v1',
+            protocolCode: 'SOP-SYN-AMIDE-001',
+            title: 'HATU-Mediated Amide Coupling & Flash Chromatography for BTK Inhibitors',
+            versionNumber: 1,
+            domainType: 'SYNTHETIC_CHEM',
+            biosafetyLevel: 'CHEM_FUME_HOOD',
+            ghsHazardCodes: ['GHS02', 'GHS06', 'GHS08'],
+            stepsSchemaJson: {
+              estimatedDurationMin: 310,
+              requiredInstrumentClass: 'ANALYTICAL_INSTRUMENT',
+              ppe: ['Certified Chemical Fume Hood', 'Flame-Resistant Lab Coat', 'Viton/Nitrile Gloves', 'Splash Goggles'],
+              steps: [
+                { stepNo: 1, name: 'Charge Carboxylic Acid Core (1.00 eq) & HATU (1.20 eq) in Anhydrous DMF', timerMin: 30, targetParam: '0.0 °C under N2 blanket' },
+                { stepNo: 2, name: 'Add DIPEA (2.50 eq) and Aminopyrimidine Partner (1.10 eq) Dropwise', timerMin: 180, targetParam: '22.0 °C, monitor conversion by LC-MS' },
+                { stepNo: 3, name: 'Aqueous EtOAc Workup & CombiFlash Silica Purification (0-8% MeOH/DCM)', timerMin: 100, targetParam: 'Isolated Yield Target >= 78.0%, Purity >= 98.0%' }
+              ]
+            },
+            approvedByName: 'Dr. Aris Thorne',
+            status: 'APPROVED_ACTIVE',
+            version: 1,
+            updatedAt: '2026-11-05T11:30:00Z',
+            isDeleted: false
+          },
+          {
+            id: 'sop-form-plga-002-v2',
+            protocolCode: 'SOP-FORM-PLGA-002',
+            title: 'Double-Emulsion W/O/W PLGA Microsphere Encapsulation & Lyophilization',
+            versionNumber: 2,
+            domainType: 'FORMULATION',
+            biosafetyLevel: 'BSL_1',
+            ghsHazardCodes: ['GHS02', 'GHS07'],
+            stepsSchemaJson: {
+              estimatedDurationMin: 360,
+              requiredInstrumentClass: 'ANALYTICAL_INSTRUMENT',
+              ppe: ['Chemical Fume Hood', 'Nitrile Gloves', 'Lab Coat'],
+              steps: [
+                { stepNo: 1, name: 'Dissolve PEG-b-PLGA (75:25, 45 kDa) in Dichloromethane (15% w/v)', timerMin: 45, targetParam: 'Clear homogeneous organic phase' },
+                { stepNo: 2, name: 'Primary Sonication (W1/O) & High-Shear PVA Secondary Emulsification', timerMin: 90, targetParam: 'Target D50 particle size 28.0 +/- 3.0 um' },
+                { stepNo: 3, name: 'Solvent Evaporation, Tangential Wash & 48h Lyophilization Cycle', timerMin: 225, targetParam: 'Residual DCM < 600 ppm, Encapsulation >= 85.0%' }
+              ]
+            },
+            approvedByName: 'Dr. Sophia Laurent',
+            status: 'DRAFT',
+            version: 2,
+            updatedAt: '2026-12-09T15:00:00Z',
+            isDeleted: false
+          },
+          {
+            id: 'sop-sec-hplc-003-v2',
+            protocolCode: 'SOP-SEC-HPLC-003',
+            title: 'Size-Exclusion HPLC Purity Assay (Superseded 4.6mm Legacy Column Method)',
+            versionNumber: 2,
+            domainType: 'MATERIALS',
+            biosafetyLevel: 'CHEM_FUME_HOOD',
+            ghsHazardCodes: ['GHS02'],
+            stepsSchemaJson: {
+              estimatedDurationMin: 140,
+              requiredInstrumentClass: 'ANALYTICAL_INSTRUMENT',
+              ppe: ['Nitrile Gloves', 'Safety Goggles'],
+              steps: [
+                { stepNo: 1, name: 'Equilibrate Legacy 4.6x300 mm TSKgel G3000SWxl Column', timerMin: 40, targetParam: '0.50 mL/min PBS' },
+                { stepNo: 2, name: 'Run 35-Minute Isocratic Separation', timerMin: 100, targetParam: 'Superseded by v3 ACQUITY Premier UPLC method' }
+              ]
+            },
+            approvedByName: 'Dr. Aris Thorne',
+            status: 'SUPERSEDED',
+            version: 2,
+            updatedAt: '2026-08-19T10:15:00Z',
+            isDeleted: false
+          }
+        ],
+        ApmProject: [
+          { id: 'prj-onco-2026', projectCode: 'PRJ-ONCO-2026', name: 'PRJ-ONCO-2026: HER2 Humanized IgG1 Affinity Maturation', status: 'ACTIVE' },
+          { id: 'prj-crispr-2026', projectCode: 'PRJ-CRISPR-2026', name: 'PRJ-CRISPR-2026: Stealth Base-Editing LNP Therapeutics', status: 'ACTIVE' },
+          { id: 'prj-kinase-2026', projectCode: 'PRJ-KINASE-2026', name: 'PRJ-KINASE-2026: Selective Oral BTK Small-Molecule Lead Opt', status: 'ACTIVE' },
+          { id: 'prj-poly-2026', projectCode: 'PRJ-POLY-2026', name: 'PRJ-POLY-2026: Sustained-Release PLGA Hydrogel Formulation', status: 'ACTIVE' }
+        ],
+        IndElnEntry: [
+          { id: 'eln-2026-1104', entryNumber: 'ELN-2026-1104', title: 'GLP SEC-UPLC Purity & Biacore SPR Kinetics for mAb-HER2-v4 Lead Batch', protocolId: 'sop-sec-hplc-003-v3', studyProjectId: 'prj-onco-2026', authorName: 'Dr. Elena Rostova', status: 'WITNESSED_LOCKED', regulatedMode: 'GLP_GXP_21CFR11', protocolDeviationsJson: { hasDeviations: false, items: [] }, updatedAt: '2026-12-11T18:22:00Z' },
+          { id: 'eln-2026-1105', entryNumber: 'ELN-2026-1105', title: 'Transient ExpiCHO Expression & Protein-A Capture of mAb-HER2-v5 Fc-Silent', protocolId: 'sop-cho-expr-004-v4', studyProjectId: 'prj-onco-2026', authorName: 'Dr. Maya Patel', status: 'AWAITING_WITNESS', regulatedMode: 'PATENT_WITNESSED', protocolDeviationsJson: { hasDeviations: true, items: [{ stepNo: 3, severity: 'MINOR', description: 'Harvest at Day 8.5 (+12h).' }] }, updatedAt: '2026-12-11T15:40:00Z' },
+          { id: 'eln-2026-1106', entryNumber: 'ELN-2026-1106', title: 'HATU Amide Coupling Scale-Up & SAR Profiling of BTK Lead RPD-4022', protocolId: 'sop-syn-amide-001-v1', studyProjectId: 'prj-kinase-2026', authorName: 'Dr. Noah Kowalski', status: 'AWAITING_WITNESS', regulatedMode: 'GLP_GXP_21CFR11', protocolDeviationsJson: { hasDeviations: false, items: [] }, updatedAt: '2026-12-11T16:10:00Z' },
+          { id: 'eln-2026-1107', entryNumber: 'ELN-2026-1107', title: 'sgRNA-PCSK9-ABE8e Base-Editing Potency Screen in Primary Hepatocytes', protocolId: 'sop-cho-expr-004-v4', studyProjectId: 'prj-crispr-2026', authorName: 'Dr. Maya Patel', status: 'IN_PROGRESS', regulatedMode: 'PATENT_WITNESSED', protocolDeviationsJson: { hasDeviations: false, items: [] }, updatedAt: '2026-12-12T09:15:00Z' },
+          { id: 'eln-2026-1108', entryNumber: 'ELN-2026-1108', title: 'Double-Emulsion PLGA Microsphere Encapsulation & 28-Day Release Profile', protocolId: 'sop-form-plga-002-v2', studyProjectId: 'prj-poly-2026', authorName: 'Dr. Sophia Laurent', status: 'WITNESSED_LOCKED', regulatedMode: 'GLP_GXP_21CFR11', protocolDeviationsJson: { hasDeviations: false, items: [] }, updatedAt: '2026-12-03T17:30:00Z' },
+          { id: 'eln-2026-1109', entryNumber: 'ELN-2026-1109', title: 'mAb-HER2-v6 Affinity-Tuned Thermal Stress & SEC Purity Audit', protocolId: 'sop-sec-hplc-003-v3', studyProjectId: 'prj-onco-2026', authorName: 'Dr. Elena Rostova', status: 'REJECTED_NEEDS_REVISION', regulatedMode: 'GLP_GXP_21CFR11', protocolDeviationsJson: { hasDeviations: true, items: [{ stepNo: 2, severity: 'CRITICAL', description: 'Used quarantined cryovial SMP-2026-8805 and uncalibrated AST-HPLC-01.' }] }, updatedAt: '2026-12-11T13:15:00Z' },
+          { id: 'eln-2026-1110', entryNumber: 'ELN-2026-1110', title: 'Exploratory Formulation Buffer Screen (Histidine vs. Acetate pH 5.5–6.5)', protocolId: 'sop-spr-bind-002-v2', studyProjectId: 'prj-onco-2026', authorName: 'Liam Chen', status: 'IN_PROGRESS', regulatedMode: 'EXPLORATORY_NON_GXP', protocolDeviationsJson: { hasDeviations: false, items: [] }, updatedAt: '2026-12-12T08:45:00Z' }
+        ],
+        OpsOperationsAsset: [
+          { id: 'ast-hplc-01', assetTag: 'AST-HPLC-01', name: 'Agilent 1290 Infinity II UHPLC (Analytical Bay 1)', assetClass: 'ANALYTICAL_INSTRUMENT', status: 'CALIBRATION_OVERDUE' },
+          { id: 'ast-hplc-02', assetTag: 'AST-HPLC-02', name: 'Waters Acquity Premier SEC-UPLC (Analytical Bay 2)', assetClass: 'ANALYTICAL_INSTRUMENT', status: 'CALIBRATED' },
+          { id: 'ast-spr-01', assetTag: 'AST-SPR-01', name: 'Cytiva Biacore 8K+ Surface Plasmon Resonance', assetClass: 'ANALYTICAL_INSTRUMENT', status: 'CALIBRATED' },
+          { id: 'ast-qpcr-01', assetTag: 'AST-QPCR-01', name: 'Thermo QuantStudio 7 Pro Real-Time PCR System', assetClass: 'MOLECULAR_INSTRUMENT', status: 'CALIBRATED' }
+        ]
+      };
+
+      // ---------- Application State ----------
+      var FILTER_STORAGE_KEY = 'rapider_protocols_filters_v1';
+      var state = {
+        protocols: [],
+        elnEntries: [],
+        projects: [],
+        assets: [],
+        viewMode: 'gallery',
+        filters: {
+          search: '',
+          domain: 'ALL',
+          bsl: 'ALL',
+          status: 'ALL',
+          ghs: 'ALL'
+        },
+        selectedProtocolId: null,
+        inspectorTab: 'steps',
+        molarityScale: 1.0,
+        instantiateProtocolId: null,
+        editingProtocolId: null,
+        pendingDeleteId: null,
+        isSubmitting: false
+      };
+
+      function loadSavedFilters() {
+        try {
+          var raw = sessionStorage.getItem(FILTER_STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.filters.search = typeof parsed.search === 'string' ? parsed.search : '';
+            state.filters.domain = parsed.domain || 'ALL';
+            state.filters.bsl = parsed.bsl || 'ALL';
+            state.filters.status = parsed.status || 'ALL';
+            state.filters.ghs = parsed.ghs || 'ALL';
+          }
+        } catch (e) { /* ignore */ }
+      }
+
+      function saveFilters() {
+        try {
+          sessionStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(state.filters));
+        } catch (e) { /* ignore */ }
+      }
+
+      function normalizeProtocol(p) {
+        var schema = p.stepsSchemaJson && typeof p.stepsSchemaJson === 'object' ? p.stepsSchemaJson : {};
+        var steps = Array.isArray(schema.steps) ? schema.steps : [];
+        var estMin = Number(schema.estimatedDurationMin);
+        if (!isFinite(estMin) || estMin <= 0) {
+          estMin = steps.reduce(function (acc, st) { return acc + (Number(st.timerMin) || 0); }, 0);
+        }
+        return {
+          id: p.id,
+          protocolCode: p.protocolCode || 'SOP-NEW-001',
+          title: p.title || 'Untitled Lab Protocol',
+          versionNumber: Number(p.versionNumber) || Number(p.version) || 1,
+          domainType: p.domainType || 'ANALYTICAL_QC',
+          biosafetyLevel: p.biosafetyLevel || 'BSL_1',
+          ghsHazardCodes: Array.isArray(p.ghsHazardCodes) ? p.ghsHazardCodes : [],
+          stepsSchemaJson: {
+            estimatedDurationMin: estMin,
+            requiredInstrumentClass: schema.requiredInstrumentClass || 'ANALYTICAL_INSTRUMENT',
+            ppe: Array.isArray(schema.ppe) ? schema.ppe : ['Nitrile Gloves', 'Lab Coat'],
+            steps: steps
+          },
+          approvedByName: p.approvedByName || 'Pending QA Review',
+          status: p.status || 'DRAFT',
+          version: Number(p.version) || Number(p.versionNumber) || 1,
+          updatedAt: p.updatedAt || new Date().toISOString(),
+          isDeleted: p.isDeleted === true
+        };
+      }
+
+      // ---------- Live SWR Hydration with Preview Fallback ----------
+      async function hydrateData() {
+        var usedLiveApi = false;
+        if (window.rapiderApi && typeof window.rapiderApi.findSWR === 'function') {
+          try {
+            var results = await Promise.all([
+              window.rapiderApi.findSWR('IndLabProtocol', {}),
+              window.rapiderApi.findSWR('IndElnEntry', {}),
+              window.rapiderApi.findSWR('ApmProject', {}),
+              window.rapiderApi.findSWR('OpsOperationsAsset', {})
+            ]);
+            if (Array.isArray(results[0]) && results[0].length > 0) {
+              usedLiveApi = true;
+              state.protocols = results[0].filter(function (r) { return r && r.isDeleted !== true; }).map(normalizeProtocol);
+              state.elnEntries = Array.isArray(results[1]) ? results[1].filter(function (r) { return r && r.isDeleted !== true; }) : [];
+              state.projects = Array.isArray(results[2]) ? results[2].filter(function (r) { return r && r.isDeleted !== true; }) : [];
+              state.assets = Array.isArray(results[3]) ? results[3].filter(function (r) { return r && r.isDeleted !== true; }) : [];
+            }
+          } catch (err) {
+            console.warn('SWR hydration fallback to preview dataset:', err);
+          }
+        }
+
+        if (!usedLiveApi) {
+          state.protocols = PREVIEW_DATA.IndLabProtocol.map(normalizeProtocol);
+          state.elnEntries = PREVIEW_DATA.IndElnEntry.slice();
+          state.projects = PREVIEW_DATA.ApmProject.slice();
+          state.assets = PREVIEW_DATA.OpsOperationsAsset.slice();
+        }
+
+        renderAll();
+      }
+
+      // ---------- Derived Helpers ----------
+      function getLinkedEntries(protocolId) {
+        return state.elnEntries.filter(function (e) {
+          return e && e.isDeleted !== true && e.protocolId === protocolId;
+        });
+      }
+
+      function getFilteredProtocols() {
+        var q = state.filters.search.trim().toLowerCase();
+        return state.protocols.filter(function (p) {
+          if (p.isDeleted === true) return false;
+          if (state.filters.domain !== 'ALL' && p.domainType !== state.filters.domain) return false;
+          if (state.filters.bsl !== 'ALL' && p.biosafetyLevel !== state.filters.bsl) return false;
+          if (state.filters.status !== 'ALL' && p.status !== state.filters.status) return false;
+          if (state.filters.ghs !== 'ALL' && p.ghsHazardCodes.indexOf(state.filters.ghs) === -1) return false;
+          if (q) {
+            var haystack = [
+              p.protocolCode,
+              'v' + p.versionNumber,
+              p.title,
+              p.domainType,
+              p.biosafetyLevel,
+              p.approvedByName,
+              p.ghsHazardCodes.join(' '),
+              (p.stepsSchemaJson.ppe || []).join(' '),
+              (p.stepsSchemaJson.steps || []).map(function (s) { return s.name + ' ' + s.targetParam; }).join(' ')
+            ].join(' ').toLowerCase();
+            if (haystack.indexOf(q) === -1) return false;
+          }
+          return true;
+        }).sort(function (a, b) {
+          var rank = { APPROVED_ACTIVE: 0, DRAFT: 1, SUPERSEDED: 2, ARCHIVED: 3 };
+          var ra = rank[a.status] !== undefined ? rank[a.status] : 9;
+          var rb = rank[b.status] !== undefined ? rank[b.status] : 9;
+          if (ra !== rb) return ra - rb;
+          return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+        });
+      }
+
+      function getMolarityTemplate(protocol) {
+        if (MOLARITY_TEMPLATES[protocol.protocolCode]) {
+          return MOLARITY_TEMPLATES[protocol.protocolCode];
+        }
+        return {
+          mode: 'Standard Buffer & Reagent Scaling',
+          baseLabel: '1.00x Standard Protocol Batch',
+          unit: 'uL',
+          targetYieldNote: 'Scaled proportionally in Decimal128 precision upon ELN instantiation.',
+          rows: [
+            { component: 'Primary Sample / Analyte Stock', mwDa: 148000.0, baseQty: 50.0, unit: 'uL', molarEq: 1.0, role: 'Primary' },
+            { component: 'Working Assay Buffer (1X)', mwDa: null, baseQty: 150.0, unit: 'uL', molarEq: null, role: 'Diluent' }
+          ]
+        };
+      }
+
+      // ---------- Render: Telemetry Summary Band ----------
+      function renderSummaryBand() {
+        var all = state.protocols;
+        var active = all.filter(function (p) { return p.status === 'APPROVED_ACTIVE'; });
+        var drafts = all.filter(function (p) { return p.status === 'DRAFT'; });
+        var superseded = all.filter(function (p) { return p.status === 'SUPERSEDED'; });
+        var highHazard = all.filter(function (p) { return p.biosafetyLevel === 'CHEM_FUME_HOOD' || p.biosafetyLevel === 'BSL_2' || p.biosafetyLevel === 'BSL_3'; });
+        var totalRuns = all.reduce(function (acc, p) { return acc + getLinkedEntries(p.id).length; }, 0);
+        var avgMin = all.length ? Math.round(all.reduce(function (a, p) { return a + (p.stepsSchemaJson.estimatedDurationMin || 0); }, 0) / all.length) : 0;
+
+        // Domain distribution SVG bar segments
+        var domainKeys = ['ANALYTICAL_QC', 'MOLECULAR_BIO', 'SYNTHETIC_CHEM', 'FORMULATION', 'MATERIALS'];
+        var totalCount = Math.max(all.length, 1);
+        var xPos = 0;
+        var barSegments = domainKeys.map(function (dk) {
+          var cnt = all.filter(function (p) { return p.domainType === dk; }).length;
+          if (!cnt) return '';
+          var w = (cnt / totalCount) * 260;
+          var seg = '<rect x="' + xPos.toFixed(1) + '" y="0" width="' + Math.max(w - 2, 4).toFixed(1) + '" height="8" rx="3" fill="' + DOMAIN_META[dk].color + '"><title>' + DOMAIN_META[dk].label + ': ' + cnt + '</title></rect>';
+          xPos += w;
+          return seg;
+        }).join('');
+
+        var el = document.getElementById('summaryBand');
+        el.innerHTML =
+          '<div class="hero-card">' +
+            '<div class="hero-top">' +
+              '<div>' +
+                '<div class="hero-eyebrow">CONTROLLED SOP VERSIONS</div>' +
+                '<div class="hero-value">' + active.length + ' <span style="font-size:15px;font-weight:600;color:#b7c0de;">/ ' + all.length + ' active</span></div>' +
+                '<div class="hero-sub">Immutable once approved; revisions fork to v+1</div>' +
+              '</div>' +
+              '<span class="hero-pill">21 CFR 11 Ready</span>' +
+            '</div>' +
+            '<div class="hero-bar-wrap">' +
+              '<svg width="100%" height="8" viewBox="0 0 260 8" preserveAspectRatio="none" aria-label="Protocol domain distribution">' + barSegments + '</svg>' +
+              '<div class="hero-bar-legend">' +
+                '<span>' + domainKeys.filter(function (k) { return all.some(function (p) { return p.domainType === k; }); }).length + ' scientific domains covered</span>' +
+                '<span class="mono">Avg ' + avgMin + ' min/SOP</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="metric-card clickable" data-quick-status="DRAFT" title="Click to filter draft SOPs">' +
+            '<div class="metric-head">' +
+              '<span class="metric-label">Draft &amp; Superseded</span>' +
+              '<span class="metric-icon" style="background:var(--warning-soft);color:var(--warning);">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path></svg>' +
+              '</span>' +
+            '</div>' +
+            '<div class="metric-value">' + drafts.length + ' <span style="font-size:14px;font-weight:600;color:var(--muted);">draft · ' + superseded.length + ' superseded</span></div>' +
+            '<div class="metric-foot"><span>Pending PI activation review</span><span style="color:var(--primary);font-weight:600;">Filter Drafts →</span></div>' +
+          '</div>' +
+
+          '<div class="metric-card clickable" data-quick-bsl="CHEM_FUME_HOOD" title="Click to filter Chemical Fume Hood SOPs">' +
+            '<div class="metric-head">' +
+              '<span class="metric-label">Biosafety &amp; GHS Controls</span>' +
+              '<span class="metric-icon" style="background:var(--danger-soft);color:var(--danger);">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>' +
+              '</span>' +
+            '</div>' +
+            '<div class="metric-value">' + highHazard.length + ' <span style="font-size:14px;font-weight:600;color:var(--muted);">BSL-2 / Fume Hood</span></div>' +
+            '<div class="metric-foot">' +
+              '<span style="display:inline-flex;align-items:center;gap:4px;">' + renderGhsDiamondSvg('GHS02', 16) + renderGhsDiamondSvg('GHS06', 16) + renderGhsDiamondSvg('GHS07', 16) + renderGhsDiamondSvg('GHS08', 16) + '</span>' +
+              '<span>4 GHS classes active</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="metric-card">' +
+            '<div class="metric-head">' +
+              '<span class="metric-label">ELN Execution Lineage</span>' +
+              '<span class="metric-icon" style="background:var(--primary-soft);color:var(--primary);">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12l2 2 4-4"></path></svg>' +
+              '</span>' +
+            '</div>' +
+            '<div class="metric-value accent">' + totalRuns + ' <span style="font-size:14px;font-weight:600;color:var(--muted);">linked ELN runs</span></div>' +
+            '<div class="metric-foot"><span>Snapshots pinned to SOP version</span><a href="#/eln-entries" data-nav="eln-entries" style="color:var(--primary);font-weight:600;">Open ELN →</a></div>' +
+          '</div>';
+      }
+
+      // ---------- Render: Domain Filter Pills & Active Filter Tags Bar ----------
+      function renderDomainPills() {
+        var bar = document.getElementById('domainPillsBar');
+        var domains = ['ALL', 'ANALYTICAL_QC', 'MOLECULAR_BIO', 'SYNTHETIC_CHEM', 'FORMULATION', 'MATERIALS'];
+        bar.innerHTML = domains.map(function (dk) {
+          var cnt = dk === 'ALL'
+            ? state.protocols.length
+            : state.protocols.filter(function (p) { return p.domainType === dk; }).length;
+          var active = state.filters.domain === dk ? ' active' : '';
+          var dot = dk === 'ALL'
+            ? ''
+            : '<span class="domain-dot" style="background:' + DOMAIN_META[dk].color + ';"></span>';
+          var label = dk === 'ALL' ? 'All Domains' : DOMAIN_META[dk].label;
+          return '<button type="button" class="domain-pill' + active + '" data-domain="' + esc(dk) + '">' +
+            dot + '<span>' + esc(label) + '</span><span class="pill-count">' + cnt + '</span>' +
+          '</button>';
+        }).join('');
+      }
+
+      function renderActiveFilterTags() {
+        var bar = document.getElementById('activeFilterTagsBar');
+        var container = document.getElementById('activeChipsContainer');
+        var chips = [];
+
+        if (state.filters.search.trim()) {
+          chips.push({ key: 'search', label: 'Search: "' + state.filters.search.trim() + '"' });
+        }
+        if (state.filters.domain !== 'ALL') {
+          chips.push({ key: 'domain', label: 'Domain: ' + (DOMAIN_META[state.filters.domain] ? DOMAIN_META[state.filters.domain].label : state.filters.domain) });
+        }
+        if (state.filters.bsl !== 'ALL') {
+          chips.push({ key: 'bsl', label: 'Biosafety: ' + state.filters.bsl });
+        }
+        if (state.filters.status !== 'ALL') {
+          chips.push({ key: 'status', label: 'Status: ' + state.filters.status });
+        }
+        if (state.filters.ghs !== 'ALL') {
+          chips.push({ key: 'ghs', label: 'Hazard: ' + state.filters.ghs });
+        }
+
+        if (!chips.length) {
+          bar.classList.remove('visible');
+          container.innerHTML = '';
+          return;
+        }
+
+        bar.classList.add('visible');
+        container.innerHTML = chips.map(function (c) {
+          return '<span class="filter-chip">' +
+            '<span>' + esc(c.label) + '</span>' +
+            '<button type="button" data-remove-filter="' + esc(c.key) + '" aria-label="Remove ' + esc(c.label) + '">×</button>' +
+          '</span>';
+        }).join('');
+      }
+
+      window.clearAllFilters = function () {
+        state.filters = { search: '', domain: 'ALL', bsl: 'ALL', status: 'ALL', ghs: 'ALL' };
+        document.getElementById('protocolSearchInput').value = '';
+        document.getElementById('bslFilterSelect').value = 'ALL';
+        document.getElementById('statusFilterSelect').value = 'ALL';
+        document.getElementById('ghsFilterSelect').value = 'ALL';
+        saveFilters();
+        renderAll();
+      };
+
+      // ---------- Render: Step Proportional Duration SVG ----------
+      function renderStepDurationSvg(steps, accentColor) {
+        if (!steps || !steps.length) return '';
+        var total = steps.reduce(function (a, s) { return a + (Number(s.timerMin) || 10); }, 0) || 1;
+        var x = 0;
+        var opacities = [1, 0.78, 0.56, 0.38, 0.25];
+        var rects = steps.map(function (st, idx) {
+          var w = ((Number(st.timerMin) || 10) / total) * 240;
+          var r = '<rect x="' + x.toFixed(1) + '" y="0" width="' + Math.max(w - 2.5, 4).toFixed(1) + '" height="6" rx="2.5" fill="' + accentColor + '" opacity="' + (opacities[idx % opacities.length]) + '"><title>Step ' + st.stepNo + ': ' + esc(st.name) + ' (' + st.timerMin + ' min)</title></rect>';
+          x += w;
+          return r;
+        }).join('');
+        return '<svg width="100%" height="6" viewBox="0 0 240 6" preserveAspectRatio="none" aria-hidden="true">' + rects + '</svg>';
+      }
+
+      // ---------- Render: Visual SOP Card Gallery & Version Family Matrix ----------
+      function renderDirectory() {
+        var root = document.getElementById('protocolDirectoryRoot');
+        var list = getFilteredProtocols();
+        document.getElementById('catalogCountLabel').textContent =
+          'Showing ' + list.length + ' of ' + state.protocols.length + ' protocol versions';
+
+        if (!list.length) {
+          var hasActiveFilter = state.filters.search || state.filters.domain !== 'ALL' || state.filters.bsl !== 'ALL' || state.filters.status !== 'ALL' || state.filters.ghs !== 'ALL';
+          root.innerHTML =
+            '<div class="empty-gallery">' +
+              '<div style="width:44px;height:44px;border-radius:12px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;">' +
+                '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect></svg>' +
+              '</div>' +
+              '<strong style="font-size:15px;color:var(--ink);">' + (hasActiveFilter ? 'No SOP protocols match your active filters' : 'No protocols authored yet') + '</strong>' +
+              '<p style="margin:0;max-width:440px;font-size:13px;color:var(--muted);">' +
+                (hasActiveFilter ? 'Clear your domain, biosafety, or GHS filters to browse all controlled SOP blueprints.' : 'Create your first version-controlled SOP template with stepwise instructions, GHS hazards, and molarity presets.') +
+              '</p>' +
+              '<div style="display:flex;gap:8px;margin-top:6px;">' +
+                (hasActiveFilter ? '<button type="button" class="btn" id="btnEmptyReset">Reset Filters</button>' : '') +
+                '<button type="button" class="btn primary" id="btnEmptyAuthor" style="color:#ffffff !important;">+ Author New SOP</button>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
+
+        if (state.viewMode === 'families') {
+          renderVersionFamilyMatrix(root, list);
+          return;
+        }
+
+        root.innerHTML = '<div class="sop-grid">' + list.map(function (p) {
+          var dm = DOMAIN_META[p.domainType] || DOMAIN_META.ANALYTICAL_QC;
+          var bsl = BSL_META[p.biosafetyLevel] || { label: p.biosafetyLevel, tagClass: 'tag-neutral' };
+          var st = STATUS_META[p.status] || { label: p.status, tagClass: 'tag-neutral' };
+          var steps = p.stepsSchemaJson.steps || [];
+          var ppe = p.stepsSchemaJson.ppe || [];
+          var linked = getLinkedEntries(p.id);
+          var ghsBadges = p.ghsHazardCodes.length
+            ? p.ghsHazardCodes.map(function (code) {
+                var info = GHS_CATALOG[code] || { name: code };
+                return '<span class="ghs-badge" title="' + esc(code + ': ' + info.name) + '">' + renderGhsDiamondSvg(code, 17) + '<span>' + esc(code) + '</span></span>';
+              }).join('')
+            : '<span class="tag tag-success">Zero GHS Hazards</span>';
+
+          var visiblePpe = ppe.slice(0, 2).map(function (item) {
+            return '<span class="ppe-chip">' + esc(item) + '</span>';
+          }).join('');
+          if (ppe.length > 2) {
+            visiblePpe += '<span class="ppe-chip">+' + (ppe.length - 2) + ' PPE</span>';
+          }
+
+          var footerActions = '';
+          if (p.status === 'APPROVED_ACTIVE') {
+            footerActions =
+              '<button type="button" class="btn sm primary" data-instantiate="' + esc(p.id) + '" style="color:#ffffff !important;">' +
+                '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"></path></svg>' +
+                '<span>Instantiate Experiment</span>' +
+              '</button>' +
+              '<button type="button" class="btn sm" data-fork-version="' + esc(p.id) + '">New Version (v' + (p.versionNumber + 1) + ')</button>';
+          } else if (p.status === 'DRAFT') {
+            footerActions =
+              '<div class="foot-btn-group">' +
+                '<button type="button" class="btn sm primary" data-approve-draft="' + esc(p.id) + '" style="color:#ffffff !important;">Approve &amp; Activate</button>' +
+                '<button type="button" class="btn sm" data-edit-draft="' + esc(p.id) + '">' +
+                  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path></svg>' +
+                  '<span>Edit</span>' +
+                '</button>' +
+              '</div>' +
+              '<button type="button" class="btn icon-only danger-ghost" data-delete-draft="' + esc(p.id) + '" title="Delete" aria-label="Delete">' +
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path></svg>' +
+              '</button>';
+          } else {
+            footerActions =
+              '<button type="button" class="btn sm" data-inspect-diff="' + esc(p.id) + '">Compare vs Active</button>' +
+              '<button type="button" class="btn sm" data-fork-version="' + esc(p.id) + '">Clone to Draft</button>';
+          }
+
+          return '<article class="sop-card' + (p.status === 'SUPERSEDED' ? ' is-superseded' : '') + '" data-protocol-card="' + esc(p.id) + '">' +
+            '<div class="sop-ribbon" style="background:' + dm.color + ';"></div>' +
+            '<div class="sop-card-body" data-open-inspector="' + esc(p.id) + '">' +
+              '<div class="sop-top-meta">' +
+                '<div class="sop-code-group">' +
+                  '<button type="button" class="sop-code-link" data-open-inspector="' + esc(p.id) + '">' + esc(p.protocolCode) + '</button>' +
+                  '<span class="version-pill">v' + p.versionNumber + '</span>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:5px;">' +
+                  '<span class="tag ' + dm.tagClass + '">' + esc(dm.label) + '</span>' +
+                  '<span class="tag ' + st.tagClass + '">' + esc(st.label) + '</span>' +
+                '</div>' +
+              '</div>' +
+
+              '<h3 class="sop-title">' + esc(p.title) + '</h3>' +
+
+              '<div class="hazard-strip">' +
+                '<span class="tag ' + bsl.tagClass + '">' +
+                  '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>' +
+                  '<span>' + esc(bsl.label) + '</span>' +
+                '</span>' +
+                '<div class="ghs-row">' + ghsBadges + '</div>' +
+              '</div>' +
+
+              '<div class="step-preview-box">' +
+                '<div class="step-preview-head">' +
+                  '<span>' + steps.length + ' steps · ' + (p.stepsSchemaJson.estimatedDurationMin || 0) + ' min</span>' +
+                  '<span class="mono" style="font-size:10.5px;color:var(--muted);">' + esc((p.stepsSchemaJson.requiredInstrumentClass || '').replace(/_/g, ' ')) + '</span>' +
+                '</div>' +
+                renderStepDurationSvg(steps, dm.color) +
+                '<ul class="step-mini-list">' +
+                  steps.slice(0, 2).map(function (step) {
+                    return '<li class="step-mini-item">' +
+                      '<span class="step-num-dot">' + step.stepNo + '</span>' +
+                      '<span class="step-mini-name" title="' + esc(step.name) + '">' + esc(step.name) + '</span>' +
+                      '<span class="step-mini-time">' + (step.timerMin || 0) + 'm</span>' +
+                    '</li>';
+                  }).join('') +
+                  (steps.length > 2 ? '<li style="font-size:11px;color:var(--primary);font-weight:600;padding-left:25px;">+ ' + (steps.length - 2) + ' additional checkpoint' + (steps.length - 2 > 1 ? 's' : '') + ' · Click to inspect steps &amp; molarity →</li>' : '') +
+                '</ul>' +
+              '</div>' +
+
+              '<div class="ppe-row">' + visiblePpe + '</div>' +
+
+              '<div class="adoption-row">' +
+                '<span class="adoption-link">' +
+                  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>' +
+                  '<span>Executed in ' + linked.length + ' ELN ' + (linked.length === 1 ? 'entry' : 'entries') + '</span>' +
+                '</span>' +
+                '<span>' + esc(p.approvedByName) + ' · ' + formatShortDate(p.updatedAt).split(',')[0] + '</span>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="sop-card-foot">' + footerActions + '</div>' +
+          '</article>';
+        }).join('') + '</div>';
+      }
+
+      function renderVersionFamilyMatrix(root, list) {
+        var groups = {};
+        list.forEach(function (p) {
+          if (!groups[p.protocolCode]) groups[p.protocolCode] = [];
+          groups[p.protocolCode].push(p);
+        });
+
+        var codes = Object.keys(groups).sort();
+        root.innerHTML = '<div class="family-stack">' + codes.map(function (code) {
+          var versions = groups[code].sort(function (a, b) { return b.versionNumber - a.versionNumber; });
+          var latest = versions[0];
+          var dm = DOMAIN_META[latest.domainType] || DOMAIN_META.ANALYTICAL_QC;
+          return '<article class="family-card">' +
+            '<div class="family-head">' +
+              '<div>' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<span class="mono" style="font-size:14px;font-weight:750;color:var(--primary);">' + esc(code) + '</span>' +
+                  '<span class="tag ' + dm.tagClass + '">' + esc(dm.label) + '</span>' +
+                  '<span class="tag tag-neutral">' + versions.length + ' ' + (versions.length === 1 ? 'version' : 'versions') + '</span>' +
+                '</div>' +
+                '<div style="font-size:14px;font-weight:700;color:var(--ink);margin-top:4px;">' + esc(latest.title) + '</div>' +
+              '</div>' +
+              '<div style="display:flex;gap:8px;">' +
+                (latest.status === 'APPROVED_ACTIVE'
+                  ? '<button type="button" class="btn sm primary" data-instantiate="' + esc(latest.id) + '" style="color:#ffffff !important;">Instantiate v' + latest.versionNumber + '</button>'
+                  : '') +
+                '<button type="button" class="btn sm" data-open-inspector="' + esc(latest.id) + '">Inspect Family</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="family-versions-grid">' +
+              versions.map(function (v) {
+                var st = STATUS_META[v.status] || { label: v.status, tagClass: 'tag-neutral' };
+                var linked = getLinkedEntries(v.id);
+                return '<div class="family-ver-tile' + (v.status === 'APPROVED_ACTIVE' ? ' active-ver' : '') + '">' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+                    '<div style="display:flex;align-items:center;gap:6px;">' +
+                      '<span class="version-pill">v' + v.versionNumber + '</span>' +
+                      '<span class="tag ' + st.tagClass + '">' + esc(st.label) + '</span>' +
+                    '</div>' +
+                    '<span class="mono" style="font-size:11px;color:var(--muted);">' + formatShortDate(v.updatedAt) + '</span>' +
+                  '</div>' +
+                  '<div style="font-size:12.5px;font-weight:600;color:var(--ink);">' + esc(v.title) + '</div>' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);">' +
+                    '<span>' + (v.stepsSchemaJson.steps || []).length + ' steps · ' + (v.stepsSchemaJson.estimatedDurationMin || 0) + ' min</span>' +
+                    '<span>' + linked.length + ' ELN runs · ' + esc(v.approvedByName) + '</span>' +
+                  '</div>' +
+                  '<div style="display:flex;gap:6px;margin-top:4px;">' +
+                    '<button type="button" class="btn sm" data-open-inspector="' + esc(v.id) + '">Inspect Steps</button>' +
+                    (versions.length > 1 ? '<button type="button" class="btn sm ghost" data-inspect-diff="' + esc(v.id) + '">Version Diff</button>' : '') +
+                  '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</article>';
+        }).join('') + '</div>';
+      }
+
+      // ---------- Slide-Over SOP Inspector ----------
+      function openInspector(protocolId, initialTab) {
+        var protocol = state.protocols.find(function (p) { return p.id === protocolId; });
+        if (!protocol) return;
+        state.selectedProtocolId = protocolId;
+        state.inspectorTab = initialTab || 'steps';
+        state.molarityScale = 1.0;
+
+        renderInspector();
+        document.getElementById('sopInspectorDrawer').classList.add('open');
+      }
+
+      function closeInspector() {
+        document.getElementById('sopInspectorDrawer').classList.remove('open');
+      }
+
+      function renderInspector() {
+        var p = state.protocols.find(function (x) { return x.id === state.selectedProtocolId; });
+        if (!p) return;
+
+        var dm = DOMAIN_META[p.domainType] || DOMAIN_META.ANALYTICAL_QC;
+        var bsl = BSL_META[p.biosafetyLevel] || { label: p.biosafetyLevel, full: p.biosafetyLevel, tagClass: 'tag-neutral' };
+        var st = STATUS_META[p.status] || { label: p.status, tagClass: 'tag-neutral' };
+
+        document.getElementById('inspectorEyebrow').textContent = p.protocolCode + ' · VERSION ' + p.versionNumber;
+        document.getElementById('inspectorTitle').textContent = p.title;
+        document.getElementById('inspectorMetaBadges').innerHTML =
+          '<span class="version-pill">v' + p.versionNumber + '</span>' +
+          '<span class="tag ' + st.tagClass + '">' + esc(st.label) + '</span>' +
+          '<span class="tag ' + dm.tagClass + '">' + esc(dm.label) + '</span>' +
+          '<span class="tag ' + bsl.tagClass + '">' + esc(bsl.full) + '</span>';
+
+        document.querySelectorAll('[data-inspector-tab]').forEach(function (btn) {
+          var isAct = btn.getAttribute('data-inspector-tab') === state.inspectorTab;
+          btn.classList.toggle('active', isAct);
+          btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+
+        var body = document.getElementById('inspectorBody');
+        if (state.inspectorTab === 'steps') {
+          var steps = p.stepsSchemaJson.steps || [];
+          var ppe = p.stepsSchemaJson.ppe || [];
+          var reqClass = p.stepsSchemaJson.requiredInstrumentClass || 'ANALYTICAL_INSTRUMENT';
+          var matchingAssets = state.assets.filter(function (a) { return a.assetClass === reqClass; });
+
+          var ghsCards = p.ghsHazardCodes.length
+            ? '<div class="ghs-detail-grid">' + p.ghsHazardCodes.map(function (code) {
+                var info = GHS_CATALOG[code] || { code: code, name: 'Hazard', detail: 'Follow laboratory safety protocol.' };
+                return '<div class="ghs-detail-card">' +
+                  renderGhsDiamondSvg(code, 28) +
+                  '<div style="min-width:0;">' +
+                    '<div class="mono" style="font-size:11.5px;font-weight:700;color:#9e1f2f;">' + esc(info.code) + ' · ' + esc(info.name) + '</div>' +
+                    '<div style="font-size:11px;color:var(--muted);line-height:1.35;">' + esc(info.detail) + '</div>' +
+                  '</div>' +
+                '</div>';
+              }).join('') + '</div>'
+            : '<div style="font-size:12px;color:var(--success);font-weight:600;">No GHS chemical hazard pictograms flagged for this SOP.</div>';
+
+          var instrumentBadges = matchingAssets.length
+            ? matchingAssets.map(function (a) {
+                var ok = a.status === 'CALIBRATED';
+                return '<span class="tag ' + (ok ? 'tag-success' : 'tag-danger') + '" title="' + esc(a.name) + '">' +
+                  esc(a.assetTag) + (ok ? ' · CALIBRATED' : ' · CAL OVERDUE (GLP BLOCK)') +
+                '</span>';
+              }).join('')
+            : '<span class="tag tag-neutral">' + esc(reqClass) + '</span>';
+
+          body.innerHTML =
+            '<div class="safety-banner">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                '<strong style="font-size:12.5px;color:#9e1f2f;">Mandatory Biosafety &amp; GHS Hazard Clearance (ELN-008)</strong>' +
+                '<span class="tag ' + bsl.tagClass + '">' + esc(bsl.full) + '</span>' +
+              '</div>' +
+              ghsCards +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                '<span style="font-size:11.5px;font-weight:600;color:var(--ink);">Required PPE:</span>' +
+                ppe.map(function (item) { return '<span class="ppe-chip" style="background:#ffffff;border:1px solid #f2cfd5;">' + esc(item) + '</span>'; }).join('') +
+              '</div>' +
+            '</div>' +
+
+            '<div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:#fafbfe;display:flex;flex-direction:column;gap:8px;">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+                '<strong style="font-size:12.5px;">Procedure Timeline &amp; GLP Instrument Readiness</strong>' +
+                '<span class="mono" style="font-size:12px;font-weight:700;color:var(--primary);">' + steps.length + ' steps · ' + (p.stepsSchemaJson.estimatedDurationMin || 0) + ' min total</span>' +
+              '</div>' +
+              renderStepDurationSvg(steps, dm.color) +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + instrumentBadges + '</div>' +
+            '</div>' +
+
+            '<div style="display:flex;flex-direction:column;gap:10px;">' +
+              steps.map(function (step) {
+                return '<div class="step-full-card">' +
+                  '<div class="step-index-badge">' + step.stepNo + '</div>' +
+                  '<div style="min-width:0;">' +
+                    '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">' +
+                      '<strong style="font-size:13.5px;color:var(--ink);">' + esc(step.name) + '</strong>' +
+                      '<span class="tag tag-neutral mono">' + (step.timerMin || 0) + ' min</span>' +
+                    '</div>' +
+                    '<div class="step-param-chip">Target / Gate: ' + esc(step.targetParam || 'Record bench observation') + '</div>' +
+                  '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>';
+        } else if (state.inspectorTab === 'molarity') {
+          var tpl = getMolarityTemplate(p);
+          var scale = state.molarityScale;
+          var presets = [0.5, 1.0, 2.0, 5.0];
+          body.innerHTML =
+            '<div class="calc-panel">' +
+              '<div class="calc-scale-bar">' +
+                '<div>' +
+                  '<div class="eyebrow" style="margin-bottom:2px;">DECIMAL128 TEMPLATE SIMULATOR · ELN-003</div>' +
+                  '<strong style="font-size:14px;">' + esc(tpl.mode) + '</strong>' +
+                  '<div style="font-size:12px;color:var(--muted);">' + esc(tpl.baseLabel) + '</div>' +
+                '</div>' +
+                '<div class="scale-presets">' +
+                  presets.map(function (val) {
+                    var isAct = Math.abs(scale - val) < 0.001;
+                    return '<button type="button" class="scale-btn' + (isAct ? ' active' : '') + '" data-scale-preset="' + val + '" style="' + (isAct ? 'color:#ffffff !important;' : '') + '">' + val.toFixed(1) + 'x</button>';
+                  }).join('') +
+                '</div>' +
+              '</div>' +
+
+              '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:var(--card);border:1px solid var(--border);">' +
+                '<label for="customScaleInput" style="font-size:12px;font-weight:600;white-space:nowrap;">Custom Batch Scale (x):</label>' +
+                '<input type="number" id="customScaleInput" class="field-input mono" style="max-width:110px;padding:5px 8px;" min="0.1" max="100" step="0.25" value="' + scale.toFixed(2) + '" />' +
+                '<span style="font-size:11.5px;color:var(--muted);">Scaled values copy directly into ELN stoichiometry table</span>' +
+              '</div>' +
+
+              '<div class="stoich-list">' +
+                tpl.rows.map(function (row) {
+                  var scaled = row.baseQty * scale;
+                  return '<div class="stoich-row-card">' +
+                    '<div>' +
+                      '<div style="font-size:12.5px;font-weight:700;color:var(--ink);">' + esc(row.component) + '</div>' +
+                      '<div style="font-size:11px;color:var(--muted);">' + esc(row.role) + (row.mwDa ? ' · MW ' + formatDec(row.mwDa, 2) + ' Da' : '') + '</div>' +
+                    '</div>' +
+                    '<div><div class="stoich-label">Molar Eq</div><div class="stoich-val">' + (row.molarEq !== null ? formatDec(row.molarEq, 2) + ' eq' : '—') + '</div></div>' +
+                    '<div><div class="stoich-label">Base (1x)</div><div class="stoich-val">' + formatDec(row.baseQty, 2) + ' ' + esc(row.unit) + '</div></div>' +
+                    '<div><div class="stoich-label">Scaled (' + scale.toFixed(2) + 'x)</div><div class="stoich-val" style="color:var(--primary);">' + formatDec(scaled, 2) + ' ' + esc(row.unit) + '</div></div>' +
+                  '</div>';
+                }).join('') +
+              '</div>' +
+
+              '<div style="padding:10px 12px;border-radius:8px;background:var(--success-soft);color:var(--success);font-size:12px;font-weight:600;">' +
+                esc(tpl.targetYieldNote) +
+              '</div>' +
+            '</div>';
+        } else {
+          // Versions & Linked ELN Runs + Side-by-Side Diff
+          var siblings = state.protocols
+            .filter(function (x) { return x.protocolCode === p.protocolCode; })
+            .sort(function (a, b) { return b.versionNumber - a.versionNumber; });
+          var linked = getLinkedEntries(p.id);
+
+          var diffHtml = '';
+          if (siblings.length > 1) {
+            var newer = siblings[0];
+            var older = siblings[1];
+            var deltaMin = (newer.stepsSchemaJson.estimatedDurationMin || 0) - (older.stepsSchemaJson.estimatedDurationMin || 0);
+            diffHtml =
+              '<div style="display:flex;flex-direction:column;gap:8px;">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+                  '<strong style="font-size:13px;">Version Diff: v' + newer.versionNumber + ' supersedes v' + older.versionNumber + '</strong>' +
+                  '<span class="tag tag-success">' + (deltaMin < 0 ? deltaMin + ' min faster' : '+' + deltaMin + ' min') + '</span>' +
+                '</div>' +
+                '<div class="diff-grid">' +
+                  '<div class="diff-col">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">' +
+                      '<span class="version-pill" style="background:var(--neutral);">v' + older.versionNumber + '</span>' +
+                      '<span class="tag tag-neutral">' + esc(older.status) + '</span>' +
+                    '</div>' +
+                    '<div class="diff-row"><span>Duration</span><strong class="mono">' + (older.stepsSchemaJson.estimatedDurationMin || 0) + ' min</strong></div>' +
+                    '<div class="diff-row"><span>Steps</span><strong class="mono">' + (older.stepsSchemaJson.steps || []).length + ' steps</strong></div>' +
+                    '<div class="diff-row"><span>GHS Tags</span><strong class="mono">' + (older.ghsHazardCodes.join(', ') || 'None') + '</strong></div>' +
+                    '<div class="diff-row"><span>PPE Items</span><strong class="mono">' + (older.stepsSchemaJson.ppe || []).length + '</strong></div>' +
+                  '</div>' +
+                  '<div class="diff-col new">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">' +
+                      '<span class="version-pill">v' + newer.versionNumber + '</span>' +
+                      '<span class="tag tag-success">' + esc(newer.status) + '</span>' +
+                    '</div>' +
+                    '<div class="diff-row"><span>Duration</span><strong class="mono">' + (newer.stepsSchemaJson.estimatedDurationMin || 0) + ' min</strong></div>' +
+                    '<div class="diff-row"><span>Steps</span><strong class="mono">' + (newer.stepsSchemaJson.steps || []).length + ' steps</strong></div>' +
+                    '<div class="diff-row"><span>GHS Tags</span><strong class="mono">' + (newer.ghsHazardCodes.join(', ') || 'None') + '</strong></div>' +
+                    '<div class="diff-row"><span>PPE Items</span><strong class="mono">' + (newer.stepsSchemaJson.ppe || []).length + '</strong></div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+          }
+
+          var linkedHtml = linked.length
+            ? linked.map(function (entry) {
+                var eTag = entry.status === 'WITNESSED_LOCKED' ? 'tag-success' : entry.status === 'REJECTED_NEEDS_REVISION' ? 'tag-danger' : entry.status === 'AWAITING_WITNESS' ? 'tag-warning' : 'tag-info';
+                return '<a class="linked-eln-item" href="#/eln-entry-detail/' + encodeURIComponent(entry.id) + '" data-nav-entry="' + esc(entry.id) + '">' +
+                  '<div style="min-width:0;">' +
+                    '<div style="display:flex;align-items:center;gap:7px;">' +
+                      '<span class="mono" style="font-size:12px;font-weight:700;color:var(--primary);">' + esc(entry.entryNumber) + '</span>' +
+                      '<span class="tag ' + eTag + '">' + esc(entry.status.replace(/_/g, ' ')) + '</span>' +
+                    '</div>' +
+                    '<div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(entry.title) + '</div>' +
+                    '<div style="font-size:11px;color:var(--muted);">' + esc(entry.authorName || 'Scientist') + ' · ' + formatShortDate(entry.updatedAt) + '</div>' +
+                  '</div>' +
+                  '<span style="font-size:12px;font-weight:600;color:var(--primary);flex-shrink:0;">Open →</span>' +
+                '</a>';
+              }).join('')
+            : '<div style="padding:18px;border:1px dashed var(--border-strong);border-radius:10px;text-align:center;font-size:12.5px;color:var(--muted);">No ELN experiments executed from ' + esc(p.protocolCode + ' v' + p.versionNumber) + ' yet.</div>';
+
+          body.innerHTML =
+            diffHtml +
+            '<div style="display:flex;flex-direction:column;gap:8px;">' +
+              '<strong style="font-size:13px;">Approval &amp; Immutability Metadata</strong>' +
+              '<div style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px 12px;padding:12px 14px;border-radius:10px;background:#fafbfe;border:1px solid var(--border);font-size:12.5px;">' +
+                '<span style="color:var(--muted);font-weight:600;">Approved By</span><strong>' + esc(p.approvedByName) + '</strong>' +
+                '<span style="color:var(--muted);font-weight:600;">Last Updated</span><strong class="mono">' + formatShortDate(p.updatedAt) + '</strong>' +
+                '<span style="color:var(--muted);font-weight:600;">Immutability</span><strong>' + (p.status === 'APPROVED_ACTIVE' ? 'Locked — edits create v' + (p.versionNumber + 1) : p.status === 'DRAFT' ? 'Editable Draft' : 'Archived Snapshot') + '</strong>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:8px;">' +
+              '<strong style="font-size:13px;">Linked ELN Experiments (' + linked.length + ')</strong>' +
+              linkedHtml +
+            '</div>';
+        }
+
+        // Inspector Footer Actions
+        var foot = document.getElementById('inspectorFooter');
+        if (p.status === 'APPROVED_ACTIVE') {
+          foot.innerHTML =
+            '<button type="button" class="btn" data-fork-version="' + esc(p.id) + '">Fork New Version (v' + (p.versionNumber + 1) + ')</button>' +
+            '<button type="button" class="btn primary" data-instantiate="' + esc(p.id) + '" style="color:#ffffff !important;">Instantiate Experiment (' + state.molarityScale.toFixed(1) + 'x)</button>';
+        } else if (p.status === 'DRAFT') {
+          foot.innerHTML =
+            '<button type="button" class="btn" data-edit-draft="' + esc(p.id) + '">Edit Draft Steps</button>' +
+            '<button type="button" class="btn primary" data-approve-draft="' + esc(p.id) + '" style="color:#ffffff !important;">Approve &amp; Activate SOP</button>';
+        } else {
+          foot.innerHTML =
+            '<span style="font-size:12px;color:var(--muted);">Superseded SOP snapshot retained for audit traceability.</span>' +
+            '<button type="button" class="btn primary" data-fork-version="' + esc(p.id) + '" style="color:#ffffff !important;">Clone to New Draft</button>';
+        }
+      }
+
+      // ---------- Instantiate Experiment Modal ----------
+      function openInstantiateModal(protocolId) {
+        var p = state.protocols.find(function (x) { return x.id === protocolId; });
+        if (!p) return;
+        if (p.status !== 'APPROVED_ACTIVE') {
+          toast('Only APPROVED_ACTIVE SOP versions can be instantiated into regulated ELN experiments.', 'warning');
+          return;
+        }
+        state.instantiateProtocolId = p.id;
+        var nextNum = 1104 + state.elnEntries.length + 1;
+        var suggestedCode = 'ELN-2026-' + nextNum;
+        var bsl = BSL_META[p.biosafetyLevel] || { full: p.biosafetyLevel };
+        var tpl = getMolarityTemplate(p);
+
+        var body = document.getElementById('instantiateModalBody');
+        body.innerHTML =
+          '<div style="padding:12px 14px;border-radius:10px;background:var(--primary-soft);border:1px solid #dbd4fa;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+            '<div>' +
+              '<div class="mono" style="font-size:12px;font-weight:700;color:var(--primary);">' + esc(p.protocolCode) + ' · v' + p.versionNumber + '</div>' +
+              '<div style="font-size:13.5px;font-weight:700;color:var(--ink);">' + esc(p.title) + '</div>' +
+            '</div>' +
+            '<span class="tag tag-primary mono">' + esc(suggestedCode) + '</span>' +
+          '</div>' +
+
+          '<div class="field-group">' +
+            '<label class="field-label" for="instTitle">Experiment Title</label>' +
+            '<input type="text" id="instTitle" class="field-input" required value="' + esc(p.title + ' — Run #' + (getLinkedEntries(p.id).length + 1)) + '" />' +
+          '</div>' +
+
+          '<div class="form-grid-2">' +
+            '<div class="field-group">' +
+              '<label class="field-label" for="instProject">R&amp;D Study Project (ApmProject)</label>' +
+              '<select id="instProject" class="field-select" required>' +
+                state.projects.map(function (prj) {
+                  return '<option value="' + esc(prj.id) + '">' + esc(prj.name || prj.projectCode) + '</option>';
+                }).join('') +
+              '</select>' +
+            '</div>' +
+            '<div class="field-group">' +
+              '<label class="field-label" for="instRegulatedMode">Regulated Compliance Mode</label>' +
+              '<select id="instRegulatedMode" class="field-select">' +
+                '<option value="GLP_GXP_21CFR11">GLP / GxP 21 CFR Part 11</option>' +
+                '<option value="PATENT_WITNESSED">Patent Priority Witnessed</option>' +
+                '<option value="EXPLORATORY_NON_GXP">Exploratory Non-GxP</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="form-grid-2">' +
+            '<div class="field-group">' +
+              '<label class="field-label" for="instConfidentiality">Confidentiality Tier (ELN-020)</label>' +
+              '<select id="instConfidentiality" class="field-select">' +
+                '<option value="STANDARD_RD">STANDARD_RD</option>' +
+                '<option value="STEALTH_RESTRICTED">STEALTH_RESTRICTED (Pre-Patent ACL)</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="field-group">' +
+              '<label class="field-label" for="instScale">Molarity / Batch Scale Factor (ELN-003)</label>' +
+              '<input type="number" id="instScale" class="field-input mono" min="0.1" max="50" step="0.25" value="' + state.molarityScale.toFixed(2) + '" />' +
+            '</div>' +
+          '</div>' +
+
+          '<div style="padding:10px 12px;border-radius:9px;background:var(--canvas);border:1px solid var(--border);font-size:12px;color:var(--muted);">' +
+            '<strong style="color:var(--ink);">Pre-loaded Blueprint Snapshot:</strong> ' + (p.stepsSchemaJson.steps || []).length + ' procedure steps (' + (p.stepsSchemaJson.estimatedDurationMin || 0) + ' min), ' + tpl.rows.length + ' stoichiometry rows, and required class <span class="mono">' + esc(p.stepsSchemaJson.requiredInstrumentClass) + '</span>.' +
+          '</div>' +
+
+          '<label class="safety-ack-box">' +
+            '<input type="checkbox" id="instSafetyAck" required style="margin-top:3px;" />' +
+            '<span><strong>Safety Clearance Required (ELN-008):</strong> I confirm containment <span class="mono">' + esc(bsl.full) + '</span>, GHS controls (' + esc(p.ghsHazardCodes.join(', ') || 'None') + '), and PPE (' + esc((p.stepsSchemaJson.ppe || []).join(', ')) + ') are verified prior to execution.</span>' +
+          '</label>';
+
+        document.getElementById('instantiateModal').classList.add('open');
+      }
+
+      async function handleInstantiateSubmit(e) {
+        e.preventDefault();
+        if (state.isSubmitting) return;
+        var p = state.protocols.find(function (x) { return x.id === state.instantiateProtocolId; });
+        if (!p) return;
+
+        var btn = document.getElementById('btnSubmitInstantiate');
+        var origText = btn.textContent;
+        state.isSubmitting = true;
+        btn.disabled = true;
+        btn.textContent = 'Instantiating...';
+
+        try {
+          var scale = parseFloat(document.getElementById('instScale').value) || 1.0;
+          var tpl = getMolarityTemplate(p);
+          var nextNum = 1104 + state.elnEntries.length + 1;
+          var entryNumber = 'ELN-2026-' + nextNum;
+          var title = document.getElementById('instTitle').value.trim();
+          var studyProjectId = document.getElementById('instProject').value;
+          var regulatedMode = document.getElementById('instRegulatedMode').value;
+          var confidentialityTier = document.getElementById('instConfidentiality').value;
+
+          var payload = {
+            entryNumber: entryNumber,
+            title: title,
+            studyProjectId: studyProjectId,
+            protocolId: p.id,
+            regulatedMode: regulatedMode,
+            confidentialityTier: confidentialityTier,
+            authorName: 'Dr. Elena Rostova',
+            status: 'IN_PROGRESS',
+            version: 1,
+            hypothesisAndNotesMd: '## Instantiated from ' + p.protocolCode + ' v' + p.versionNumber + '\n- Containment: ' + p.biosafetyLevel + ' | GHS: ' + (p.ghsHazardCodes.join(', ') || 'None') + '\n- Scale Factor: ' + scale.toFixed(2) + 'x',
+            stoichiometryTableJson: {
+              scaleFactor: scale,
+              rows: tpl.rows.map(function (r) {
+                return {
+                  component: r.component,
+                  mwDa: r.mwDa,
+                  molarEq: r.molarEq,
+                  scaledQuantity: Number((r.baseQty * scale).toFixed(2)),
+                  unit: r.unit
+                };
+              })
+            },
+            protocolDeviationsJson: { hasDeviations: false, items: [] },
+            consumedSampleJson: { draws: [] },
+            addendaJson: { entries: [] },
+            referencedEntityIds: [],
+            updatedAt: new Date().toISOString(),
+            isDeleted: false
+          };
+
+          var createdId = 'eln-2026-' + nextNum;
+          if (window.rapiderApi && typeof window.rapiderApi.create === 'function') {
+            var res = await window.rapiderApi.create('IndElnEntry', payload);
+            if (res && res.id) createdId = res.id;
+            clearSwrCache();
+          }
+
+          payload.id = createdId;
+          state.elnEntries.unshift(payload);
+          document.getElementById('instantiateModal').classList.remove('open');
+          closeInspector();
+          renderAll();
+          toast('Instantiated ' + entryNumber + ' from ' + p.protocolCode + ' v' + p.versionNumber + '. Opening Experiment Workspace...', 'success');
+
+          setTimeout(function () {
+            navigateTo('eln-entry-detail', createdId);
+          }, 550);
+        } catch (err) {
+          toast('Failed to instantiate ELN entry: ' + (err && err.message ? err.message : 'Unexpected error'), 'error');
+        } finally {
+          state.isSubmitting = false;
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      }
+
+      // ---------- Author / Edit Draft / Fork Version v+1 ----------
+      function addEditorStepRow(step) {
+        var container = document.getElementById('edStepsContainer');
+        var row = document.createElement('div');
+        row.className = 'step-editor-row';
+        row.innerHTML =
+          '<input type="text" class="field-input ed-step-name" placeholder="Step instruction..." value="' + esc(step && step.name ? step.name : '') + '" required />' +
+          '<input type="number" class="field-input mono ed-step-min" min="1" placeholder="Min" value="' + esc(step && step.timerMin ? step.timerMin : 20) + '" required />' +
+          '<input type="text" class="field-input mono ed-step-param" placeholder="Target parameter / gate" value="' + esc(step && step.targetParam ? step.targetParam : '') + '" />' +
+          '<button type="button" class="btn icon-only danger-ghost btn-remove-step" title="Remove step" aria-label="Remove step">×</button>';
+        container.appendChild(row);
+      }
+
+      function openProtocolEditor(mode, sourceProtocol) {
+        state.editingProtocolId = mode === 'edit' && sourceProtocol ? sourceProtocol.id : null;
+        document.getElementById('editorEyebrow').textContent = mode === 'edit' ? 'EDIT DRAFT SOP' : mode === 'fork' ? 'NEW IMMUTABLE REVISION (v+1)' : 'SOP AUTHORING STUDIO';
+        document.getElementById('editorModalTitle').textContent = mode === 'edit' ? 'Edit Draft Protocol' : mode === 'fork' ? 'Create New Version (' + sourceProtocol.protocolCode + ' v' + (sourceProtocol.versionNumber + 1) + ')' : 'Author New SOP Protocol';
+        document.getElementById('btnSaveProtocol').textContent = mode === 'edit' ? 'Update Draft SOP' : 'Save Draft SOP';
+
+        if (sourceProtocol) {
+          document.getElementById('edProtocolCode').value = sourceProtocol.protocolCode;
+          var maxVer = state.protocols
+            .filter(function (x) { return x.protocolCode === sourceProtocol.protocolCode; })
+            .reduce(function (m, x) { return Math.max(m, x.versionNumber); }, sourceProtocol.versionNumber);
+          document.getElementById('edVersionNumber').value = mode === 'fork' ? maxVer + 1 : sourceProtocol.versionNumber;
+          document.getElementById('edTitle').value = sourceProtocol.title;
+          document.getElementById('edDomainType').value = sourceProtocol.domainType;
+          document.getElementById('edBiosafetyLevel').value = sourceProtocol.biosafetyLevel;
+          document.getElementById('edInstrumentClass').value = sourceProtocol.stepsSchemaJson.requiredInstrumentClass || 'ANALYTICAL_INSTRUMENT';
+          document.getElementById('edPpe').value = (sourceProtocol.stepsSchemaJson.ppe || []).join(', ');
+          document.querySelectorAll('#edGhsGrid input[type="checkbox"]').forEach(function (cb) {
+            cb.checked = sourceProtocol.ghsHazardCodes.indexOf(cb.value) !== -1;
+          });
+          var container = document.getElementById('edStepsContainer');
+          container.innerHTML = '';
+          (sourceProtocol.stepsSchemaJson.steps || []).forEach(addEditorStepRow);
+        } else {
+          document.getElementById('edProtocolCode').value = 'SOP-LAB-00' + (state.protocols.length + 1);
+          document.getElementById('edVersionNumber').value = 1;
+          document.getElementById('edTitle').value = '';
+          document.getElementById('edDomainType').value = 'ANALYTICAL_QC';
+          document.getElementById('edBiosafetyLevel').value = 'BSL_1';
+          document.getElementById('edInstrumentClass').value = 'ANALYTICAL_INSTRUMENT';
+          document.getElementById('edPpe').value = 'Nitrile Gloves, Safety Goggles, Lab Coat';
+          document.querySelectorAll('#edGhsGrid input[type="checkbox"]').forEach(function (cb) { cb.checked = cb.value === 'GHS07'; });
+          var container2 = document.getElementById('edStepsContainer');
+          container2.innerHTML = '';
+          addEditorStepRow({ name: 'Prepare reagents & verify calibrated instrument readiness', timerMin: 15, targetParam: 'Calibration current' });
+          addEditorStepRow({ name: 'Execute analytical assay and export raw CSV/ASM', timerMin: 45, targetParam: 'QC pass >= 98.0%' });
+        }
+
+        document.getElementById('protocolEditorModal').classList.add('open');
+      }
+
+      async function handleSaveProtocol(e) {
+        e.preventDefault();
+        if (state.isSubmitting) return;
+
+        var code = document.getElementById('edProtocolCode').value.trim().toUpperCase();
+        var verNum = parseInt(document.getElementById('edVersionNumber').value, 10) || 1;
+        var title = document.getElementById('edTitle').value.trim();
+        var domainType = document.getElementById('edDomainType').value;
+        var biosafetyLevel = document.getElementById('edBiosafetyLevel').value;
+        var reqClass = document.getElementById('edInstrumentClass').value;
+        var ppe = document.getElementById('edPpe').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        var ghs = Array.prototype.slice.call(document.querySelectorAll('#edGhsGrid input[type="checkbox"]:checked')).map(function (c) { return c.value; });
+
+        var steps = [];
+        document.querySelectorAll('#edStepsContainer .step-editor-row').forEach(function (row, idx) {
+          var sName = row.querySelector('.ed-step-name').value.trim();
+          var sMin = parseInt(row.querySelector('.ed-step-min').value, 10) || 15;
+          var sParam = row.querySelector('.ed-step-param').value.trim();
+          if (sName) {
+            steps.push({ stepNo: idx + 1, name: sName, timerMin: sMin, targetParam: sParam });
+          }
+        });
+
+        if (!steps.length) {
+          toast('Add at least one numbered procedure step before saving.', 'warning');
+          return;
+        }
+
+        // Uniqueness guard: (protocolCode, versionNumber)
+        var duplicate = state.protocols.find(function (p) {
+          return p.protocolCode === code && p.versionNumber === verNum && p.id !== state.editingProtocolId;
+        });
+        if (duplicate) {
+          toast('Version ' + code + ' v' + verNum + ' already exists. Increment versionNumber to preserve immutability.', 'error');
+          return;
+        }
+
+        var estMin = steps.reduce(function (a, s) { return a + s.timerMin; }, 0);
+        var payload = {
+          protocolCode: code,
+          title: title,
+          versionNumber: verNum,
+          domainType: domainType,
+          biosafetyLevel: biosafetyLevel,
+          ghsHazardCodes: ghs,
+          stepsSchemaJson: {
+            estimatedDurationMin: estMin,
+            requiredInstrumentClass: reqClass,
+            ppe: ppe.length ? ppe : ['Nitrile Gloves', 'Lab Coat'],
+            steps: steps
+          },
+          approvedByName: 'Dr. Elena Rostova (Draft Author)',
+          status: 'DRAFT',
+          version: verNum,
+          updatedAt: new Date().toISOString(),
+          isDeleted: false
+        };
+
+        var btn = document.getElementById('btnSaveProtocol');
+        var origText = btn.textContent;
+        state.isSubmitting = true;
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        try {
+          if (state.editingProtocolId) {
+            if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+              await window.rapiderApi.updateById('IndLabProtocol', state.editingProtocolId, payload);
+              clearSwrCache();
+            }
+            var idx = state.protocols.findIndex(function (p) { return p.id === state.editingProtocolId; });
+            if (idx !== -1) {
+              state.protocols[idx] = normalizeProtocol(Object.assign({}, state.protocols[idx], payload));
+            }
+            toast('Updated draft ' + code + ' v' + verNum + '.', 'success');
+          } else {
+            var newId = code.toLowerCase() + '-v' + verNum + '-' + Date.now().toString(36);
+            if (window.rapiderApi && typeof window.rapiderApi.create === 'function') {
+              var created = await window.rapiderApi.create('IndLabProtocol', payload);
+              if (created && created.id) newId = created.id;
+              clearSwrCache();
+            }
+            payload.id = newId;
+            state.protocols.unshift(normalizeProtocol(payload));
+            toast('Created draft SOP ' + code + ' v' + verNum + '.', 'success');
+          }
+
+          document.getElementById('protocolEditorModal').classList.remove('open');
+          renderAll();
+          if (state.selectedProtocolId === state.editingProtocolId) {
+            renderInspector();
+          }
+        } catch (err) {
+          toast('Failed to save protocol: ' + (err && err.message ? err.message : 'Unexpected error'), 'error');
+        } finally {
+          state.isSubmitting = false;
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      }
+
+      // ---------- Approve & Activate Draft SOP (Auto-supersedes prior active version) ----------
+      async function approveDraftProtocol(protocolId) {
+        var target = state.protocols.find(function (p) { return p.id === protocolId; });
+        if (!target || target.status !== 'DRAFT') return;
+
+        var priorActive = state.protocols.filter(function (p) {
+          return p.protocolCode === target.protocolCode && p.status === 'APPROVED_ACTIVE' && p.id !== target.id;
+        });
+
+        try {
+          var nowIso = new Date().toISOString();
+          if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+            await window.rapiderApi.updateById('IndLabProtocol', target.id, {
+              status: 'APPROVED_ACTIVE',
+              approvedByName: 'Dr. Aris Thorne',
+              updatedAt: nowIso
+            });
+            for (var i = 0; i < priorActive.length; i++) {
+              await window.rapiderApi.updateById('IndLabProtocol', priorActive[i].id, {
+                status: 'SUPERSEDED',
+                updatedAt: nowIso
+              });
+            }
+            clearSwrCache();
+          }
+
+          target.status = 'APPROVED_ACTIVE';
+          target.approvedByName = 'Dr. Aris Thorne';
+          target.updatedAt = nowIso;
+          priorActive.forEach(function (oldP) {
+            oldP.status = 'SUPERSEDED';
+            oldP.updatedAt = nowIso;
+          });
+
+          renderAll();
+          if (state.selectedProtocolId === target.id) renderInspector();
+          toast('Approved ' + target.protocolCode + ' v' + target.versionNumber + ' as APPROVED_ACTIVE' + (priorActive.length ? ' (prior version superseded).' : '.'), 'success');
+        } catch (err) {
+          toast('Unable to approve SOP: ' + (err && err.message ? err.message : 'Unexpected error'), 'error');
+        }
+      }
+
+      // ---------- Custom Delete Confirmation (Draft Only) ----------
+      function openDeleteConfirm(protocolId) {
+        var target = state.protocols.find(function (p) { return p.id === protocolId; });
+        if (!target) return;
+        if (target.status !== 'DRAFT') {
+          toast('Approved or superseded SOP versions are immutable and cannot be deleted.', 'warning');
+          return;
+        }
+        state.pendingDeleteId = protocolId;
+        document.getElementById('confirmDeleteMessage').textContent =
+          'Are you sure you want to delete draft protocol "' + target.protocolCode + ' v' + target.versionNumber + ' — ' + target.title + '"? This action cannot be undone.';
+        document.getElementById('confirmDeleteModal').classList.add('open');
+      }
+
+      async function confirmDeleteProtocol() {
+        if (!state.pendingDeleteId || state.isSubmitting) return;
+        var target = state.protocols.find(function (p) { return p.id === state.pendingDeleteId; });
+        if (!target) return;
+
+        var okBtn = document.getElementById('rapiderConfirmOkBtn');
+        var origText = okBtn.textContent;
+        state.isSubmitting = true;
+        okBtn.disabled = true;
+        okBtn.textContent = 'Deleting...';
+
+        try {
+          if (window.rapiderApi && typeof window.rapiderApi.deleteById === 'function') {
+            await window.rapiderApi.deleteById('IndLabProtocol', target.id);
+            clearSwrCache();
+          }
+          state.protocols = state.protocols.filter(function (p) { return p.id !== target.id; });
+          document.getElementById('confirmDeleteModal').classList.remove('open');
+          if (state.selectedProtocolId === target.id) closeInspector();
+          renderAll();
+          toast('Deleted draft SOP ' + target.protocolCode + ' v' + target.versionNumber + '.', 'success');
+        } catch (err) {
+          toast('Delete failed: ' + (err && err.message ? err.message : 'Unexpected error'), 'error');
+        } finally {
+          state.isSubmitting = false;
+          state.pendingDeleteId = null;
+          okBtn.disabled = false;
+          okBtn.textContent = origText;
+        }
+      }
+
+      // ---------- Grounded AI SOP Copilot ----------
+      function answerGroundedSopQuestion(prompt) {
+        var lower = prompt.toLowerCase();
+        var v3 = state.protocols.find(function (p) { return p.protocolCode === 'SOP-SEC-HPLC-003' && p.versionNumber === 3; });
+        var v2 = state.protocols.find(function (p) { return p.protocolCode === 'SOP-SEC-HPLC-003' && p.versionNumber === 2; });
+        var amide = state.protocols.find(function (p) { return p.protocolCode === 'SOP-SYN-AMIDE-001'; });
+
+        if (lower.indexOf('compare') !== -1 || lower.indexOf('sec-hplc') !== -1 || lower.indexOf('v2') !== -1) {
+          var d3 = v3 ? v3.stepsSchemaJson.estimatedDurationMin : 95;
+          var d2 = v2 ? v2.stepsSchemaJson.estimatedDurationMin : 140;
+          return '<strong>Version Comparison: SOP-SEC-HPLC-003 (v3 vs. Superseded v2)</strong><br/>' +
+            '• <strong>Cycle Time:</strong> Reduced from <span class="mono">' + d2 + ' min</span> (v2) to <span class="mono">' + d3 + ' min</span> (v3, <strong>-32.1%</strong>).<br/>' +
+            '• <strong>Column Architecture:</strong> Upgraded from legacy 4.6x300 mm TSKgel G3000SWxl to ACQUITY Premier Protein SEC 250A at 0.30 mL/min PBS 2X.<br/>' +
+            '• <strong>Safety &amp; Release Gate:</strong> Added <span class="mono">GHS07</span> irritant flag, Lab Coat PPE, and explicit release gate <span class="mono">&gt;= 98.00% monomer</span> (cited in locked <span class="mono">ELN-2026-1104</span> at 99.15%).';
+        }
+
+        if (lower.indexOf('amide') !== -1 || lower.indexOf('ppe') !== -1 || lower.indexOf('ghs') !== -1) {
+          var ppeList = amide ? amide.stepsSchemaJson.ppe.join(', ') : 'Certified Chemical Fume Hood, Flame-Resistant Lab Coat, Viton/Nitrile Gloves, Splash Goggles';
+          return '<strong>Safety &amp; GHS Profile: SOP-SYN-AMIDE-001 v1</strong><br/>' +
+            '• <strong>Containment:</strong> <span class="mono">CHEM_FUME_HOOD</span> (0.0 °C under N2 blanket for HATU/DMF charge).<br/>' +
+            '• <strong>GHS Hazards:</strong> <span class="mono">GHS02</span> (Flammable), <span class="mono">GHS06</span> (Acute Toxicity), <span class="mono">GHS08</span> (Health Hazard).<br/>' +
+            '• <strong>Mandatory PPE:</strong> ' + esc(ppeList) + '.<br/>' +
+            '• <strong>Execution Reference:</strong> Executed in <span class="mono">ELN-2026-1106</span> (81.83% isolated yield, awaiting witness).';
+        }
+
+        var ranked = state.protocols.slice().sort(function (a, b) {
+          return getLinkedEntries(b.id).length - getLinkedEntries(a.id).length;
+        });
+        var top = ranked[0];
+        var topRuns = top ? getLinkedEntries(top.id) : [];
+        return '<strong>Live SOP Adoption &amp; Deviation Audit</strong><br/>' +
+          '• <strong>Highest Adoption:</strong> <span class="mono">' + esc(top ? top.protocolCode + ' v' + top.versionNumber : 'SOP-SEC-HPLC-003 v3') + '</span> (' + topRuns.length + ' ELN entries: ' + topRuns.map(function (e) { return '<span class="mono">' + esc(e.entryNumber) + '</span>'; }).join(', ') + ').<br/>' +
+          '• <strong>Protocol Deviations Flagged:</strong> <span class="mono">ELN-2026-1109</span> (CRITICAL — quarantined cryovial + overdue <span class="mono">AST-HPLC-01</span>) and <span class="mono">ELN-2026-1105</span> (MINOR — Day 8.5 harvest).<br/>' +
+          '• <strong>Library Health:</strong> ' + state.protocols.filter(function (x) { return x.status === 'APPROVED_ACTIVE'; }).length + ' active SOPs ready for one-click instantiation.';
+      }
+
+      function sendAiPrompt(promptText) {
+        var clean = String(promptText || '').trim();
+        if (!clean) return;
+        var msgBox = document.getElementById('aiMessages');
+
+        var userEl = document.createElement('div');
+        userEl.className = 'ai-msg user';
+        userEl.textContent = clean;
+        msgBox.appendChild(userEl);
+
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+            appSlug: 'laboratory-research-and-electronic-lab-notebooks',
+            route: 'protocols',
+            protocolCount: state.protocols.length,
+            prompt: clean
+          });
+        }
+
+        var replyEl = document.createElement('div');
+        replyEl.className = 'ai-msg assistant';
+        replyEl.innerHTML = answerGroundedSopQuestion(clean);
+        msgBox.appendChild(replyEl);
+        msgBox.scrollTop = msgBox.scrollHeight;
+      }
+
+      // ---------- Master Render ----------
+      function renderAll() {
+        renderSummaryBand();
+        renderDomainPills();
+        renderActiveFilterTags();
+        renderDirectory();
+      }
+
+      // ---------- Event Wiring ----------
+      function bindEvents() {
+        // Mobile Sidebar
+        var sidebar = document.getElementById('appSidebar');
+        var backdrop = document.getElementById('mobileBackdrop');
+        document.getElementById('btnMobileMenu').addEventListener('click', function () {
+          sidebar.classList.add('open');
+          backdrop.classList.add('open');
+        });
+        backdrop.addEventListener('click', function () {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+
+        // Sidebar route links
+        document.querySelectorAll('.nav-link[data-route]').forEach(function (link) {
+          link.addEventListener('click', function (e) {
+            var route = link.getAttribute('data-route');
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              e.preventDefault();
+              navigateTo(route);
+            }
+          });
+        });
+
+        // Header actions
+        document.getElementById('btnNewProtocol').addEventListener('click', function () {
+          openProtocolEditor('create', null);
+        });
+        document.getElementById('btnAskRapider').addEventListener('click', function () {
+          document.getElementById('aiCopilotDrawer').classList.add('open');
+        });
+        document.getElementById('btnCloseAiDrawer').addEventListener('click', function () {
+          document.getElementById('aiCopilotDrawer').classList.remove('open');
+        });
+
+        // Filters
+        document.getElementById('protocolSearchInput').addEventListener('input', function (e) {
+          state.filters.search = e.target.value;
+          saveFilters();
+          renderAll();
+        });
+        document.getElementById('bslFilterSelect').addEventListener('change', function (e) {
+          state.filters.bsl = e.target.value;
+          saveFilters();
+          renderAll();
+        });
+        document.getElementById('statusFilterSelect').addEventListener('change', function (e) {
+          state.filters.status = e.target.value;
+          saveFilters();
+          renderAll();
+        });
+        document.getElementById('ghsFilterSelect').addEventListener('change', function (e) {
+          state.filters.ghs = e.target.value;
+          saveFilters();
+          renderAll();
+        });
+        document.getElementById('btnClearAllFilters').addEventListener('click', window.clearAllFilters);
+
+        // Domain pills
+        document.getElementById('domainPillsBar').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-domain]');
+          if (!btn) return;
+          state.filters.domain = btn.getAttribute('data-domain');
+          saveFilters();
+          renderAll();
+        });
+
+        // Active chip removal
+        document.getElementById('activeChipsContainer').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-remove-filter]');
+          if (!btn) return;
+          var key = btn.getAttribute('data-remove-filter');
+          if (key === 'search') {
+            state.filters.search = '';
+            document.getElementById('protocolSearchInput').value = '';
+          } else if (key === 'domain') {
+            state.filters.domain = 'ALL';
+          } else if (key === 'bsl') {
+            state.filters.bsl = 'ALL';
+            document.getElementById('bslFilterSelect').value = 'ALL';
+          } else if (key === 'status') {
+            state.filters.status = 'ALL';
+            document.getElementById('statusFilterSelect').value = 'ALL';
+          } else if (key === 'ghs') {
+            state.filters.ghs = 'ALL';
+            document.getElementById('ghsFilterSelect').value = 'ALL';
+          }
+          saveFilters();
+          renderAll();
+        });
+
+        // View switcher (Card Gallery vs Version Families)
+        document.querySelectorAll('[data-view]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.viewMode = btn.getAttribute('data-view');
+            document.querySelectorAll('[data-view]').forEach(function (b) {
+              var act = b.getAttribute('data-view') === state.viewMode;
+              b.classList.toggle('active', act);
+              b.setAttribute('aria-selected', act ? 'true' : 'false');
+            });
+            renderDirectory();
+          });
+        });
+
+        // Summary Band quick-filters
+        document.getElementById('summaryBand').addEventListener('click', function (e) {
+          var navEl = e.target.closest('[data-nav]');
+          if (navEl && window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+            e.preventDefault();
+            navigateTo(navEl.getAttribute('data-nav'));
+            return;
+          }
+          var stCard = e.target.closest('[data-quick-status]');
+          if (stCard) {
+            state.filters.status = stCard.getAttribute('data-quick-status');
+            document.getElementById('statusFilterSelect').value = state.filters.status;
+            saveFilters();
+            renderAll();
+            return;
+          }
+          var bslCard = e.target.closest('[data-quick-bsl]');
+          if (bslCard) {
+            state.filters.bsl = bslCard.getAttribute('data-quick-bsl');
+            document.getElementById('bslFilterSelect').value = state.filters.bsl;
+            saveFilters();
+            renderAll();
+          }
+        });
+
+        // Directory Card Actions (delegated)
+        document.getElementById('protocolDirectoryRoot').addEventListener('click', function (e) {
+          if (e.target.closest('#btnEmptyReset')) {
+            window.clearAllFilters();
+            return;
+          }
+          if (e.target.closest('#btnEmptyAuthor')) {
+            openProtocolEditor('create', null);
+            return;
+          }
+          var instBtn = e.target.closest('[data-instantiate]');
+          if (instBtn) {
+            e.stopPropagation();
+            openInstantiateModal(instBtn.getAttribute('data-instantiate'));
+            return;
+          }
+          var forkBtn = e.target.closest('[data-fork-version]');
+          if (forkBtn) {
+            e.stopPropagation();
+            var src = state.protocols.find(function (p) { return p.id === forkBtn.getAttribute('data-fork-version'); });
+            if (src) openProtocolEditor('fork', src);
+            return;
+          }
+          var appBtn = e.target.closest('[data-approve-draft]');
+          if (appBtn) {
+            e.stopPropagation();
+            approveDraftProtocol(appBtn.getAttribute('data-approve-draft'));
+            return;
+          }
+          var editBtn = e.target.closest('[data-edit-draft]');
+          if (editBtn) {
+            e.stopPropagation();
+            var edSrc = state.protocols.find(function (p) { return p.id === editBtn.getAttribute('data-edit-draft'); });
+            if (edSrc) openProtocolEditor('edit', edSrc);
+            return;
+          }
+          var delBtn = e.target.closest('[data-delete-draft]');
+          if (delBtn) {
+            e.stopPropagation();
+            openDeleteConfirm(delBtn.getAttribute('data-delete-draft'));
+            return;
+          }
+          var diffBtn = e.target.closest('[data-inspect-diff]');
+          if (diffBtn) {
+            e.stopPropagation();
+            openInspector(diffBtn.getAttribute('data-inspect-diff'), 'lineage');
+            return;
+          }
+          var openBtn = e.target.closest('[data-open-inspector]');
+          if (openBtn) {
+            openInspector(openBtn.getAttribute('data-open-inspector'), 'steps');
+          }
+        });
+
+        // Inspector Drawer Events
+        document.getElementById('btnCloseInspector').addEventListener('click', closeInspector);
+        document.getElementById('sopInspectorDrawer').addEventListener('click', function (e) {
+          if (e.target === document.getElementById('sopInspectorDrawer')) closeInspector();
+        });
+        document.querySelectorAll('[data-inspector-tab]').forEach(function (tabBtn) {
+          tabBtn.addEventListener('click', function () {
+            state.inspectorTab = tabBtn.getAttribute('data-inspector-tab');
+            renderInspector();
+          });
+        });
+
+        document.getElementById('inspectorBody').addEventListener('click', function (e) {
+          var scaleBtn = e.target.closest('[data-scale-preset]');
+          if (scaleBtn) {
+            state.molarityScale = parseFloat(scaleBtn.getAttribute('data-scale-preset')) || 1.0;
+            renderInspector();
+            return;
+          }
+          var entryLink = e.target.closest('[data-nav-entry]');
+          if (entryLink && window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+            e.preventDefault();
+            navigateTo('eln-entry-detail', entryLink.getAttribute('data-nav-entry'));
+          }
+        });
+
+        document.getElementById('inspectorBody').addEventListener('input', function (e) {
+          if (e.target && e.target.id === 'customScaleInput') {
+            var val = parseFloat(e.target.value);
+            if (isFinite(val) && val > 0 && val <= 100) {
+              state.molarityScale = val;
+              renderInspector();
+              var refreshed = document.getElementById('customScaleInput');
+              if (refreshed) refreshed.focus();
+            }
+          }
+        });
+
+        document.getElementById('inspectorFooter').addEventListener('click', function (e) {
+          var instBtn = e.target.closest('[data-instantiate]');
+          if (instBtn) { openInstantiateModal(instBtn.getAttribute('data-instantiate')); return; }
+          var forkBtn = e.target.closest('[data-fork-version]');
+          if (forkBtn) {
+            var src = state.protocols.find(function (p) { return p.id === forkBtn.getAttribute('data-fork-version'); });
+            if (src) openProtocolEditor('fork', src);
+            return;
+          }
+          var editBtn = e.target.closest('[data-edit-draft]');
+          if (editBtn) {
+            var edSrc = state.protocols.find(function (p) { return p.id === editBtn.getAttribute('data-edit-draft'); });
+            if (edSrc) openProtocolEditor('edit', edSrc);
+            return;
+          }
+          var appBtn = e.target.closest('[data-approve-draft]');
+          if (appBtn) { approveDraftProtocol(appBtn.getAttribute('data-approve-draft')); }
+        });
+
+        // Instantiate Modal
+        document.getElementById('btnCloseInstantiate').addEventListener('click', function () {
+          document.getElementById('instantiateModal').classList.remove('open');
+        });
+        document.getElementById('btnCancelInstantiate').addEventListener('click', function () {
+          document.getElementById('instantiateModal').classList.remove('open');
+        });
+        document.getElementById('instantiateForm').addEventListener('submit', handleInstantiateSubmit);
+
+        // Editor Modal
+        document.getElementById('btnCloseEditor').addEventListener('click', function () {
+          document.getElementById('protocolEditorModal').classList.remove('open');
+        });
+        document.getElementById('btnCancelEditor').addEventListener('click', function () {
+          document.getElementById('protocolEditorModal').classList.remove('open');
+        });
+        document.getElementById('btnAddEditorStep').addEventListener('click', function () {
+          addEditorStepRow({ name: '', timerMin: 15, targetParam: '' });
+        });
+        document.getElementById('edStepsContainer').addEventListener('click', function (e) {
+          var rm = e.target.closest('.btn-remove-step');
+          if (!rm) return;
+          var rows = document.querySelectorAll('#edStepsContainer .step-editor-row');
+          if (rows.length <= 1) {
+            toast('A protocol requires at least one procedure step.', 'warning');
+            return;
+          }
+          rm.closest('.step-editor-row').remove();
+        });
+        document.getElementById('protocolEditorForm').addEventListener('submit', handleSaveProtocol);
+
+        // Delete Confirm Modal
+        document.getElementById('btnCloseConfirmDelete').addEventListener('click', function () {
+          document.getElementById('confirmDeleteModal').classList.remove('open');
+        });
+        document.getElementById('btnCancelConfirmDelete').addEventListener('click', function () {
+          document.getElementById('confirmDeleteModal').classList.remove('open');
+        });
+        document.getElementById('rapiderConfirmOkBtn').addEventListener('click', confirmDeleteProtocol);
+
+        // AI Copilot Drawer
+        document.getElementById('aiCopilotDrawer').addEventListener('click', function (e) {
+          if (e.target === document.getElementById('aiCopilotDrawer')) {
+            document.getElementById('aiCopilotDrawer').classList.remove('open');
+            return;
+          }
+          var chip = e.target.closest('[data-ai-prompt]');
+          if (chip) sendAiPrompt(chip.getAttribute('data-ai-prompt'));
+        });
+        document.getElementById('aiPromptForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var inp = document.getElementById('aiPromptInput');
+          sendAiPrompt(inp.value);
+          inp.value = '';
+        });
+
+        // Escape key closes overlays
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeInspector();
+            document.getElementById('instantiateModal').classList.remove('open');
+            document.getElementById('protocolEditorModal').classList.remove('open');
+            document.getElementById('confirmDeleteModal').classList.remove('open');
+            document.getElementById('aiCopilotDrawer').classList.remove('open');
+          }
+        });
+      }
+
+      // ---------- Init ----------
+      loadSavedFilters();
+      document.getElementById('protocolSearchInput').value = state.filters.search;
+      document.getElementById('bslFilterSelect').value = state.filters.bsl;
+      document.getElementById('statusFilterSelect').value = state.filters.status;
+      document.getElementById('ghsFilterSelect').value = state.filters.ghs;
+
+      bindEvents();
+      hydrateData();
+    })();
+  </script>
+</body>
+</html>
