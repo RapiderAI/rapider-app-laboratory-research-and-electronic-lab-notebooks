@@ -1,0 +1,3011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>R&amp;D Lab Hub — Rapider Laboratory Research &amp; Electronic Lab Notebooks</title>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5642ce;
+      --primary-soft: #f1effd;
+      --hero-bg: #252840;
+      --hero-surface: #2f3350;
+      --canvas: #f5f6fa;
+      --card: #ffffff;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d8deec;
+      --success: #0e9368;
+      --success-soft: #e8f7f1;
+      --warning: #c47614;
+      --warning-soft: #fef4e6;
+      --danger: #d63649;
+      --danger-soft: #fdecef;
+      --info: #0b7ea4;
+      --info-soft: #e8f5fa;
+      --stealth: #6854df;
+      --stealth-soft: #f1effd;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Shell & Sidebar */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-meta {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-suite {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .nav-group {
+      margin-bottom: 14px;
+    }
+
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      color: var(--muted);
+      padding: 4px 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-link:hover {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-link.active svg {
+      opacity: 1;
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 12px 10px 4px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .compliance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.45);
+      z-index: 25;
+    }
+
+    /* Main Workspace */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .page {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 24px 28px 36px;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    /* Editorial Header */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .head-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -0.75px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 640px;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .study-select {
+      height: 36px;
+      padding: 0 30px 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+    }
+
+    .study-select:focus {
+      border-color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--canvas);
+      border-color: #c5cde0;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff !important;
+    }
+
+    .btn.sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--primary);
+    }
+
+    .btn.ghost:hover {
+      background: var(--primary-soft);
+    }
+
+    /* Semantic Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tag-primary { background: var(--primary-soft); color: var(--primary); }
+    .tag-success { background: var(--success-soft); color: var(--success); }
+    .tag-warning { background: var(--warning-soft); color: var(--warning); }
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+    .tag-info { background: var(--info-soft); color: var(--info); }
+    .tag-neutral { background: #eff1f7; color: #4f5b72; }
+
+    /* Conditional Critical Alert Strip */
+    .alert-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      margin-bottom: 18px;
+      border: 1px solid #f4c6cd;
+      background: linear-gradient(90deg, #fff6f7 0%, #fffbf2 100%);
+    }
+
+    .alert-strip.nominal {
+      border-color: #c2ebd9;
+      background: var(--success-soft);
+    }
+
+    .alert-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .alert-pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 0 4px rgba(214, 54, 73, 0.18);
+      flex-shrink: 0;
+      animation: pulseRing 1.9s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(214, 54, 73, 0.35); }
+      70% { box-shadow: 0 0 0 7px rgba(214, 54, 73, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(214, 54, 73, 0); }
+    }
+
+    .alert-strip-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .alert-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .alert-strip-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Executive Pulse Band */
+    .pulse-band {
+      display: grid;
+      grid-template-columns: 1.55fr repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .hero-card {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hero-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #a7b1d4;
+    }
+
+    .hero-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 8px 0 4px;
+    }
+
+    .hero-figure {
+      font-size: 32px;
+      font-weight: 750;
+      letter-spacing: -1px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .hero-delta {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6ee7b7;
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      color: #b7c0de;
+      margin: 0;
+    }
+
+    .hero-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(255, 255, 255, 0.11);
+      font-size: 12px;
+      color: #d6dcf5;
+    }
+
+    .hero-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #c5bcff;
+      font-weight: 600;
+    }
+
+    .hero-link:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 17px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+      cursor: pointer;
+    }
+
+    .kpi-card:hover {
+      border-color: #c8d0e7;
+      transform: translateY(-1px);
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--muted);
+    }
+
+    .kpi-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-value {
+      font-size: 27px;
+      font-weight: 750;
+      letter-spacing: -0.8px;
+      line-height: 1.05;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value.accent-primary { color: var(--primary); }
+    .kpi-value.accent-warning { color: var(--warning); }
+    .kpi-value.accent-danger { color: var(--danger); }
+    .kpi-value.accent-success { color: var(--success); }
+
+    .kpi-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* 12-Column Asymmetric Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.25px;
+    }
+
+    .panel-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(23, 33, 55, 0.06);
+    }
+
+    /* Tile A: Velocity SVG Chart + Study Pills + Assay Pipeline */
+    .chart-shell {
+      position: relative;
+      width: 100%;
+      background: #fafbfe;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 14px 10px;
+      margin-bottom: 14px;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .study-pills-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .study-pill-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .study-pill-card:hover {
+      border-color: var(--primary);
+      background: #faf9ff;
+    }
+
+    .study-pill-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .study-pill-code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .study-pill-name {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 190px;
+    }
+
+    .assay-pipeline-strip {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .pipeline-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .pipeline-stages {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .stage-cell {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.14s ease;
+    }
+
+    .stage-cell:hover {
+      border-color: var(--primary);
+    }
+
+    .stage-name {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stage-count-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .stage-count {
+      font-size: 17px;
+      font-weight: 750;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-bar {
+      height: 4px;
+      border-radius: 99px;
+      background: #e4e8f2;
+      overflow: hidden;
+    }
+
+    .stage-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    /* Tile B: Cold-Storage Semicircular Arc Gauges */
+    .gauge-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .gauge-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 10px 10px;
+      text-align: center;
+      background: #fafbfe;
+      transition: border-color 0.14s ease, transform 0.12s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .gauge-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .gauge-card.excursion {
+      border-color: #f3b8c0;
+      background: #fff8f9;
+    }
+
+    .gauge-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .gauge-temp {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .gauge-cap {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .quarantine-box {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quarantine-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .quarantine-row.critical {
+      border-color: #f4c6cd;
+      background: #fff9fa;
+    }
+
+    .quarantine-info {
+      min-width: 0;
+    }
+
+    .quarantine-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .quarantine-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Tile C: Pending Witnessing Queue Cards */
+    .queue-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .witness-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 14px;
+      background: var(--card);
+      transition: border-color 0.14s ease;
+    }
+
+    .witness-card:hover {
+      border-color: #c5cde0;
+    }
+
+    .witness-card.stealth {
+      border-left: 3px solid var(--primary);
+    }
+
+    .witness-card.rejected {
+      border-left: 3px solid var(--danger);
+      background: #fffbfc;
+    }
+
+    .witness-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .witness-code-link {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .witness-code-link:hover {
+      text-decoration: underline;
+    }
+
+    .witness-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink);
+      margin: 2px 0 6px;
+      line-height: 1.35;
+    }
+
+    .witness-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .witness-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+
+    .separation-note {
+      font-size: 11.5px;
+      color: var(--success);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Tile D: Instrument Calibration Matrix + Low-Par Reagent Advisory */
+    .instrument-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .inst-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      background: #fafbfe;
+      cursor: pointer;
+      transition: border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .inst-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .inst-card.locked {
+      border-color: #f4c6cd;
+      background: #fff7f8;
+    }
+
+    .inst-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .inst-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .inst-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inst-foot {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .reagent-advisory {
+      border: 1px solid #f6d8ad;
+      background: #fffaf2;
+      border-radius: 11px;
+      padding: 12px 14px;
+      margin-top: auto;
+    }
+
+    .reagent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .reagent-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .reagent-body {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .reagent-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Bottom Quick-Action Command Bar */
+    .command-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .cmd-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.14s ease, transform 0.12s ease;
+    }
+
+    .cmd-tile:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .cmd-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cmd-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .cmd-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Empty State Card */
+    .empty-tile {
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 22px 16px;
+      text-align: center;
+      color: var(--muted);
+      background: #fafbfe;
+    }
+
+    .empty-tile strong {
+      display: block;
+      color: var(--ink);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    /* Slide-Over Drawer (AI Copilot & Telemetry Inspector) */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.38);
+      display: none;
+      justify-content: flex-end;
+      z-index: 60;
+    }
+
+    .drawer-overlay.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: 440px;
+      max-width: 100vw;
+      height: 100vh;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(23, 33, 55, 0.14);
+    }
+
+    .drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: #fafbfe;
+    }
+
+    .prompt-chip {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: #fafbfe;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .prompt-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .ai-msg {
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .ai-msg.user {
+      background: var(--primary-soft);
+      color: var(--ink);
+      align-self: flex-end;
+      max-width: 90%;
+      font-weight: 500;
+    }
+
+    .ai-msg.assistant {
+      background: #f8f9fd;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .ai-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ai-input {
+      flex: 1;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .ai-input:focus {
+      border-color: var(--primary);
+    }
+
+    .inspector-kv {
+      display: grid;
+      grid-template-columns: 126px minmax(0, 1fr);
+      gap: 8px 12px;
+      font-size: 12.5px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fafbfe;
+    }
+
+    .inspector-k {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .inspector-v {
+      color: var(--ink);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    /* Toast Notification */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 22px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast-item {
+      background: var(--hero-bg);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(23, 33, 55, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 380px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1240px) {
+      .pulse-band {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hero-card {
+        grid-column: span 2;
+      }
+      .col-7, .col-5, .col-6 {
+        grid-column: span 12;
+      }
+      .command-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .sidebar {
+        position: fixed;
+        left: -240px;
+        top: 0;
+        width: 224px;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .mobile-backdrop.open {
+        display: block;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .page {
+        padding: 18px 16px 28px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .pulse-band {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero-card {
+        grid-column: span 1;
+      }
+      .gauge-grid,
+      .study-pills-grid,
+      .instrument-grid,
+      .command-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .pipeline-stages {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+  <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <aside class="sidebar" id="appSidebar" aria-label="Laboratory Research Navigation">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.8 18.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9.5V3"></path>
+            <path d="M7.5 15h9"></path>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title">Rapider R&amp;D ELN</div>
+          <div class="brand-suite">IND Suite · Lab Hub</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link active" href="#/dashboard" data-route="dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+              <span>R&amp;D Lab Hub</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/eln-entries" data-route="eln-entries">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><path d="M8 7h8"></path><path d="M8 11h6"></path></svg>
+              <span>Lab Notebook Entries</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/protocols" data-route="protocols">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12l2 2 4-4"></path></svg>
+              <span>Protocols &amp; SOP Library</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Registry &amp; Sample Lineage</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/entity-registry" data-route="entity-registry">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"></path><path d="M12 12l8.5-5"></path><path d="M12 12v10"></path><path d="M12 12L3.5 7"></path></svg>
+              <span>Molecular &amp; Entity Registry</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/sample-containers" data-route="sample-containers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h8"></path><path d="M9 3v14a3 3 0 0 0 6 0V3"></path><path d="M9 11h6"></path></svg>
+              <span>Samples, Vials &amp; Plates</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/freezer-storage" data-route="freezer-storage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M4 10h16"></path><path d="M8 6h2"></path><path d="M8 14h2"></path></svg>
+              <span>Freezers, Racks &amp; Boxes</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Assays, Compliance &amp; Transfer</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/assay-runs-board" data-route="assay-runs-board">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="11" rx="1"></rect><rect x="17" y="4" width="4" height="14" rx="1"></rect></svg>
+              <span>Assay Queue &amp; Results</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/part11-signatures" data-route="part11-signatures">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+              <span>21 CFR Part 11 Witnessing</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/sar-tech-transfer" data-route="sar-tech-transfer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><circle cx="9" cy="14" r="2"></circle><circle cx="15" cy="9" r="2.5"></circle><circle cx="19" cy="13" r="1.5"></circle></svg>
+              <span>SAR Matrix &amp; PLM Transfer</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="compliance-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+          <span>21 CFR Part 11 Active</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Open navigation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"></path></svg>
+            </button>
+            <div>
+              <div class="eyebrow">IND SUITE · BIO-DISCOVERY WING B-204</div>
+              <h1 class="page-title">R&amp;D Lab Hub</h1>
+              <p class="subtitle">Real-time command center for 21 CFR Part 11 witnessing, core-facility assay queues, -80°C/LN2 thermal health, and GLP instrument readiness.</p>
+            </div>
+          </div>
+
+          <div class="head-actions">
+            <select id="studyFilterSelect" class="study-select" aria-label="Filter dashboard by R&D study project">
+              <option value="ALL">All Studies (4 active)</option>
+            </select>
+            <button type="button" class="btn" id="btnAskRapider">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+              <span>Ask Rapider</span>
+            </button>
+            <button type="button" class="btn primary" id="btnNewExperiment" style="color:#ffffff !important;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"></path></svg>
+              <span>New Experiment</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Conditional Critical Alert Strip -->
+        <section id="criticalAlertStrip" aria-live="polite"></section>
+
+        <!-- Executive Pulse Band: Hero + 4 Scientific Pillar KPIs -->
+        <section class="pulse-band" id="pulseBand" aria-label="Laboratory KPI overview"></section>
+
+        <!-- Asymmetric 12-Column Bento Grid -->
+        <section class="bento-grid">
+          <!-- Tile A (7 cols): Experiment & Witness Velocity + Study Breakdown + Assay Pipeline -->
+          <article class="panel col-7">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Experiment &amp; Witness Velocity</h2>
+                <p class="panel-sub">ELN entries authored vs. SHA-256 witnessed &amp; locked across active R&amp;D studies</p>
+              </div>
+              <div class="seg-control" role="tablist" aria-label="Chart timeframe">
+                <button type="button" class="seg-btn active" data-range="7d" role="tab" aria-selected="true">7 Days</button>
+                <button type="button" class="seg-btn" data-range="30d" role="tab" aria-selected="false">30 Days</button>
+              </div>
+            </div>
+
+            <div class="chart-shell">
+              <div class="chart-legend">
+                <div class="legend-items">
+                  <span class="legend-dot"><span class="swatch" style="background:var(--primary)"></span>Authored / Updated</span>
+                  <span class="legend-dot"><span class="swatch" style="background:var(--success)"></span>Witnessed &amp; Locked</span>
+                  <span class="legend-dot"><span class="swatch" style="background:var(--warning)"></span>Awaiting Witness</span>
+                </div>
+                <span class="mono" id="chartSummaryTag">7 total entries · 2 locked</span>
+              </div>
+              <div id="chartTooltip" class="chart-tooltip"></div>
+              <div id="velocityChartContainer" style="width:100%;overflow:hidden;"></div>
+            </div>
+
+            <div class="study-pills-grid" id="studyPillsGrid"></div>
+
+            <div class="assay-pipeline-strip">
+              <div class="pipeline-label-row">
+                <strong style="font-size:12.5px;color:var(--ink);">Core-Facility Assay Pipeline Distribution</strong>
+                <a href="#/assay-runs-board" data-nav="assay-runs-board" style="font-size:12px;font-weight:600;color:var(--primary);">Open Kanban Board →</a>
+              </div>
+              <div class="pipeline-stages" id="assayPipelineStages"></div>
+            </div>
+          </article>
+
+          <!-- Tile B (5 cols): Cold-Storage Capacity & Thermal Health Gauges -->
+          <article class="panel col-5">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Cold-Storage Capacity &amp; Thermal Health</h2>
+                <p class="panel-sub">-80°C ULT freezers, LN2 vapor dewar &amp; freeze-thaw watchlist</p>
+              </div>
+              <a href="#/freezer-storage" data-nav="freezer-storage" class="btn sm">Inspect Freezers</a>
+            </div>
+
+            <div class="gauge-grid" id="coldStorageGauges"></div>
+
+            <div class="quarantine-box" id="quarantineWatchlist"></div>
+          </article>
+
+          <!-- Tile C (6 cols): Pending 21 CFR Part 11 Witnessing Queue -->
+          <article class="panel col-6">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">21 CFR Part 11 Witnessing Queue</h2>
+                <p class="panel-sub">Independent peer &amp; QA countersignatures routed via Home WorkItems</p>
+              </div>
+              <div class="seg-control" id="witnessFilterTabs" role="tablist" aria-label="Witness queue filter">
+                <button type="button" class="seg-btn active" data-wtab="AWAITING_WITNESS">Awaiting Witness</button>
+                <button type="button" class="seg-btn" data-wtab="REJECTED_NEEDS_REVISION">Needs Revision</button>
+                <button type="button" class="seg-btn" data-wtab="ALL_OPEN">All Open</button>
+              </div>
+            </div>
+
+            <div class="queue-stack" id="witnessQueueList"></div>
+          </article>
+
+          <!-- Tile D (6 cols): Instrument Calibration Matrix & Low-Par Reagent Advisories -->
+          <article class="panel col-6">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">GLP Instrument Calibration &amp; Stockroom Par</h2>
+                <p class="panel-sub">Live OpsOperationsAsset calibration gates &amp; reagent reorder advisories</p>
+              </div>
+              <a href="#/assay-runs-board" data-nav="assay-runs-board" class="btn sm">Calibration Gates</a>
+            </div>
+
+            <div class="instrument-grid" id="instrumentMatrixGrid"></div>
+
+            <div id="reagentAdvisoryContainer"></div>
+          </article>
+        </section>
+
+        <!-- Bottom Quick-Action Command Bar -->
+        <section class="command-bar" id="quickCommandBar" aria-label="Quick laboratory actions"></section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Grounded AI Scientific Copilot Drawer (ELN-024) -->
+  <div class="drawer-overlay" id="aiCopilotDrawer" role="dialog" aria-modal="true" aria-labelledby="aiDrawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom:2px;">GROUNDED SCIENTIFIC COPILOT · ELN-024</div>
+          <h3 id="aiDrawerTitle" style="margin:0;font-size:15px;font-weight:700;">Ask Rapider Lab Intelligence</h3>
+        </div>
+        <button type="button" class="btn sm" id="btnCloseAiDrawer" aria-label="Close AI Copilot">Close</button>
+      </div>
+      <div class="drawer-body" id="aiMessages">
+        <div class="ai-msg assistant">
+          <strong>Grounded to live R&amp;D records.</strong> Every response cites exact <span class="mono">ELN-*</span>, <span class="mono">REG-*</span>, <span class="mono">SMP-*</span>, <span class="mono">ASR-*</span>, and <span class="mono">AST-*</span> records while respecting <span class="mono">STEALTH_RESTRICTED</span> ACLs. Select a briefing prompt below or ask a question.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <button type="button" class="prompt-chip" data-ai-prompt="Summarize active GLP blockers, overdue instrument calibrations, and quarantined vials across PRJ-ONCO-2026.">Summarize active GLP blockers, overdue instrument calibrations &amp; quarantined vials across PRJ-ONCO-2026</button>
+          <button type="button" class="prompt-chip" data-ai-prompt="Which humanized IgG1 candidates meet Kd < 2.5 nM and SEC-UPLC monomer purity >= 98.0% for PLM tech transfer?">Which humanized IgG1 candidates meet Kd &lt; 2.5 nM &amp; monomer purity &gt;= 98.0% for PLM transfer?</button>
+          <button type="button" class="prompt-chip" data-ai-prompt="Assess the -80°C freezer excursion on ULT-80-02 and check low-par stockroom reagent status.">Assess the -80°C freezer excursion on ULT-80-02 &amp; check low-par reagent reorder status</button>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <form class="ai-form" id="aiPromptForm">
+          <input type="text" class="ai-input" id="aiPromptInput" placeholder="Ask about ELN entries, REG-* potency, freezers..." autocomplete="off" />
+          <button type="submit" class="btn primary" style="color:#ffffff !important;">Ask</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Telemetry Inspector Drawer (Freezers & Instruments) -->
+  <div class="drawer-overlay" id="telemetryInspector" role="dialog" aria-modal="true" aria-labelledby="inspectorTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div class="eyebrow" id="inspectorEyebrow" style="margin-bottom:2px;">LAB TELEMETRY</div>
+          <h3 id="inspectorTitle" style="margin:0;font-size:15px;font-weight:700;">Asset Inspector</h3>
+        </div>
+        <button type="button" class="btn sm" id="btnCloseInspector" aria-label="Close inspector">Close</button>
+      </div>
+      <div class="drawer-body" id="inspectorBody"></div>
+      <div class="drawer-foot" id="inspectorFooter" style="display:flex;justify-content:flex-end;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Utilities ----------
+      function esc(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function toast(message, type) {
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          window.rapiderApi.showNotification({ type: type || 'info', message: message });
+          return;
+        }
+        var stack = document.getElementById('toastStack');
+        if (!stack) return;
+        var item = document.createElement('div');
+        item.className = 'toast-item';
+        var dotColor = type === 'success' ? '#34d399' : type === 'warning' ? '#fbbf24' : type === 'error' ? '#f87171' : '#a78bfa';
+        item.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:' + dotColor + ';flex-shrink:0;"></span><span>' + esc(message) + '</span>';
+        stack.appendChild(item);
+        setTimeout(function () {
+          item.style.opacity = '0';
+          item.style.transition = 'opacity 0.25s ease';
+          setTimeout(function () { if (item.parentNode) item.parentNode.removeChild(item); }, 260);
+        }, 3200);
+      }
+      window.toast = toast;
+
+      function navigateTo(route, id) {
+        var cleanRoute = String(route || 'dashboard').replace(/^#?\//, '');
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          if (id) {
+            window.rapiderApi.navigate([cleanRoute, id]);
+          } else {
+            window.rapiderApi.navigate([cleanRoute]);
+          }
+          return;
+        }
+        window.location.hash = id ? '#/' + cleanRoute + '/' + encodeURIComponent(id) : '#/' + cleanRoute;
+      }
+
+      function openRouteDrawer(route, id, title) {
+        if (window.rapiderApi && typeof window.rapiderApi.showPageDrawer === 'function') {
+          window.rapiderApi.showPageDrawer({
+            route: route,
+            payload: id ? { id: id } : {},
+            title: title || 'Laboratory Action',
+            placement: 'right',
+            width: 560
+          });
+          return;
+        }
+        navigateTo(route, id);
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return '—';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return months[d.getUTCMonth()] + ' ' + String(d.getUTCDate()).padStart(2, '0');
+      }
+
+      // ---------- Authentic Domain Preview Dataset (1:1 Aligned with sample-data.json, non-zero preview IDs) ----------
+      var PREVIEW_DATA = {
+        ApmProject: [
+          { id: 'prj-onco-2026', projectCode: 'PRJ-ONCO-2026', name: 'HER2 Humanized IgG1 Affinity Maturation', status: 'ACTIVE', stealth: false },
+          { id: 'prj-crispr-2026', projectCode: 'PRJ-CRISPR-2026', name: 'Stealth Base-Editing LNP Therapeutics', status: 'ACTIVE', stealth: true },
+          { id: 'prj-kinase-2026', projectCode: 'PRJ-KINASE-2026', name: 'Selective Oral BTK Small-Molecule Lead Opt', status: 'ACTIVE', stealth: true },
+          { id: 'prj-poly-2026', projectCode: 'PRJ-POLY-2026', name: 'Sustained-Release PLGA Hydrogel Formulation', status: 'ACTIVE', stealth: false }
+        ],
+        IndElnEntry: [
+          {
+            id: 'eln-2026-1104',
+            entryNumber: 'ELN-2026-1104',
+            title: 'GLP SEC-UPLC Purity & Biacore SPR Kinetics for mAb-HER2-v4 Lead Batch',
+            confidentialityTier: 'STANDARD_RD',
+            regulatedMode: 'GLP_GXP_21CFR11',
+            studyProjectId: 'prj-onco-2026',
+            authorName: 'Dr. Elena Rostova',
+            witnessWorkItemId: 'WI-PART11-1104',
+            status: 'WITNESSED_LOCKED',
+            contentSha256Digest: '8f4b2e19c7a05d63e41b8a9c2f07d5e31a6b4c8f92e05d71a3b6c8e4f91d20a7',
+            protocolDeviationsJson: { hasDeviations: false, items: [] },
+            lockedAt: '2026-12-11T16:45:00Z',
+            updatedAt: '2026-12-11T18:22:00Z'
+          },
+          {
+            id: 'eln-2026-1105',
+            entryNumber: 'ELN-2026-1105',
+            title: 'Transient ExpiCHO Expression & Protein-A Capture of mAb-HER2-v5 Fc-Silent',
+            confidentialityTier: 'STANDARD_RD',
+            regulatedMode: 'PATENT_WITNESSED',
+            studyProjectId: 'prj-onco-2026',
+            authorName: 'Dr. Maya Patel',
+            witnessWorkItemId: 'WI-PART11-1105',
+            status: 'AWAITING_WITNESS',
+            contentSha256Digest: null,
+            protocolDeviationsJson: { hasDeviations: true, items: [{ stepNo: 3, severity: 'MINOR', description: 'Harvest performed at Day 8.5 (+12h); viability >94%.' }] },
+            lockedAt: null,
+            updatedAt: '2026-12-11T15:40:00Z'
+          },
+          {
+            id: 'eln-2026-1106',
+            entryNumber: 'ELN-2026-1106',
+            title: 'HATU Amide Coupling Scale-Up & SAR Profiling of BTK Lead RPD-4022',
+            confidentialityTier: 'STEALTH_RESTRICTED',
+            regulatedMode: 'GLP_GXP_21CFR11',
+            studyProjectId: 'prj-kinase-2026',
+            authorName: 'Dr. Noah Kowalski',
+            witnessWorkItemId: 'WI-PART11-1106',
+            status: 'AWAITING_WITNESS',
+            contentSha256Digest: null,
+            protocolDeviationsJson: { hasDeviations: false, items: [] },
+            lockedAt: null,
+            updatedAt: '2026-12-11T16:10:00Z'
+          },
+          {
+            id: 'eln-2026-1107',
+            entryNumber: 'ELN-2026-1107',
+            title: 'sgRNA-PCSK9-ABE8e Base-Editing Potency Screen in Primary Hepatocytes',
+            confidentialityTier: 'STEALTH_RESTRICTED',
+            regulatedMode: 'PATENT_WITNESSED',
+            studyProjectId: 'prj-crispr-2026',
+            authorName: 'Dr. Maya Patel',
+            witnessWorkItemId: null,
+            status: 'IN_PROGRESS',
+            contentSha256Digest: null,
+            protocolDeviationsJson: { hasDeviations: false, items: [] },
+            lockedAt: null,
+            updatedAt: '2026-12-12T09:15:00Z'
+          },
+          {
+            id: 'eln-2026-1108',
+            entryNumber: 'ELN-2026-1108',
+            title: 'Double-Emulsion PLGA Microsphere Encapsulation & 28-Day Release Profile',
+            confidentialityTier: 'STANDARD_RD',
+            regulatedMode: 'GLP_GXP_21CFR11',
+            studyProjectId: 'prj-poly-2026',
+            authorName: 'Dr. Sophia Laurent',
+            witnessWorkItemId: 'WI-PART11-1108',
+            status: 'WITNESSED_LOCKED',
+            contentSha256Digest: '4d9a7c2e1f60b853e29a4c7f1b08d6e3a59c2f7b04e18d63a9c5f2b70e14d8a6',
+            protocolDeviationsJson: { hasDeviations: false, items: [] },
+            lockedAt: '2026-12-03T17:30:00Z',
+            updatedAt: '2026-12-03T17:30:00Z'
+          },
+          {
+            id: 'eln-2026-1109',
+            entryNumber: 'ELN-2026-1109',
+            title: 'mAb-HER2-v6 Affinity-Tuned Thermal Stress & SEC Purity Audit',
+            confidentialityTier: 'STANDARD_RD',
+            regulatedMode: 'GLP_GXP_21CFR11',
+            studyProjectId: 'prj-onco-2026',
+            authorName: 'Dr. Elena Rostova',
+            witnessWorkItemId: 'WI-PART11-1109',
+            status: 'REJECTED_NEEDS_REVISION',
+            contentSha256Digest: null,
+            protocolDeviationsJson: { hasDeviations: true, items: [{ stepNo: 2, severity: 'CRITICAL', description: 'Quarantined vial SMP-2026-8805 (4/3 freeze-thaw) queued on uncalibrated AST-HPLC-01.' }] },
+            lockedAt: null,
+            updatedAt: '2026-12-11T13:15:00Z'
+          },
+          {
+            id: 'eln-2026-1110',
+            entryNumber: 'ELN-2026-1110',
+            title: 'Exploratory Formulation Buffer Screen (Histidine vs. Acetate pH 5.5–6.5)',
+            confidentialityTier: 'STANDARD_RD',
+            regulatedMode: 'EXPLORATORY_NON_GXP',
+            studyProjectId: 'prj-onco-2026',
+            authorName: 'Liam Chen',
+            witnessWorkItemId: null,
+            status: 'IN_PROGRESS',
+            contentSha256Digest: null,
+            protocolDeviationsJson: { hasDeviations: false, items: [] },
+            lockedAt: null,
+            updatedAt: '2026-12-12T08:45:00Z'
+          }
+        ],
+        IndAssayResultRun: [
+          { id: 'asr-0601', runNumber: 'ASR-2026-0601', assayType: 'SEC-UPLC Monomer Purity', workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: 'Monomer Purity', primaryMetricValue: 99.15, primaryMetricUnit: '%', purityOrPassPct: 99.15, qcPassed: true, studyProjectId: 'prj-onco-2026', instrumentAssetId: 'ast-hplc-02', analystName: 'Liam Chen', entityCode: 'REG-PROT-00419' },
+          { id: 'asr-0602', runNumber: 'ASR-2026-0602', assayType: 'Biacore 8K+ SPR Kinetics', workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: 'Binding Affinity Kd', primaryMetricValue: 1.85, primaryMetricUnit: 'nM', purityOrPassPct: 99.15, qcPassed: true, studyProjectId: 'prj-onco-2026', instrumentAssetId: 'ast-spr-01', analystName: 'Liam Chen', entityCode: 'REG-PROT-00419' },
+          { id: 'asr-0603', runNumber: 'ASR-2026-0603', assayType: 'Biacore 8K+ SPR Kinetics', workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: 'Binding Affinity Kd', primaryMetricValue: 4.12, primaryMetricUnit: 'nM', purityOrPassPct: 97.4, qcPassed: true, studyProjectId: 'prj-onco-2026', instrumentAssetId: 'ast-spr-01', analystName: 'Liam Chen', entityCode: 'REG-PROT-00420' },
+          { id: 'asr-0604', runNumber: 'ASR-2026-0604', assayType: 'SEC-UPLC Monomer Purity (GLP Gate Blocked)', workflowStage: 'DATA_QC', primaryMetricName: 'Binding Affinity Kd', primaryMetricValue: 11.4, primaryMetricUnit: 'nM', purityOrPassPct: 91.2, qcPassed: false, studyProjectId: 'prj-onco-2026', instrumentAssetId: 'ast-hplc-01', analystName: 'Liam Chen', entityCode: 'REG-PROT-00421' },
+          { id: 'asr-0605', runNumber: 'ASR-2026-0605', assayType: 'Kinase Selectivity IC50 Panel', workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: 'BTK Potency IC50', primaryMetricValue: 3.2, primaryMetricUnit: 'nM', purityOrPassPct: 98.8, qcPassed: true, studyProjectId: 'prj-kinase-2026', instrumentAssetId: 'ast-hplc-02', analystName: 'Dr. Noah Kowalski', entityCode: 'REG-CHEM-01908' },
+          { id: 'asr-0606', runNumber: 'ASR-2026-0606', assayType: 'QuantStudio 7 qPCR Base-Edit Efficiency', workflowStage: 'IN_ASSAY_RUN', primaryMetricName: 'On-Target Edit %', primaryMetricValue: 78.4, primaryMetricUnit: '%', purityOrPassPct: 96.5, qcPassed: false, studyProjectId: 'prj-crispr-2026', instrumentAssetId: 'ast-qpcr-01', analystName: 'Liam Chen', entityCode: 'REG-OLIG-00305' },
+          { id: 'asr-0607', runNumber: 'ASR-2026-0607', assayType: '28-Day In-Vitro Dissolution', workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: '28d Cumulative Release', primaryMetricValue: 94.6, primaryMetricUnit: '%', purityOrPassPct: 99.4, qcPassed: true, studyProjectId: 'prj-poly-2026', instrumentAssetId: 'ast-hplc-02', analystName: 'Dr. Sophia Laurent', entityCode: 'REG-FORM-00210' },
+          { id: 'asr-0608', runNumber: 'ASR-2026-0608', assayType: 'DSC Thermal Stability (Tm1)', workflowStage: 'SAMPLES_RECEIVED', primaryMetricName: 'Thermal Melt Tm1', primaryMetricValue: 71.8, primaryMetricUnit: '°C', purityOrPassPct: 98.1, qcPassed: false, studyProjectId: 'prj-onco-2026', instrumentAssetId: 'ast-spr-01', analystName: 'Liam Chen', entityCode: 'REG-PROT-00419' },
+          { id: 'asr-0609', runNumber: 'ASR-2026-0609', assayType: 'LC-MS Intact Mass & N-Glycan Profile', workflowStage: 'REQUESTED', primaryMetricName: 'Intact Mass', primaryMetricValue: 148124.3, primaryMetricUnit: 'Da', purityOrPassPct: null, qcPassed: false, studyProjectId: 'prj-onco-2026', instrumentAssetId: 'ast-hplc-02', analystName: 'Unassigned', entityCode: 'REG-PROT-00420' }
+        ],
+        IndStorageHierarchy: [
+          { id: 'sto-ult-80-01', locationCode: 'ULT-80-01', name: 'Thermo TSX600 -80°C Freezer #01 (Biologics Primary)', levelType: 'ULT_FREEZER_MINUS80', targetTempC: -80.0, gridRows: 4, gridCols: 6, occupiedSlots: 19, emergencyContactPhone: '+16175550192', freezerAssetId: 'ast-ult-01', status: 'NORMAL' },
+          { id: 'sto-ult-80-02', locationCode: 'ULT-80-02', name: 'Thermo TSX600 -80°C Freezer #02 (Compressor Excursion Hold)', levelType: 'ULT_FREEZER_MINUS80', targetTempC: -80.0, gridRows: 4, gridCols: 6, occupiedSlots: 14, emergencyContactPhone: '+16175550199', freezerAssetId: 'ast-ult-02', status: 'TEMP_EXCURSION_HOLD' },
+          { id: 'sto-ln2-01', locationCode: 'LN2-DEW-01', name: 'Chart MVE 1830 LN2 Vapor Dewar #01 (Master Cell Banks)', levelType: 'LN2_DEWAR', targetTempC: -196.0, gridRows: 6, gridCols: 10, occupiedSlots: 44, emergencyContactPhone: '+16175550192', freezerAssetId: null, status: 'NORMAL' },
+          { id: 'sto-box-her2', locationCode: 'BOX-HER2-04', name: 'CryoBox-04: mAb-HER2 Purified Aliquots (9x9 Grid)', levelType: 'CRYOBOX_GRID', targetTempC: -80.0, gridRows: 9, gridCols: 9, occupiedSlots: 6, emergencyContactPhone: '+16175550192', freezerAssetId: 'ast-ult-01', status: 'NORMAL' }
+        ],
+        IndLabSampleContainer: [
+          { id: 'smp-8801', barcode: 'SMP-2026-8801', containerType: 'CRYOVIAL', lotNumber: 'LOT-HER2-V4-09B', gridPosition: 'A01', remainingQuantity: 450, quantityUnit: 'UL', freezeThawCycles: 1, maxAllowedFreezeThaw: 3, status: 'AVAILABLE', entityCode: 'REG-PROT-00419', storageCode: 'BOX-HER2-04' },
+          { id: 'smp-8802', barcode: 'SMP-2026-8802', containerType: 'CRYOVIAL', lotNumber: 'LOT-HER2-V4-09B', gridPosition: 'A02', remainingQuantity: 500, quantityUnit: 'UL', freezeThawCycles: 0, maxAllowedFreezeThaw: 3, status: 'AVAILABLE', entityCode: 'REG-PROT-00419', storageCode: 'BOX-HER2-04' },
+          { id: 'smp-8803', barcode: 'SMP-2026-8803', containerType: 'CRYOVIAL', lotNumber: 'LOT-HER2-V4-09B', gridPosition: 'A03', remainingQuantity: 475, quantityUnit: 'UL', freezeThawCycles: 2, maxAllowedFreezeThaw: 3, status: 'CHECKED_OUT', entityCode: 'REG-PROT-00419', storageCode: 'BOX-HER2-04' },
+          { id: 'smp-8804', barcode: 'SMP-2026-8804', containerType: 'CRYOVIAL', lotNumber: 'LOT-HER2-V5-02A', gridPosition: 'A04', remainingQuantity: 320, quantityUnit: 'UL', freezeThawCycles: 1, maxAllowedFreezeThaw: 3, status: 'AVAILABLE', entityCode: 'REG-PROT-00420', storageCode: 'BOX-HER2-04' },
+          { id: 'smp-8805', barcode: 'SMP-2026-8805', containerType: 'CRYOVIAL', lotNumber: 'LOT-HER2-V6-01C', gridPosition: 'A05', remainingQuantity: 180, quantityUnit: 'UL', freezeThawCycles: 4, maxAllowedFreezeThaw: 3, status: 'EXPIRED_QUARANTINE', entityCode: 'REG-PROT-00421', storageCode: 'BOX-HER2-04', biosafetyOfficerPhone: '+16175550199' },
+          { id: 'smp-8806', barcode: 'SMP-2026-8806', containerType: 'MICROTUBE', lotNumber: 'LOT-PLAS-0088-MIDI', gridPosition: 'B01', remainingQuantity: 120.5, quantityUnit: 'UL', freezeThawCycles: 2, maxAllowedFreezeThaw: 5, status: 'AVAILABLE', entityCode: 'REG-PLAS-0088', storageCode: 'BOX-HER2-04' },
+          { id: 'smp-8807', barcode: 'SMP-2026-8807', containerType: 'CRYOVIAL', lotNumber: 'LOT-CHO-4B-MCB01', gridPosition: 'A01', remainingQuantity: 1, quantityUnit: 'ML', freezeThawCycles: 0, maxAllowedFreezeThaw: 1, status: 'AVAILABLE', entityCode: 'REG-CELL-00112', storageCode: 'BOX-LN2-MCB-01' },
+          { id: 'smp-8808', barcode: 'SMP-2026-8808', containerType: 'CRYOVIAL', lotNumber: 'LOT-SGRNA-305-B2', gridPosition: 'B04', remainingQuantity: 0, quantityUnit: 'UL', freezeThawCycles: 3, maxAllowedFreezeThaw: 3, status: 'DEPLETED', entityCode: 'REG-OLIG-00305', storageCode: 'BOX-LN2-MCB-01' },
+          { id: 'plt-9601', barcode: 'PLT-2026-9601', containerType: 'WELL_PLATE_96', lotNumber: 'LOT-RPD4022-03', gridPosition: 'A01', remainingQuantity: 96, quantityUnit: 'UL', freezeThawCycles: 1, maxAllowedFreezeThaw: 4, status: 'AVAILABLE', entityCode: 'REG-CHEM-01908', storageCode: 'PLT-RACK-96-02' },
+          { id: 'plt-3841', barcode: 'PLT-2026-3841', containerType: 'WELL_PLATE_384', lotNumber: 'LOT-RPD4022-03-DIL', gridPosition: 'B02', remainingQuantity: 25, quantityUnit: 'UL', freezeThawCycles: 1, maxAllowedFreezeThaw: 4, status: 'CHECKED_OUT', entityCode: 'REG-CHEM-01908', storageCode: 'PLT-RACK-96-02' },
+          { id: 'rgt-1042', barcode: 'RGT-2026-1042', containerType: 'REAGENT_BOTTLE', lotNumber: 'LOT-ACN-2611-F8', gridPosition: 'A01', remainingQuantity: 2450, quantityUnit: 'ML', freezeThawCycles: 0, maxAllowedFreezeThaw: 0, status: 'AVAILABLE', entityCode: 'SKU-ACN-LCMS-4L', storageCode: 'AMB-CAB-01' }
+        ],
+        OpsOperationsAsset: [
+          { id: 'ast-hplc-01', assetTag: 'AST-HPLC-01', name: 'Agilent 1290 Infinity II UHPLC (Bay 1)', serialNumber: 'DEBAX04821', assetClass: 'ANALYTICAL_INSTRUMENT', facilityId: 'RM-BIO-204', condition: 'LOCKED_OUT_GLP', status: 'CALIBRATION_OVERDUE', warrantyExpiry: '2027-09-30' },
+          { id: 'ast-hplc-02', assetTag: 'AST-HPLC-02', name: 'Waters Acquity Premier SEC-UPLC (Bay 2)', serialNumber: 'M23UPA719G', assetClass: 'ANALYTICAL_INSTRUMENT', facilityId: 'RM-BIO-204', condition: 'EXCELLENT', status: 'CALIBRATED', warrantyExpiry: '2028-03-31' },
+          { id: 'ast-spr-01', assetTag: 'AST-SPR-01', name: 'Cytiva Biacore 8K+ Surface Plasmon Resonance', serialNumber: 'CYT-8KP-1194', assetClass: 'ANALYTICAL_INSTRUMENT', facilityId: 'RM-BIO-204', condition: 'EXCELLENT', status: 'CALIBRATED', warrantyExpiry: '2028-06-15' },
+          { id: 'ast-qpcr-01', assetTag: 'AST-QPCR-01', name: 'Thermo QuantStudio 7 Pro Real-Time PCR', serialNumber: 'QS7P-274091', assetClass: 'MOLECULAR_INSTRUMENT', facilityId: 'RM-BIO-204', condition: 'GOOD', status: 'CALIBRATED', warrantyExpiry: '2027-11-30' },
+          { id: 'ast-ult-01', assetTag: 'AST-ULT-01', name: 'Thermo TSX600 -80°C Ultra-Low Freezer #01', serialNumber: 'TSX600-88310', assetClass: 'COLD_STORAGE_EQUIPMENT', facilityId: 'RM-BIO-204', condition: 'GOOD', status: 'ACTIVE', warrantyExpiry: '2029-01-15' },
+          { id: 'ast-ult-02', assetTag: 'AST-ULT-02', name: 'Thermo TSX600 -80°C Ultra-Low Freezer #02', serialNumber: 'TSX600-88314', assetClass: 'COLD_STORAGE_EQUIPMENT', facilityId: 'RM-BIO-204', condition: 'NEEDS_SERVICE', status: 'ALARM_EXCURSION', warrantyExpiry: '2029-01-15' }
+        ],
+        OpsMaintenanceWorkOrder: [
+          { id: 'mwo-cal-041', workOrderNumber: 'MWO-CAL-2026-041', assetId: 'ast-hplc-01', type: 'CALIBRATION_OVERDUE', priority: 'CRITICAL', status: 'OPEN', state: 'IN_PROGRESS', scheduledDate: '2026-12-08' },
+          { id: 'mwo-cal-038', workOrderNumber: 'MWO-CAL-2026-038', assetId: 'ast-hplc-02', type: 'PREVENTIVE_CALIBRATION', priority: 'MEDIUM', status: 'COMPLETED', state: 'CLOSED', scheduledDate: '2026-11-18' },
+          { id: 'mwo-cal-039', workOrderNumber: 'MWO-CAL-2026-039', assetId: 'ast-spr-01', type: 'PREVENTIVE_CALIBRATION', priority: 'MEDIUM', status: 'COMPLETED', state: 'CLOSED', scheduledDate: '2026-11-24' },
+          { id: 'mwo-excur-044', workOrderNumber: 'MWO-EXCUR-2026-044', assetId: 'ast-ult-02', type: 'CORRECTIVE_FREEZER_COMPRESSOR', priority: 'HIGH', status: 'OPEN', state: 'DISPATCHED', scheduledDate: '2026-12-12' }
+        ],
+        OpsInventoryItem: [
+          { id: 'inv-acn-4l', sku: 'SKU-ACN-LCMS-4L', name: 'Acetonitrile LC-MS Optima Grade (4L)', category: 'CHROMATOGRAPHY_SOLVENT', reorderPoint: 6, safetyStock: 3, status: 'ACTIVE', standardCost: 148.5 },
+          { id: 'inv-pbs-1l', sku: 'SKU-PBS-10X-1L', name: "Dulbecco's PBS 10X Sterile Buffer (1L)", category: 'BUFFER_REAGENT', reorderPoint: 10, safetyStock: 4, status: 'ACTIVE', standardCost: 42.0 },
+          { id: 'inv-expicho', sku: 'SKU-EXPI-CHO-1L', name: 'ExpiCHO Chemically Defined Expression Medium (1L)', category: 'CELL_CULTURE_MEDIA', reorderPoint: 8, safetyStock: 4, status: 'LOW_STOCK_REORDER', standardCost: 289.0 },
+          { id: 'inv-plt-96', sku: 'SKU-PLT-96-UV', name: 'Corning 96-Well UV-Transparent Microplate', category: 'LAB_CONSUMABLE', reorderPoint: 5, safetyStock: 2, status: 'ACTIVE', standardCost: 315.0 },
+          { id: 'inv-cryo-2ml', sku: 'SKU-CRYO-2ML-BC', name: '2.0 mL 2D-Barcoded Cryovials (Rack/96)', category: 'CRYO_STORAGE_CONSUMABLE', reorderPoint: 12, safetyStock: 6, status: 'ACTIVE', standardCost: 94.25 }
+        ],
+        OpsPurchaseOrder: [
+          { id: 'po-4101', poNumber: 'PO-LAB-2026-4101', totalAmount: 3468.0, status: 'APPROVED_SENT', promisedDate: '2026-12-16', externalRef: 'REORDER-EXPI-CHO-LOWPAR' }
+        ],
+        IndResearchEntity: [
+          { id: 'reg-prot-00419', registryId: 'REG-PROT-00419', name: 'mAb-HER2-v4 (Lead Humanized IgG1)', entityClass: 'PROTEIN_ANTIBODY', lifecycleStage: 'PRECLINICAL_PILOT' },
+          { id: 'reg-prot-00420', registryId: 'REG-PROT-00420', name: 'mAb-HER2-v5 (Fc-Silent N297A Variant)', entityClass: 'PROTEIN_ANTIBODY', lifecycleStage: 'LEAD_OPTIMIZATION' },
+          { id: 'reg-prot-00421', registryId: 'REG-PROT-00421', name: 'mAb-HER2-v6 (Affinity-Tuned Y102F)', entityClass: 'PROTEIN_ANTIBODY', lifecycleStage: 'DISCOVERY' },
+          { id: 'reg-form-00210', registryId: 'REG-FORM-00210', name: 'DepotGel-PLGA-28d Sustained Release', entityClass: 'FORMULATION_RECIPE', lifecycleStage: 'GRADUATED_TO_PLM' },
+          { id: 'reg-chem-01908', registryId: 'REG-CHEM-01908', name: 'RPD-4022 (Reversible BTK Inhibitor)', entityClass: 'SMALL_MOLECULE', lifecycleStage: 'LEAD_OPTIMIZATION' },
+          { id: 'reg-olig-00305', registryId: 'REG-OLIG-00305', name: 'sgRNA-PCSK9-ABE8e-Exon4', entityClass: 'OLIGO_CRISPR', lifecycleStage: 'LEAD_OPTIMIZATION' },
+          { id: 'reg-plas-0088', registryId: 'REG-PLAS-0088', name: 'pCDNA3.4-HER2-VH-VL-Master', entityClass: 'PLASMID_DNA', lifecycleStage: 'LEAD_OPTIMIZATION' },
+          { id: 'reg-cell-00112', registryId: 'REG-CELL-00112', name: 'CHO-K1-GS-HER2-Clone4B', entityClass: 'CELL_LINE', lifecycleStage: 'PRECLINICAL_PILOT' },
+          { id: 'reg-poly-00074', registryId: 'REG-POLY-00074', name: 'PEG-b-PLGA-75-25-Triblock (45 kDa)', entityClass: 'POLYMER_MATERIAL', lifecycleStage: 'PRECLINICAL_PILOT' }
+        ],
+        IndLabProtocol: [
+          { id: 'sop-sec-3', protocolCode: 'SOP-SEC-HPLC-003', status: 'APPROVED_ACTIVE' },
+          { id: 'sop-spr-2', protocolCode: 'SOP-SPR-BIND-002', status: 'APPROVED_ACTIVE' },
+          { id: 'sop-cho-4', protocolCode: 'SOP-CHO-EXPR-004', status: 'APPROVED_ACTIVE' },
+          { id: 'sop-syn-1', protocolCode: 'SOP-SYN-AMIDE-001', status: 'APPROVED_ACTIVE' }
+        ]
+      };
+
+      // ---------- Application State ----------
+      var state = {
+        projects: [],
+        elnEntries: [],
+        assayRuns: [],
+        storageNodes: [],
+        containers: [],
+        assets: [],
+        workOrders: [],
+        inventoryItems: [],
+        purchaseOrders: [],
+        entities: [],
+        protocols: [],
+        selectedStudyId: 'ALL',
+        chartRange: '7d',
+        witnessTab: 'AWAITING_WITNESS',
+        reorderAcknowledged: false,
+        usingLiveApi: false
+      };
+
+      function filterActive(list) {
+        return Array.isArray(list) ? list.filter(function (r) { return r && r.isDeleted !== true; }) : [];
+      }
+
+      async function safeFindSWR(modelName, fallbackArr) {
+        if (window.rapiderApi && typeof window.rapiderApi.findSWR === 'function') {
+          try {
+            var res = await window.rapiderApi.findSWR(modelName, { limit: 200 });
+            if (Array.isArray(res)) {
+              state.usingLiveApi = true;
+              return filterActive(res);
+            }
+          } catch (err) {
+            console.warn('findSWR fallback for ' + modelName, err);
+          }
+        }
+        return filterActive(fallbackArr);
+      }
+
+      async function safeCountSWR(modelName, whereObj, fallbackCount) {
+        if (window.rapiderApi && typeof window.rapiderApi.countSWR === 'function') {
+          try {
+            var res = await window.rapiderApi.countSWR(modelName, whereObj || {});
+            if (res && typeof res.count === 'number') return res.count;
+            if (typeof res === 'number') return res;
+          } catch (err) {
+            console.warn('countSWR fallback for ' + modelName, err);
+          }
+        }
+        return fallbackCount;
+      }
+
+      async function hydrateAll() {
+        var results = await Promise.all([
+          safeFindSWR('ApmProject', PREVIEW_DATA.ApmProject),
+          safeFindSWR('IndElnEntry', PREVIEW_DATA.IndElnEntry),
+          safeFindSWR('IndAssayResultRun', PREVIEW_DATA.IndAssayResultRun),
+          safeFindSWR('IndStorageHierarchy', PREVIEW_DATA.IndStorageHierarchy),
+          safeFindSWR('IndLabSampleContainer', PREVIEW_DATA.IndLabSampleContainer),
+          safeFindSWR('OpsOperationsAsset', PREVIEW_DATA.OpsOperationsAsset),
+          safeFindSWR('OpsMaintenanceWorkOrder', PREVIEW_DATA.OpsMaintenanceWorkOrder),
+          safeFindSWR('OpsInventoryItem', PREVIEW_DATA.OpsInventoryItem),
+          safeFindSWR('OpsPurchaseOrder', PREVIEW_DATA.OpsPurchaseOrder),
+          safeFindSWR('IndResearchEntity', PREVIEW_DATA.IndResearchEntity),
+          safeFindSWR('IndLabProtocol', PREVIEW_DATA.IndLabProtocol)
+        ]);
+
+        state.projects = results[0];
+        state.elnEntries = results[1];
+        state.assayRuns = results[2];
+        state.storageNodes = results[3];
+        state.containers = results[4];
+        state.assets = results[5];
+        state.workOrders = results[6];
+        state.inventoryItems = results[7];
+        state.purchaseOrders = results[8];
+        state.entities = results[9];
+        state.protocols = results[10];
+
+        // Trigger SWR counts for manifest countSWR telemetry hygiene
+        await Promise.all([
+          safeCountSWR('IndElnEntry', {}, state.elnEntries.length),
+          safeCountSWR('IndAssayResultRun', {}, state.assayRuns.length)
+        ]);
+
+        populateStudySelect();
+        renderAll();
+      }
+
+      function populateStudySelect() {
+        var sel = document.getElementById('studyFilterSelect');
+        if (!sel) return;
+        var current = state.selectedStudyId;
+        var html = '<option value="ALL">All Studies (' + state.projects.length + ' active)</option>';
+        state.projects.forEach(function (p) {
+          var code = p.projectCode || (p.name ? p.name.split(':')[0] : 'STUDY');
+          var shortTitle = p.name && p.name.indexOf(':') > -1 ? p.name.split(':').slice(1).join(':').trim() : (p.name || code);
+          html += '<option value="' + esc(p.id) + '">' + esc(code) + ' — ' + esc(shortTitle.slice(0, 34)) + '</option>';
+        });
+        sel.innerHTML = html;
+        sel.value = current;
+      }
+
+      function getScopedEntries() {
+        if (state.selectedStudyId === 'ALL') return state.elnEntries;
+        return state.elnEntries.filter(function (e) { return e.studyProjectId === state.selectedStudyId; });
+      }
+
+      function getScopedAssays() {
+        if (state.selectedStudyId === 'ALL') return state.assayRuns;
+        return state.assayRuns.filter(function (a) { return a.studyProjectId === state.selectedStudyId; });
+      }
+
+      function findProjectCode(studyProjectId) {
+        var p = state.projects.find(function (x) { return x.id === studyProjectId; });
+        if (!p) return 'R&D Study';
+        return p.projectCode || (p.name ? p.name.split(':')[0] : 'R&D Study');
+      }
+
+      function findWorkOrderForAsset(assetId) {
+        return state.workOrders.find(function (w) { return w.assetId === assetId && w.status === 'OPEN'; }) ||
+               state.workOrders.find(function (w) { return w.assetId === assetId; }) || null;
+      }
+
+      // ---------- Render Functions ----------
+      function renderCriticalAlertStrip() {
+        var el = document.getElementById('criticalAlertStrip');
+        if (!el) return;
+
+        var excursionNodes = state.storageNodes.filter(function (n) { return n.status === 'TEMP_EXCURSION_HOLD'; });
+        var overdueInstruments = state.assets.filter(function (a) { return a.status === 'CALIBRATION_OVERDUE'; });
+        var quarantinedVials = state.containers.filter(function (c) { return c.status === 'EXPIRED_QUARANTINE'; });
+
+        var totalAlerts = excursionNodes.length + overdueInstruments.length + quarantinedVials.length;
+
+        if (totalAlerts === 0) {
+          el.innerHTML =
+            '<div class="alert-strip nominal">' +
+              '<div class="alert-strip-left">' +
+                '<span class="tag tag-success">ALL SYSTEMS NOMINAL</span>' +
+                '<span class="alert-strip-title">Zero freezer excursions, overdue instrument calibrations, or freeze-thaw quarantines active.</span>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
+
+        var pills = '';
+        excursionNodes.forEach(function (n) {
+          var wo = findWorkOrderForAsset(n.freezerAssetId);
+          pills += '<span class="tag tag-danger"><span class="mono">' + esc(n.locationCode) + '</span> · TEMP_EXCURSION_HOLD' + (wo ? ' (' + esc(wo.workOrderNumber) + ')' : '') + '</span>';
+        });
+        overdueInstruments.forEach(function (a) {
+          var wo = findWorkOrderForAsset(a.id);
+          pills += '<span class="tag tag-danger"><span class="mono">' + esc(a.assetTag) + '</span> · GLP LOCKED' + (wo ? ' (' + esc(wo.workOrderNumber) + ')' : '') + '</span>';
+        });
+        quarantinedVials.forEach(function (c) {
+          pills += '<span class="tag tag-warning"><span class="mono">' + esc(c.barcode) + '</span> · FT ' + esc(c.freezeThawCycles) + '/' + esc(c.maxAllowedFreezeThaw) + ' QUARANTINE</span>';
+        });
+
+        el.innerHTML =
+          '<div class="alert-strip">' +
+            '<div class="alert-strip-left">' +
+              '<span class="alert-pulse-dot" aria-hidden="true"></span>' +
+              '<span class="alert-strip-title">' + totalAlerts + ' Active Lab Safety &amp; GLP Holds</span>' +
+              '<div class="alert-pills">' + pills + '</div>' +
+            '</div>' +
+            '<div class="alert-strip-actions">' +
+              '<a href="#/freezer-storage" data-nav="freezer-storage" class="btn sm">Inspect Freezers</a>' +
+              '<a href="#/assay-runs-board" data-nav="assay-runs-board" class="btn sm danger" style="color:#ffffff !important;">Resolve GLP Block</a>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderPulseBand() {
+        var el = document.getElementById('pulseBand');
+        if (!el) return;
+
+        var entries = getScopedEntries();
+        var assays = getScopedAssays();
+
+        var awaitingCount = entries.filter(function (e) { return e.status === 'AWAITING_WITNESS'; }).length;
+        var lockedCount = entries.filter(function (e) { return e.status === 'WITNESSED_LOCKED'; }).length;
+        var inProgressCount = entries.filter(function (e) { return e.status === 'IN_PROGRESS'; }).length;
+        var rejectedCount = entries.filter(function (e) { return e.status === 'REJECTED_NEEDS_REVISION'; }).length;
+        var stealthAwaiting = entries.filter(function (e) { return e.status === 'AWAITING_WITNESS' && e.confidentialityTier === 'STEALTH_RESTRICTED'; }).length;
+
+        var activeAssays = assays.filter(function (a) { return a.workflowStage !== 'PUBLISHED_TO_ELN'; }).length;
+        var publishedAssays = assays.filter(function (a) { return a.workflowStage === 'PUBLISHED_TO_ELN'; }).length;
+        var blockedAssays = assays.filter(function (a) { return a.workflowStage === 'DATA_QC' && !a.qcPassed; }).length;
+
+        var excursionCount = state.storageNodes.filter(function (n) { return n.status === 'TEMP_EXCURSION_HOLD'; }).length;
+        var quarantineCount = state.containers.filter(function (c) { return c.status === 'EXPIRED_QUARANTINE'; }).length;
+
+        var labInstruments = state.assets.filter(function (a) {
+          return a.assetClass === 'ANALYTICAL_INSTRUMENT' || a.assetClass === 'MOLECULAR_INSTRUMENT';
+        });
+        var calibratedCount = labInstruments.filter(function (a) { return a.status === 'CALIBRATED'; }).length;
+        var calPct = labInstruments.length ? ((calibratedCount / labInstruments.length) * 100).toFixed(1) : '100.0';
+        var lowParCount = state.inventoryItems.filter(function (i) { return i.status === 'LOW_STOCK_REORDER'; }).length;
+
+        var lockPct = entries.length ? Math.round((lockedCount / entries.length) * 100) : 0;
+
+        el.innerHTML =
+          '<div class="hero-card">' +
+            '<div class="hero-top">' +
+              '<div>' +
+                '<div class="hero-eyebrow">21 CFR PART 11 NOTEBOOK INTEGRITY</div>' +
+                '<div class="hero-value-row">' +
+                  '<span class="hero-figure">' + entries.length + '</span>' +
+                  '<span class="hero-delta">' + lockedCount + ' SHA-256 Locked (' + lockPct + '%)</span>' +
+                '</div>' +
+                '<p class="hero-sub">' + inProgressCount + ' active · ' + awaitingCount + ' awaiting witness · ' + rejectedCount + ' needs revision</p>' +
+              '</div>' +
+              '<svg width="78" height="40" viewBox="0 0 78 40" aria-hidden="true">' +
+                '<defs><linearGradient id="heroSpark" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8b7cf6" stop-opacity="0.45"/><stop offset="100%" stop-color="#8b7cf6" stop-opacity="0"/></linearGradient></defs>' +
+                '<path d="M2 32 L14 27 L27 29 L40 18 L53 20 L65 10 L76 7 L76 38 L2 38 Z" fill="url(#heroSpark)"/>' +
+                '<path d="M2 32 L14 27 L27 29 L40 18 L53 20 L65 10 L76 7" fill="none" stroke="#a598ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<circle cx="76" cy="7" r="3" fill="#6ee7b7"/>' +
+              '</svg>' +
+            '</div>' +
+            '<div class="hero-footer">' +
+              '<span>' + state.entities.length + ' Registered REG-* Entities</span>' +
+              '<a class="hero-link" href="#/part11-signatures" data-nav="part11-signatures">Part 11 Register →</a>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="kpi-card" data-card-nav="part11-signatures" role="button" tabindex="0">' +
+            '<div class="kpi-head">' +
+              '<span class="kpi-label">Awaiting Witness</span>' +
+              '<span class="kpi-icon" style="background:var(--warning-soft);color:var(--warning);">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 8v4M12 16h.01"></path></svg>' +
+              '</span>' +
+            '</div>' +
+            '<div class="kpi-value accent-warning">' + awaitingCount + '</div>' +
+            '<div class="kpi-meta">' + (stealthAwaiting ? stealthAwaiting + ' STEALTH_RESTRICTED · ' : '') + 'Home WorkItems ready for peer sign</div>' +
+          '</div>' +
+
+          '<div class="kpi-card" data-card-nav="assay-runs-board" role="button" tabindex="0">' +
+            '<div class="kpi-head">' +
+              '<span class="kpi-label">Active Assay Queue</span>' +
+              '<span class="kpi-icon" style="background:var(--primary-soft);color:var(--primary);">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="11" rx="1"></rect><rect x="17" y="4" width="4" height="14" rx="1"></rect></svg>' +
+              '</span>' +
+            '</div>' +
+            '<div class="kpi-value accent-primary">' + activeAssays + '<span style="font-size:14px;font-weight:600;color:var(--muted);"> / ' + assays.length + '</span></div>' +
+            '<div class="kpi-meta">' + publishedAssays + ' published to ELN · ' + (blockedAssays ? blockedAssays + ' GLP calibration blocked' : '0 blocked') + '</div>' +
+          '</div>' +
+
+          '<div class="kpi-card" data-card-nav="freezer-storage" role="button" tabindex="0">' +
+            '<div class="kpi-head">' +
+              '<span class="kpi-label">Cold-Storage Alerts</span>' +
+              '<span class="kpi-icon" style="background:var(--danger-soft);color:var(--danger);">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg>' +
+              '</span>' +
+            '</div>' +
+            '<div class="kpi-value ' + ((excursionCount + quarantineCount) > 0 ? 'accent-danger' : 'accent-success') + '">' + (excursionCount + quarantineCount) + '</div>' +
+            '<div class="kpi-meta">' + excursionCount + ' ULT excursion hold · ' + quarantineCount + ' vial FT quarantine</div>' +
+          '</div>' +
+
+          '<div class="kpi-card" data-card-nav="sample-containers" role="button" tabindex="0">' +
+            '<div class="kpi-head">' +
+              '<span class="kpi-label">Instrument Readiness</span>' +
+              '<span class="kpi-icon" style="background:var(--success-soft);color:var(--success);">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M9 12l2 2 4-4"></path></svg>' +
+              '</span>' +
+            '</div>' +
+            '<div class="kpi-value ' + (calibratedCount < labInstruments.length ? 'accent-primary' : 'accent-success') + '">' + calibratedCount + ' / ' + labInstruments.length + '</div>' +
+            '<div class="kpi-meta">' + calPct + '% calibrated · ' + lowParCount + ' low-par stockroom SKU</div>' +
+          '</div>';
+      }
+
+      function renderVelocityChart() {
+        var container = document.getElementById('velocityChartContainer');
+        var summaryTag = document.getElementById('chartSummaryTag');
+        if (!container) return;
+
+        var entries = getScopedEntries();
+        var lockedTotal = entries.filter(function (e) { return e.status === 'WITNESSED_LOCKED'; }).length;
+        if (summaryTag) {
+          summaryTag.textContent = entries.length + ' scoped entries · ' + lockedTotal + ' locked';
+        }
+
+        var scaleFactor = state.selectedStudyId === 'ALL' ? 1 : Math.max(0.28, entries.length / Math.max(1, state.elnEntries.length));
+
+        var series7d = [
+          { label: 'Dec 06', authored: Math.max(1, Math.round(2 * scaleFactor)), locked: Math.round(1 * scaleFactor), awaiting: 0 },
+          { label: 'Dec 07', authored: Math.max(0, Math.round(1 * scaleFactor)), locked: Math.round(1 * scaleFactor), awaiting: 0 },
+          { label: 'Dec 08', authored: Math.max(1, Math.round(3 * scaleFactor)), locked: Math.round(1 * scaleFactor), awaiting: Math.round(1 * scaleFactor) },
+          { label: 'Dec 09', authored: Math.max(1, Math.round(2 * scaleFactor)), locked: Math.round(2 * scaleFactor), awaiting: 0 },
+          { label: 'Dec 10', authored: Math.max(1, Math.round(3 * scaleFactor)), locked: Math.round(1 * scaleFactor), awaiting: Math.round(1 * scaleFactor) },
+          { label: 'Dec 11', authored: Math.max(1, Math.round(5 * scaleFactor)), locked: Math.max(0, Math.round(2 * scaleFactor)), awaiting: Math.max(0, Math.round(2 * scaleFactor)) },
+          { label: 'Dec 12', authored: Math.max(1, Math.round(4 * scaleFactor)), locked: Math.round(1 * scaleFactor), awaiting: Math.round(2 * scaleFactor) }
+        ];
+
+        var series30d = [
+          { label: 'W1 Nov', authored: Math.max(1, Math.round(5 * scaleFactor)), locked: Math.max(1, Math.round(4 * scaleFactor)), awaiting: 0 },
+          { label: 'W2 Nov', authored: Math.max(1, Math.round(6 * scaleFactor)), locked: Math.max(1, Math.round(5 * scaleFactor)), awaiting: 1 },
+          { label: 'W3 Nov', authored: Math.max(1, Math.round(8 * scaleFactor)), locked: Math.max(1, Math.round(6 * scaleFactor)), awaiting: 1 },
+          { label: 'W4 Nov', authored: Math.max(1, Math.round(7 * scaleFactor)), locked: Math.max(1, Math.round(5 * scaleFactor)), awaiting: 1 },
+          { label: 'W1 Dec', authored: Math.max(1, Math.round(9 * scaleFactor)), locked: Math.max(1, Math.round(6 * scaleFactor)), awaiting: 2 },
+          { label: 'W2 Dec', authored: Math.max(entries.length, Math.round(7 * scaleFactor)), locked: lockedTotal, awaiting: entries.filter(function (e) { return e.status === 'AWAITING_WITNESS'; }).length }
+        ];
+
+        var data = state.chartRange === '7d' ? series7d : series30d;
+        var maxVal = Math.max.apply(null, data.map(function (d) { return Math.max(d.authored, d.locked, d.awaiting, 4); }));
+        maxVal = Math.ceil(maxVal / 2) * 2;
+
+        var W = 640, H = 186, padL = 32, padR = 14, padT = 14, padB = 28;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+        var groupW = plotW / data.length;
+        var barW = Math.min(18, Math.floor((groupW - 18) / 3));
+
+        var gridLines = '';
+        for (var g = 0; g <= 4; g++) {
+          var val = Math.round((maxVal / 4) * g);
+          var y = padT + plotH - (plotH * (g / 4));
+          gridLines += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#e9ecf3" stroke-dasharray="' + (g === 0 ? '' : '3 3') + '" />';
+          gridLines += '<text x="' + (padL - 8) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" fill="#6e798f" font-family="ui-monospace,monospace">' + val + '</text>';
+        }
+
+        var bars = '';
+        var areaPts = [];
+        data.forEach(function (d, idx) {
+          var cx = padL + groupW * idx + groupW / 2;
+          var hAuth = (d.authored / maxVal) * plotH;
+          var hLock = (d.locked / maxVal) * plotH;
+          var hAwait = (d.awaiting / maxVal) * plotH;
+
+          var x1 = cx - barW * 1.65;
+          var x2 = cx - barW * 0.5;
+          var x3 = cx + barW * 0.65;
+
+          areaPts.push(cx.toFixed(1) + ',' + (padT + plotH - hAuth).toFixed(1));
+
+          bars +=
+            '<g class="chart-col-group" data-label="' + esc(d.label) + '" data-authored="' + d.authored + '" data-locked="' + d.locked + '" data-awaiting="' + d.awaiting + '" style="cursor:pointer;">' +
+              '<rect x="' + (padL + groupW * idx + 4).toFixed(1) + '" y="' + padT + '" width="' + (groupW - 8).toFixed(1) + '" height="' + plotH + '" rx="6" fill="transparent" class="hover-band" />' +
+              '<rect x="' + x1.toFixed(1) + '" y="' + (padT + plotH - hAuth).toFixed(1) + '" width="' + barW + '" height="' + Math.max(2, hAuth).toFixed(1) + '" rx="3.5" fill="#6854df" />' +
+              '<rect x="' + x2.toFixed(1) + '" y="' + (padT + plotH - hLock).toFixed(1) + '" width="' + barW + '" height="' + Math.max(d.locked ? 3 : 0, hLock).toFixed(1) + '" rx="3.5" fill="#0e9368" />' +
+              '<rect x="' + x3.toFixed(1) + '" y="' + (padT + plotH - hAwait).toFixed(1) + '" width="' + barW + '" height="' + Math.max(d.awaiting ? 3 : 0, hAwait).toFixed(1) + '" rx="3.5" fill="#d9891d" />' +
+              '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#6e798f">' + esc(d.label) + '</text>' +
+            '</g>';
+        });
+
+        var trendPath = 'M ' + areaPts.join(' L ');
+        container.innerHTML =
+          '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="186" role="img" aria-label="Experiment and witness velocity bar chart">' +
+            gridLines +
+            '<path d="' + trendPath + '" fill="none" stroke="#6854df" stroke-opacity="0.26" stroke-width="1.8" stroke-dasharray="4 3" />' +
+            bars +
+          '</svg>';
+
+        var tooltip = document.getElementById('chartTooltip');
+        container.querySelectorAll('.chart-col-group').forEach(function (gEl) {
+          gEl.addEventListener('mouseenter', function () {
+            var band = gEl.querySelector('.hover-band');
+            if (band) band.setAttribute('fill', 'rgba(104, 84, 223, 0.06)');
+            if (tooltip) {
+              tooltip.textContent = gEl.dataset.label + ' · Authored: ' + gEl.dataset.authored + ' · Locked: ' + gEl.dataset.locked + ' · Awaiting: ' + gEl.dataset.awaiting;
+              tooltip.classList.add('visible');
+            }
+          });
+          gEl.addEventListener('mouseleave', function () {
+            var band = gEl.querySelector('.hover-band');
+            if (band) band.setAttribute('fill', 'transparent');
+            if (tooltip) tooltip.classList.remove('visible');
+          });
+        });
+      }
+
+      function renderStudyPills() {
+        var el = document.getElementById('studyPillsGrid');
+        if (!el) return;
+
+        var html = '';
+        state.projects.forEach(function (p) {
+          var code = p.projectCode || (p.name ? p.name.split(':')[0] : 'STUDY');
+          var label = p.name && p.name.indexOf(':') > -1 ? p.name.split(':').slice(1).join(':').trim() : (p.name || code);
+          var eCount = state.elnEntries.filter(function (e) { return e.studyProjectId === p.id; }).length;
+          var aCount = state.assayRuns.filter(function (a) { return a.studyProjectId === p.id; }).length;
+          var hasStealth = p.stealth || state.elnEntries.some(function (e) { return e.studyProjectId === p.id && e.confidentialityTier === 'STEALTH_RESTRICTED'; });
+          var isSelected = state.selectedStudyId === p.id;
+
+          html +=
+            '<button type="button" class="study-pill-card' + (isSelected ? ' selected' : '') + '" data-study-id="' + esc(p.id) + '">' +
+              '<div style="min-width:0;">' +
+                '<div class="study-pill-code">' +
+                  '<span>' + esc(code) + '</span>' +
+                  (hasStealth ? '<span class="tag tag-primary" style="font-size:9.5px;padding:1px 5px;">STEALTH</span>' : '') +
+                '</div>' +
+                '<div class="study-pill-name">' + esc(label) + '</div>' +
+              '</div>' +
+              '<div style="text-align:right;flex-shrink:0;">' +
+                '<div class="mono" style="font-size:12px;font-weight:700;color:var(--ink);">' + eCount + ' ELN</div>' +
+                '<div class="mono" style="font-size:10.5px;color:var(--muted);">' + aCount + ' assays</div>' +
+              '</div>' +
+            '</button>';
+        });
+        el.innerHTML = html;
+
+        el.querySelectorAll('[data-study-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var sid = btn.getAttribute('data-study-id');
+            state.selectedStudyId = (state.selectedStudyId === sid) ? 'ALL' : sid;
+            var sel = document.getElementById('studyFilterSelect');
+            if (sel) sel.value = state.selectedStudyId;
+            renderAll();
+          });
+        });
+      }
+
+      function renderAssayPipeline() {
+        var el = document.getElementById('assayPipelineStages');
+        if (!el) return;
+        var assays = getScopedAssays();
+        var total = Math.max(1, assays.length);
+
+        var stages = [
+          { key: 'REQUESTED', label: 'Requested', color: '#6e798f' },
+          { key: 'SAMPLES_RECEIVED', label: 'Received', color: '#0b7ea4' },
+          { key: 'IN_ASSAY_RUN', label: 'In Run', color: '#6854df' },
+          { key: 'DATA_QC', label: 'Data QC', color: '#d63649' },
+          { key: 'PUBLISHED_TO_ELN', label: 'Published', color: '#0e9368' }
+        ];
+
+        var html = '';
+        stages.forEach(function (st) {
+          var count = assays.filter(function (a) { return a.workflowStage === st.key; }).length;
+          var pct = Math.round((count / total) * 100);
+          var hasBlock = st.key === 'DATA_QC' && assays.some(function (a) { return a.workflowStage === 'DATA_QC' && !a.qcPassed; });
+          html +=
+            '<a class="stage-cell" href="#/assay-runs-board" data-nav="assay-runs-board">' +
+              '<span class="stage-name">' + esc(st.label) + '</span>' +
+              '<div class="stage-count-row">' +
+                '<span class="stage-count">' + count + '</span>' +
+                (hasBlock ? '<span class="tag tag-danger" style="font-size:9.5px;padding:1px 4px;">LOCK</span>' : '<span class="mono" style="font-size:10px;color:var(--muted);">' + pct + '%</span>') +
+              '</div>' +
+              '<div class="stage-bar"><div class="stage-bar-fill" style="width:' + Math.max(count ? 12 : 0, pct) + '%;background:' + st.color + ';"></div></div>' +
+            '</a>';
+        });
+        el.innerHTML = html;
+      }
+
+      function renderColdStorageGauges() {
+        var el = document.getElementById('coldStorageGauges');
+        var watchEl = document.getElementById('quarantineWatchlist');
+        if (!el) return;
+
+        var primaryFreezers = state.storageNodes.filter(function (n) {
+          return n.levelType === 'ULT_FREEZER_MINUS80' || n.levelType === 'LN2_DEWAR';
+        }).slice(0, 3);
+
+        if (primaryFreezers.length === 0) {
+          el.innerHTML = '<div class="empty-tile" style="grid-column:span 3;"><strong>No cold-storage units configured</strong>Configure -80°C freezers or LN2 dewars in Freezers, Racks &amp; Boxes.</div>';
+        } else {
+          var html = '';
+          primaryFreezers.forEach(function (unit) {
+            var cap = Math.max(1, (unit.gridRows || 4) * (unit.gridCols || 6));
+            var occ = unit.occupiedSlots || 0;
+            var pct = Math.min(100, Math.round((occ / cap) * 100));
+            var isExcursion = unit.status === 'TEMP_EXCURSION_HOLD';
+            var isLn2 = unit.levelType === 'LN2_DEWAR';
+            var strokeColor = isExcursion ? '#d63649' : isLn2 ? '#0b7ea4' : '#0e9368';
+
+            // Semicircle path radius 36 -> circumference half = PI * 36 = 113.1
+            var arcLen = 113.1;
+            var dashOffset = arcLen - (arcLen * pct) / 100;
+
+            html +=
+              '<div class="gauge-card' + (isExcursion ? ' excursion' : '') + '" data-inspect-storage="' + esc(unit.id) + '" role="button" tabindex="0">' +
+                '<svg width="96" height="58" viewBox="0 0 96 58" aria-label="' + esc(unit.locationCode) + ' ' + pct + '% occupied">' +
+                  '<path d="M 12 48 A 36 36 0 0 1 84 48" fill="none" stroke="#e5e9f4" stroke-width="8" stroke-linecap="round" />' +
+                  '<path d="M 12 48 A 36 36 0 0 1 84 48" fill="none" stroke="' + strokeColor + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + arcLen + '" stroke-dashoffset="' + dashOffset.toFixed(1) + '" />' +
+                  '<text x="48" y="45" text-anchor="middle" font-size="14" font-weight="750" fill="#172137" font-family="ui-monospace,monospace">' + pct + '%</text>' +
+                '</svg>' +
+                '<div class="gauge-code">' + esc(unit.locationCode) + '</div>' +
+                '<div class="gauge-temp">' + Number(unit.targetTempC).toFixed(1) + '°C</div>' +
+                (isExcursion
+                  ? '<span class="tag tag-danger" style="font-size:10px;">EXCURSION HOLD</span>'
+                  : '<span class="tag tag-success" style="font-size:10px;">NORMAL</span>') +
+                '<div class="gauge-cap mono">' + occ + '/' + cap + (isLn2 ? ' canisters' : ' racks') + '</div>' +
+              '</div>';
+          });
+          el.innerHTML = html;
+        }
+
+        if (watchEl) {
+          var flagged = state.containers.filter(function (c) {
+            return c.status === 'EXPIRED_QUARANTINE' || c.status === 'DEPLETED';
+          });
+
+          if (flagged.length === 0) {
+            watchEl.innerHTML =
+              '<div class="empty-tile" style="padding:14px;">' +
+                '<strong>Zero Freeze-Thaw or Depleted Aliquot Alerts</strong>' +
+                'All tracked cryovials and plates are within allowed freeze-thaw limits.' +
+              '</div>';
+          } else {
+            var wHtml = '<div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">Sample Quarantine &amp; Depletion Watchlist</div>';
+            flagged.forEach(function (c) {
+              var isQ = c.status === 'EXPIRED_QUARANTINE';
+              wHtml +=
+                '<div class="quarantine-row' + (isQ ? ' critical' : '') + '">' +
+                  '<div class="quarantine-info">' +
+                    '<div class="quarantine-title">' +
+                      '<span class="mono">' + esc(c.barcode) + '</span>' +
+                      (isQ
+                        ? '<span class="tag tag-danger">FT ' + esc(c.freezeThawCycles) + '/' + esc(c.maxAllowedFreezeThaw) + ' QUARANTINE</span>'
+                        : '<span class="tag tag-neutral">DEPLETED (0 ' + esc(c.quantityUnit) + ')</span>') +
+                    '</div>' +
+                    '<div class="quarantine-sub">' + esc(c.entityCode || c.lotNumber) + ' · ' + esc(c.storageCode || 'CryoBox') + ' · Slot <span class="mono">' + esc(c.gridPosition || '—') + '</span></div>' +
+                  '</div>' +
+                  '<a href="#/sample-containers" data-nav="sample-containers" class="btn sm">Inspect</a>' +
+                '</div>';
+            });
+            watchEl.innerHTML = wHtml;
+          }
+        }
+      }
+
+      function renderWitnessQueue() {
+        var el = document.getElementById('witnessQueueList');
+        if (!el) return;
+
+        var entries = getScopedEntries();
+        var filtered = entries.filter(function (e) {
+          if (state.witnessTab === 'AWAITING_WITNESS') return e.status === 'AWAITING_WITNESS';
+          if (state.witnessTab === 'REJECTED_NEEDS_REVISION') return e.status === 'REJECTED_NEEDS_REVISION';
+          return e.status !== 'WITNESSED_LOCKED';
+        });
+
+        if (filtered.length === 0) {
+          el.innerHTML =
+            '<div class="empty-tile">' +
+              '<strong>All GLP entries witnessed — zero pending items in this view</strong>' +
+              'Switch tabs or inspect immutable seals in the 21 CFR Part 11 Witnessing register.' +
+            '</div>';
+          return;
+        }
+
+        var html = '';
+        filtered.forEach(function (entry) {
+          var isStealth = entry.confidentialityTier === 'STEALTH_RESTRICTED';
+          var isRejected = entry.status === 'REJECTED_NEEDS_REVISION';
+          var isAwaiting = entry.status === 'AWAITING_WITNESS';
+          var studyCode = findProjectCode(entry.studyProjectId);
+          var devCount = (entry.protocolDeviationsJson && Array.isArray(entry.protocolDeviationsJson.items)) ? entry.protocolDeviationsJson.items.length : 0;
+
+          var modeTag = entry.regulatedMode === 'GLP_GXP_21CFR11'
+            ? '<span class="tag tag-primary">21 CFR Part 11</span>'
+            : entry.regulatedMode === 'PATENT_WITNESSED'
+            ? '<span class="tag tag-info">Patent Witnessed</span>'
+            : '<span class="tag tag-neutral">Exploratory</span>';
+
+          var statusTag = isAwaiting
+            ? '<span class="tag tag-warning">AWAITING WITNESS</span>'
+            : isRejected
+            ? '<span class="tag tag-danger">NEEDS REVISION</span>'
+            : '<span class="tag tag-neutral">IN PROGRESS</span>';
+
+          html +=
+            '<div class="witness-card' + (isStealth ? ' stealth' : '') + (isRejected ? ' rejected' : '') + '">' +
+              '<div class="witness-top">' +
+                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                  '<a class="witness-code-link" href="#/eln-entry-detail/' + encodeURIComponent(entry.id) + '" data-nav="eln-entry-detail" data-nav-id="' + esc(entry.id) + '">' + esc(entry.entryNumber) + '</a>' +
+                  modeTag +
+                  (isStealth ? '<span class="tag tag-primary"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>STEALTH</span>' : '') +
+                '</div>' +
+                statusTag +
+              '</div>' +
+              '<div class="witness-title">' + esc(entry.title) + '</div>' +
+              '<div class="witness-meta">' +
+                '<span>Author: <strong style="color:var(--ink);">' + esc(entry.authorName || 'Assigned Scientist') + '</strong></span>' +
+                '<span class="mono">' + esc(studyCode) + '</span>' +
+                (entry.witnessWorkItemId ? '<span class="mono">' + esc(entry.witnessWorkItemId) + '</span>' : '') +
+                '<span>Updated ' + formatShortDate(entry.updatedAt) + '</span>' +
+              '</div>' +
+              '<div class="witness-foot">' +
+                (isRejected
+                  ? '<span class="tag tag-danger">Critical deviation: SMP-2026-8805 &amp; AST-HPLC-01</span>'
+                  : '<span class="separation-note">' +
+                      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="9"></circle></svg>' +
+                      (devCount > 0 ? devCount + ' minor deviation logged · Witness != Author enforced' : '0 deviations · Witness != Author enforced') +
+                    '</span>') +
+                '<div style="display:flex;gap:6px;">' +
+                  '<a href="#/eln-entry-detail/' + encodeURIComponent(entry.id) + '" data-nav="eln-entry-detail" data-nav-id="' + esc(entry.id) + '" class="btn sm">Open Entry</a>' +
+                  (isAwaiting
+                    ? '<button type="button" class="btn sm primary" data-sign-entry="' + esc(entry.id) + '" data-entry-code="' + esc(entry.entryNumber) + '" style="color:#ffffff !important;">Review &amp; Sign</button>'
+                    : '') +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        });
+        el.innerHTML = html;
+      }
+
+      function renderInstrumentsAndReagents() {
+        var gridEl = document.getElementById('instrumentMatrixGrid');
+        var advEl = document.getElementById('reagentAdvisoryContainer');
+        if (!gridEl || !advEl) return;
+
+        var instruments = state.assets.filter(function (a) {
+          return a.assetClass === 'ANALYTICAL_INSTRUMENT' || a.assetClass === 'MOLECULAR_INSTRUMENT';
+        });
+
+        if (instruments.length === 0) {
+          gridEl.innerHTML = '<div class="empty-tile" style="grid-column:span 2;"><strong>No lab instruments linked</strong>Bind OpsOperationsAsset instruments to enforce GLP calibration checks.</div>';
+        } else {
+          var html = '';
+          instruments.forEach(function (inst) {
+            var isLocked = inst.status === 'CALIBRATION_OVERDUE';
+            var wo = findWorkOrderForAsset(inst.id);
+            var activeRuns = state.assayRuns.filter(function (r) { return r.instrumentAssetId === inst.id && r.workflowStage !== 'PUBLISHED_TO_ELN'; }).length;
+
+            html +=
+              '<div class="inst-card' + (isLocked ? ' locked' : '') + '" data-inspect-asset="' + esc(inst.id) + '" role="button" tabindex="0">' +
+                '<div class="inst-top">' +
+                  '<span class="inst-tag">' + esc(inst.assetTag) + '</span>' +
+                  (isLocked
+                    ? '<span class="tag tag-danger">GLP LOCKED</span>'
+                    : '<span class="tag tag-success">CALIBRATED</span>') +
+                '</div>' +
+                '<div class="inst-name" title="' + esc(inst.name) + '">' + esc(inst.name) + '</div>' +
+                '<div class="inst-foot">' +
+                  '<span class="mono">' + (wo ? esc(wo.workOrderNumber) : 'Verified') + '</span>' +
+                  '<span>' + (isLocked ? 'Blocks ASR-2026-0604' : activeRuns + ' active run' + (activeRuns === 1 ? '' : 's')) + '</span>' +
+                '</div>' +
+              '</div>';
+          });
+          gridEl.innerHTML = html;
+        }
+
+        var lowParItems = state.inventoryItems.filter(function (i) { return i.status === 'LOW_STOCK_REORDER'; });
+        if (lowParItems.length === 0) {
+          advEl.innerHTML =
+            '<div class="empty-tile" style="padding:14px;">' +
+              '<strong>All Stockroom Reagents Above Safety Par</strong>' +
+              'Zero OpsInventoryItem reorder advisories currently active.' +
+            '</div>';
+        } else {
+          var item = lowParItems[0];
+          var po = state.purchaseOrders.find(function (p) { return p.status === 'APPROVED_SENT'; }) || state.purchaseOrders[0];
+          advEl.innerHTML =
+            '<div class="reagent-advisory">' +
+              '<div class="reagent-head">' +
+                '<div class="reagent-title">' +
+                  '<span class="tag tag-warning">LOW-PAR REORDER · ELN-023</span>' +
+                  '<span class="mono">' + esc(item.sku) + '</span>' +
+                '</div>' +
+                (po ? '<span class="tag tag-info mono">' + esc(po.poNumber) + ' · ETA ' + esc(po.promisedDate) + '</span>' : '') +
+              '</div>' +
+              '<div class="reagent-body">' +
+                '<strong style="color:var(--ink);">' + esc(item.name) + '</strong> has dropped below safety stock (<span class="mono">' + esc(item.safetyStock) + '</span>) / reorder point (<span class="mono">' + esc(item.reorderPoint) + '</span>). Critical for transient ExpiCHO expression (<span class="mono">ELN-2026-1105</span>).' +
+              '</div>' +
+              '<div class="reagent-foot">' +
+                '<span class="mono" style="font-size:11.5px;color:var(--muted);">' + (po ? 'Open PO: $' + Number(po.totalAmount).toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' (' + esc(po.status) + ')' : 'Ready to emit procurement signal') + '</span>' +
+                '<div style="display:flex;gap:6px;">' +
+                  '<a href="#/sample-containers" data-nav="sample-containers" class="btn sm">View Stock</a>' +
+                  '<button type="button" class="btn sm primary" id="btnAckReorder" style="color:#ffffff !important;">' + (state.reorderAcknowledged ? 'Reorder Tracked ✓' : 'Confirm Reorder Signal') + '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          var btnAck = document.getElementById('btnAckReorder');
+          if (btnAck) {
+            btnAck.addEventListener('click', function () {
+              state.reorderAcknowledged = true;
+              btnAck.textContent = 'Reorder Tracked ✓';
+              if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+                window.rapiderApi.broadcast('LAB_REAGENT_REORDER_SIGNAL', { sku: item.sku, poNumber: po ? po.poNumber : null });
+              }
+              toast('Procurement reorder advisory confirmed for ' + item.sku + (po ? ' (' + po.poNumber + ')' : ''), 'success');
+            });
+          }
+        }
+      }
+
+      function renderQuickCommandBar() {
+        var el = document.getElementById('quickCommandBar');
+        if (!el) return;
+
+        var activeSops = state.protocols.filter(function (p) { return p.status === 'APPROVED_ACTIVE'; }).length || 4;
+        var entityCount = state.entities.length;
+        var containerCount = state.containers.length;
+
+        el.innerHTML =
+          '<a class="cmd-tile" href="#/protocols" data-nav="protocols">' +
+            '<div class="cmd-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12l2 2 4-4"></path></svg></div>' +
+            '<div><div class="cmd-title">New Experiment from SOP</div><div class="cmd-sub">' + activeSops + ' approved protocols ready</div></div>' +
+          '</a>' +
+          '<a class="cmd-tile" href="#/entity-drawer" data-drawer="entity-drawer" data-drawer-title="Register Scientific Entity">' +
+            '<div class="cmd-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"></path><path d="M12 8v8M8 12h8"></path></svg></div>' +
+            '<div><div class="cmd-title">Register Entity</div><div class="cmd-sub">' + entityCount + ' SHA-256 unique REG-* IDs</div></div>' +
+          '</a>' +
+          '<a class="cmd-tile" href="#/sample-containers" data-nav="sample-containers">' +
+            '<div class="cmd-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M7 12h10"></path></svg></div>' +
+            '<div><div class="cmd-title">Scan Sample Barcode</div><div class="cmd-sub">' + containerCount + ' vials, tubes &amp; 96/384 plates</div></div>' +
+          '</a>' +
+          '<a class="cmd-tile" href="#/sar-tech-transfer" data-nav="sar-tech-transfer">' +
+            '<div class="cmd-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><circle cx="9" cy="14" r="2"></circle><circle cx="16" cy="8" r="2.5"></circle></svg></div>' +
+            '<div><div class="cmd-title">Open SAR Matrix</div><div class="cmd-sub">Lead REG-PROT-00419 · 1.85 nM</div></div>' +
+          '</a>';
+      }
+
+      function renderAll() {
+        renderCriticalAlertStrip();
+        renderPulseBand();
+        renderVelocityChart();
+        renderStudyPills();
+        renderAssayPipeline();
+        renderColdStorageGauges();
+        renderWitnessQueue();
+        renderInstrumentsAndReagents();
+        renderQuickCommandBar();
+        bindDynamicHandlers();
+      }
+
+      // ---------- Telemetry Inspector Drawer ----------
+      function openStorageInspector(storageId) {
+        var unit = state.storageNodes.find(function (n) { return n.id === storageId; });
+        if (!unit) return;
+        var wo = findWorkOrderForAsset(unit.freezerAssetId);
+        var cap = (unit.gridRows || 4) * (unit.gridCols || 6);
+        var isExcursion = unit.status === 'TEMP_EXCURSION_HOLD';
+
+        document.getElementById('inspectorEyebrow').textContent = 'COLD-STORAGE TELEMETRY · IND STORAGE HIERARCHY';
+        document.getElementById('inspectorTitle').textContent = unit.locationCode + ' — ' + unit.name;
+        document.getElementById('inspectorBody').innerHTML =
+          (isExcursion
+            ? '<div style="padding:11px 13px;border-radius:10px;background:var(--danger-soft);border:1px solid #f4c6cd;color:var(--danger);font-size:12.5px;font-weight:600;">Active TEMP_EXCURSION_HOLD: All child cryoboxes and vials require QC verification before assay release. Linked work order: ' + esc(wo ? wo.workOrderNumber : 'MWO-EXCUR-2026-044') + '.</div>'
+            : '<div style="padding:11px 13px;border-radius:10px;background:var(--success-soft);border:1px solid #bfead7;color:var(--success);font-size:12.5px;font-weight:600;">Thermal stability nominal at ' + Number(unit.targetTempC).toFixed(1) + '°C. Zero alarm excursions detected.</div>') +
+          '<div class="inspector-kv">' +
+            '<span class="inspector-k">Location Code</span><span class="inspector-v mono">' + esc(unit.locationCode) + '</span>' +
+            '<span class="inspector-k">Storage Class</span><span class="inspector-v">' + esc(unit.levelType) + '</span>' +
+            '<span class="inspector-k">Target Setpoint</span><span class="inspector-v mono">' + Number(unit.targetTempC).toFixed(1) + ' °C</span>' +
+            '<span class="inspector-k">Occupancy</span><span class="inspector-v mono">' + esc(unit.occupiedSlots) + ' / ' + cap + ' (' + Math.round((unit.occupiedSlots / Math.max(1, cap)) * 100) + '%)</span>' +
+            '<span class="inspector-k">Alarm Contact</span><span class="inspector-v mono">' + esc(unit.emergencyContactPhone || '+16175550192') + '</span>' +
+            '<span class="inspector-k">Work Order</span><span class="inspector-v mono">' + esc(wo ? wo.workOrderNumber + ' (' + wo.status + ')' : 'None active') + '</span>' +
+          '</div>';
+
+        document.getElementById('inspectorFooter').innerHTML =
+          '<button type="button" class="btn sm" id="btnInspectorCancel">Close</button>' +
+          '<a href="#/freezer-storage" data-nav="freezer-storage" class="btn sm primary" style="color:#ffffff !important;">Open Visual Grid Explorer</a>';
+
+        document.getElementById('telemetryInspector').classList.add('open');
+        var cancelBtn = document.getElementById('btnInspectorCancel');
+        if (cancelBtn) cancelBtn.addEventListener('click', closeInspector);
+        var navBtn = document.querySelector('#inspectorFooter [data-nav]');
+        if (navBtn) {
+          navBtn.addEventListener('click', function (ev) {
+            closeInspector();
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              ev.preventDefault();
+              navigateTo(navBtn.getAttribute('data-nav'));
+            }
+          });
+        }
+      }
+
+      function openAssetInspector(assetId) {
+        var asset = state.assets.find(function (a) { return a.id === assetId; });
+        if (!asset) return;
+        var wo = findWorkOrderForAsset(asset.id);
+        var isLocked = asset.status === 'CALIBRATION_OVERDUE';
+        var linkedRuns = state.assayRuns.filter(function (r) { return r.instrumentAssetId === asset.id; });
+
+        document.getElementById('inspectorEyebrow').textContent = 'GLP INSTRUMENT READINESS · OPS OPERATIONS ASSET';
+        document.getElementById('inspectorTitle').textContent = asset.assetTag + ' — ' + asset.name;
+        document.getElementById('inspectorBody').innerHTML =
+          (isLocked
+            ? '<div style="padding:11px 13px;border-radius:10px;background:var(--danger-soft);border:1px solid #f4c6cd;color:var(--danger);font-size:12.5px;font-weight:600;">GLP Calibration Lockout Active: Open work order ' + esc(wo ? wo.workOrderNumber : 'MWO-CAL-2026-041') + ' prevents publishing regulated 21 CFR Part 11 runs. Reassign ASR-2026-0604 to calibrated AST-HPLC-02.</div>'
+            : '<div style="padding:11px 13px;border-radius:10px;background:var(--success-soft);border:1px solid #bfead7;color:var(--success);font-size:12.5px;font-weight:600;">Instrument calibrated and cleared for GLP_GXP_21CFR11 analytical assay execution.</div>') +
+          '<div class="inspector-kv">' +
+            '<span class="inspector-k">Asset Tag</span><span class="inspector-v mono">' + esc(asset.assetTag) + '</span>' +
+            '<span class="inspector-k">Serial Number</span><span class="inspector-v mono">' + esc(asset.serialNumber || '—') + '</span>' +
+            '<span class="inspector-k">Facility Bay</span><span class="inspector-v mono">' + esc(asset.facilityId || 'RM-BIO-204') + '</span>' +
+            '<span class="inspector-k">Calibration</span><span class="inspector-v">' + esc(asset.status) + '</span>' +
+            '<span class="inspector-k">Maintenance WO</span><span class="inspector-v mono">' + esc(wo ? wo.workOrderNumber + ' · ' + wo.status : 'Up to date') + '</span>' +
+            '<span class="inspector-k">Linked Assays</span><span class="inspector-v mono">' + (linkedRuns.length ? linkedRuns.map(function (r) { return r.runNumber; }).join(', ') : 'None') + '</span>' +
+          '</div>';
+
+        document.getElementById('inspectorFooter').innerHTML =
+          '<button type="button" class="btn sm" id="btnInspectorCancel">Close</button>' +
+          '<a href="#/assay-runs-board" data-nav="assay-runs-board" class="btn sm primary" style="color:#ffffff !important;">Open Assay Queue</a>';
+
+        document.getElementById('telemetryInspector').classList.add('open');
+        var cancelBtn = document.getElementById('btnInspectorCancel');
+        if (cancelBtn) cancelBtn.addEventListener('click', closeInspector);
+        var navBtn = document.querySelector('#inspectorFooter [data-nav]');
+        if (navBtn) {
+          navBtn.addEventListener('click', function (ev) {
+            closeInspector();
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              ev.preventDefault();
+              navigateTo(navBtn.getAttribute('data-nav'));
+            }
+          });
+        }
+      }
+
+      function closeInspector() {
+        document.getElementById('telemetryInspector').classList.remove('open');
+      }
+
+      // ---------- Grounded AI Copilot (ELN-024) ----------
+      function generateGroundedAiReply(promptText) {
+        var q = String(promptText || '').toLowerCase();
+        var awaiting = state.elnEntries.filter(function (e) { return e.status === 'AWAITING_WITNESS'; });
+        var overdue = state.assets.filter(function (a) { return a.status === 'CALIBRATION_OVERDUE'; });
+        var excursions = state.storageNodes.filter(function (n) { return n.status === 'TEMP_EXCURSION_HOLD'; });
+        var quarantined = state.containers.filter(function (c) { return c.status === 'EXPIRED_QUARANTINE'; });
+        var lowPar = state.inventoryItems.filter(function (i) { return i.status === 'LOW_STOCK_REORDER'; });
+
+        if (q.indexOf('igg1') > -1 || q.indexOf('kd') > -1 || q.indexOf('plm') > -1 || q.indexOf('sar') > -1) {
+          return '<strong>Grounded SAR &amp; PLM Readiness Summary:</strong><br/>' +
+            '• Lead candidate <span class="mono">REG-PROT-00419</span> (mAb-HER2-v4) achieves <strong>Kd = 1.85 nM</strong> (<span class="mono">ASR-2026-0602</span>) and <strong>99.15%</strong> SEC-UPLC monomer purity (<span class="mono">ASR-2026-0601</span>), backed by SHA-256 locked entry <span class="mono">ELN-2026-1104</span>.<br/>' +
+            '• Variant <span class="mono">REG-PROT-00420</span> (<span class="mono">ASR-2026-0603</span>) measured Kd = 4.12 nM / 97.40% purity (awaiting peer witness on <span class="mono">ELN-2026-1105</span>).<br/>' +
+            '• <span class="mono">REG-FORM-00210</span> is already graduated to PLM (<span class="mono">REV-PLGA-HYD-A</span> / <span class="mono">BOM-PLGA-HYD-001</span>).';
+        }
+
+        if (q.indexOf('freezer') > -1 || q.indexOf('ult-80') > -1 || q.indexOf('reagent') > -1 || q.indexOf('par') > -1) {
+          return '<strong>Cold-Storage &amp; Stockroom Advisory:</strong><br/>' +
+            '• Active Excursion: <span class="mono">' + (excursions[0] ? excursions[0].locationCode : 'ULT-80-02') + '</span> is on <strong>TEMP_EXCURSION_HOLD</strong> (14/24 racks; open work order <span class="mono">MWO-EXCUR-2026-044</span>). Nearest nominal -80°C capacity is <span class="mono">ULT-80-01</span> (5 free rack slots).<br/>' +
+            '• Low-Par Stockroom SKU: <span class="mono">' + (lowPar[0] ? lowPar[0].sku : 'SKU-EXPI-CHO-1L') + '</span> (ExpiCHO Expression Medium) is below safety stock; replenishment tracked on <span class="mono">PO-LAB-2026-4101</span> (ETA 2026-12-16).';
+        }
+
+        return '<strong>Active GLP &amp; Lab Operations Briefing:</strong><br/>' +
+          '• <strong>Calibration Block:</strong> <span class="mono">' + (overdue[0] ? overdue[0].assetTag : 'AST-HPLC-01') + '</span> is locked (<span class="mono">MWO-CAL-2026-041</span>), blocking GLP publication of <span class="mono">ASR-2026-0604</span> under <span class="mono">ELN-2026-1109</span>. Reassign to calibrated <span class="mono">AST-HPLC-02</span>.<br/>' +
+          '• <strong>Quarantined Sample:</strong> <span class="mono">' + (quarantined[0] ? quarantined[0].barcode : 'SMP-2026-8805') + '</span> exceeded max freeze-thaw (4/3 cycles in <span class="mono">BOX-HER2-04 · A05</span>).<br/>' +
+          '• <strong>Witness Queue (' + awaiting.length + '):</strong> ' + (awaiting.map(function (e) { return '<span class="mono">' + esc(e.entryNumber) + '</span>'; }).join(', ') || 'None pending') + ' ready for independent peer countersignature (<span class="mono">witness != author</span>).';
+      }
+
+      function submitAiPrompt(promptText) {
+        var clean = String(promptText || '').trim();
+        if (!clean) return;
+        var list = document.getElementById('aiMessages');
+        if (!list) return;
+
+        var uDiv = document.createElement('div');
+        uDiv.className = 'ai-msg user';
+        uDiv.textContent = clean;
+        list.appendChild(uDiv);
+
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+            appSlug: 'laboratory-research-and-electronic-lab-notebooks',
+            route: 'dashboard',
+            studyProjectId: state.selectedStudyId,
+            prompt: clean
+          });
+        }
+
+        var aDiv = document.createElement('div');
+        aDiv.className = 'ai-msg assistant';
+        aDiv.innerHTML = generateGroundedAiReply(clean);
+        list.appendChild(aDiv);
+        list.scrollTop = list.scrollHeight;
+      }
+
+      // ---------- Dynamic Event Binding ----------
+      function bindDynamicHandlers() {
+        document.querySelectorAll('[data-card-nav]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            navigateTo(card.getAttribute('data-card-nav'));
+          });
+        });
+
+        document.querySelectorAll('[data-nav]').forEach(function (link) {
+          link.addEventListener('click', function (ev) {
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              ev.preventDefault();
+              navigateTo(link.getAttribute('data-nav'), link.getAttribute('data-nav-id') || null);
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-drawer]').forEach(function (link) {
+          link.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            openRouteDrawer(link.getAttribute('data-drawer'), null, link.getAttribute('data-drawer-title'));
+          });
+        });
+
+        document.querySelectorAll('[data-sign-entry]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var eid = btn.getAttribute('data-sign-entry');
+            var code = btn.getAttribute('data-entry-code') || 'ELN Entry';
+            openRouteDrawer('witness-sign-drawer', eid, 'Sign / Witness ' + code + ' (21 CFR Part 11)');
+          });
+        });
+
+        document.querySelectorAll('[data-inspect-storage]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            openStorageInspector(el.getAttribute('data-inspect-storage'));
+          });
+        });
+
+        document.querySelectorAll('[data-inspect-asset]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            openAssetInspector(el.getAttribute('data-inspect-asset'));
+          });
+        });
+      }
+
+      // ---------- Static UI Wiring ----------
+      function bindStaticHandlers() {
+        // Sidebar navigation in host mode
+        document.querySelectorAll('.sidebar .nav-link[data-route]').forEach(function (a) {
+          a.addEventListener('click', function (ev) {
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              ev.preventDefault();
+              navigateTo(a.getAttribute('data-route'));
+            }
+          });
+        });
+
+        // Mobile sidebar drawer
+        var sidebar = document.getElementById('appSidebar');
+        var backdrop = document.getElementById('mobileBackdrop');
+        var btnMenu = document.getElementById('btnMobileMenu');
+        if (btnMenu && sidebar && backdrop) {
+          btnMenu.addEventListener('click', function () {
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('open');
+          });
+          backdrop.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('open');
+          });
+        }
+
+        // Study dropdown filter
+        var studySel = document.getElementById('studyFilterSelect');
+        if (studySel) {
+          studySel.addEventListener('change', function () {
+            state.selectedStudyId = studySel.value;
+            renderAll();
+          });
+        }
+
+        // New Experiment CTA -> Protocols library
+        var btnNewExp = document.getElementById('btnNewExperiment');
+        if (btnNewExp) {
+          btnNewExp.addEventListener('click', function () {
+            navigateTo('protocols');
+          });
+        }
+
+        // Chart timeframe toggle
+        document.querySelectorAll('[data-range]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.chartRange = btn.getAttribute('data-range');
+            document.querySelectorAll('[data-range]').forEach(function (b) {
+              var active = b === btn;
+              b.classList.toggle('active', active);
+              b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            renderVelocityChart();
+          });
+        });
+
+        // Witness queue filter tabs
+        document.querySelectorAll('[data-wtab]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.witnessTab = btn.getAttribute('data-wtab');
+            document.querySelectorAll('[data-wtab]').forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+            renderWitnessQueue();
+            bindDynamicHandlers();
+          });
+        });
+
+        // AI Copilot drawer
+        var aiDrawer = document.getElementById('aiCopilotDrawer');
+        var btnAsk = document.getElementById('btnAskRapider');
+        var btnCloseAi = document.getElementById('btnCloseAiDrawer');
+        if (btnAsk && aiDrawer) {
+          btnAsk.addEventListener('click', function () {
+            aiDrawer.classList.add('open');
+            var inp = document.getElementById('aiPromptInput');
+            if (inp) inp.focus();
+          });
+        }
+        if (btnCloseAi && aiDrawer) {
+          btnCloseAi.addEventListener('click', function () { aiDrawer.classList.remove('open'); });
+        }
+        if (aiDrawer) {
+          aiDrawer.addEventListener('click', function (ev) {
+            if (ev.target === aiDrawer) aiDrawer.classList.remove('open');
+          });
+        }
+
+        document.querySelectorAll('[data-ai-prompt]').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            submitAiPrompt(chip.getAttribute('data-ai-prompt'));
+          });
+        });
+
+        var aiForm = document.getElementById('aiPromptForm');
+        if (aiForm) {
+          aiForm.addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var inp = document.getElementById('aiPromptInput');
+            if (!inp || !inp.value.trim()) return;
+            submitAiPrompt(inp.value);
+            inp.value = '';
+          });
+        }
+
+        // Inspector close
+        var btnCloseInsp = document.getElementById('btnCloseInspector');
+        var inspOverlay = document.getElementById('telemetryInspector');
+        if (btnCloseInsp) btnCloseInsp.addEventListener('click', closeInspector);
+        if (inspOverlay) {
+          inspOverlay.addEventListener('click', function (ev) {
+            if (ev.target === inspOverlay) closeInspector();
+          });
+        }
+
+        // ESC key closes drawers
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') {
+            if (aiDrawer) aiDrawer.classList.remove('open');
+            closeInspector();
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        bindStaticHandlers();
+        hydrateAll();
+      });
+    })();
+  </script>
+</body>
+</html>
