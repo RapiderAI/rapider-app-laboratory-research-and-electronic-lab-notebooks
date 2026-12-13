@@ -1,0 +1,4316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assay Queue &amp; Results — Rapider Laboratory Research &amp; Electronic Lab Notebooks</title>
+  <script src="/assets/js/rapider-components.js" defer></script>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5642ce;
+      --primary-soft: #f1effd;
+      --hero-bg: #252840;
+      --hero-surface: #2f3350;
+      --canvas: #f5f6fa;
+      --card: #ffffff;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d8deec;
+      --success: #0e9368;
+      --success-soft: #e8f7f1;
+      --warning: #c47614;
+      --warning-soft: #fef4e6;
+      --danger: #d63649;
+      --danger-soft: #fdecef;
+      --info: #0b7ea4;
+      --info-soft: #e8f5fa;
+      --neutral: #4f5b72;
+      --neutral-soft: #eff1f7;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Shell & Sidebar */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-meta {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-suite {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .nav-group {
+      margin-bottom: 14px;
+    }
+
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      color: var(--muted);
+      padding: 4px 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-link:hover {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-link.active svg {
+      opacity: 1;
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 12px 10px 4px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .compliance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.45);
+      z-index: 25;
+    }
+
+    /* Main Workspace */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .page {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 24px 28px 40px;
+      max-width: 1540px;
+      margin: 0 auto;
+    }
+
+    /* Editorial Header */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .head-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -0.75px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 680px;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--canvas);
+      border-color: #c5cde0;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff !important;
+    }
+
+    .btn.danger:hover:not(:disabled) {
+      background: #be2b3c;
+      border-color: #be2b3c;
+    }
+
+    .btn.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff !important;
+    }
+
+    .btn.sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn.xs {
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .btn.icon-only {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+    }
+
+    .btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--primary);
+    }
+
+    .btn.ghost:hover {
+      background: var(--primary-soft);
+    }
+
+    /* Semantic Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tag-primary { background: var(--primary-soft); color: var(--primary); }
+    .tag-success { background: var(--success-soft); color: var(--success); }
+    .tag-warning { background: var(--warning-soft); color: var(--warning); }
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+    .tag-info { background: var(--info-soft); color: var(--info); }
+    .tag-neutral { background: var(--neutral-soft); color: var(--neutral); }
+
+    /* Conditional GLP Alert Banner */
+    .alert-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      margin-bottom: 16px;
+      border: 1px solid #f4c6cd;
+      background: linear-gradient(90deg, #fff6f7 0%, #fffbf2 100%);
+    }
+
+    .alert-strip.nominal {
+      border-color: #c2ebd9;
+      background: var(--success-soft);
+    }
+
+    .alert-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .alert-pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 0 4px rgba(214, 54, 73, 0.18);
+      flex-shrink: 0;
+      animation: pulseRing 1.9s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(214, 54, 73, 0.35); }
+      70% { box-shadow: 0 0 0 7px rgba(214, 54, 73, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(214, 54, 73, 0); }
+    }
+
+    .alert-strip-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .alert-strip-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .alert-strip-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Top Command Band: Pipeline Hero + Instrument Readiness Rail */
+    .top-command-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.8fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .hero-card {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.75px;
+      text-transform: uppercase;
+      color: #a9b2d6;
+    }
+
+    .hero-big-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .hero-num {
+      font-size: 32px;
+      font-weight: 750;
+      letter-spacing: -1px;
+      line-height: 1;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-caption {
+      font-size: 12.5px;
+      color: #c7cee8;
+    }
+
+    .hero-qc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(14, 147, 104, 0.22);
+      color: #6ee7b7;
+      font-size: 11.5px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .hero-stage-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .hero-stage-cell {
+      background: var(--hero-surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 7px 8px;
+      text-align: left;
+      color: #ffffff;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .hero-stage-cell:hover {
+      background: #383d5e;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .hero-stage-cell.active {
+      border-color: #9e8fff;
+      background: rgba(104, 84, 223, 0.34);
+    }
+
+    .hero-stage-val {
+      font-size: 16px;
+      font-weight: 750;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hero-stage-lbl {
+      font-size: 10px;
+      font-weight: 600;
+      color: #b5bddc;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #b7c0df;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-foot a {
+      color: #c8beff;
+      font-weight: 600;
+    }
+
+    .hero-foot a:hover {
+      text-decoration: underline;
+    }
+
+    /* Instrument Readiness Rail */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+    }
+
+    .panel-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .instrument-rail {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .inst-bay-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      background: #fafbfe;
+      text-align: left;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+
+    .inst-bay-card:hover {
+      border-color: var(--primary);
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .inst-bay-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .inst-bay-card.locked {
+      border-color: #f4c6cd;
+      background: #fff7f8;
+    }
+
+    .inst-bay-card.locked.selected {
+      border-color: var(--danger);
+      box-shadow: inset 0 0 0 1px var(--danger);
+    }
+
+    .inst-bay-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .inst-bay-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    .inst-bay-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 31px;
+    }
+
+    .inst-bay-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+
+    /* Filter Toolbar & View Switcher */
+    .toolbar-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-filters {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--canvas);
+      min-width: 240px;
+      flex: 1;
+      max-width: 340px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--primary);
+      background: var(--card);
+    }
+
+    .search-box svg {
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .search-box input {
+      border: 0;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .filter-select {
+      height: 36px;
+      padding: 0 28px 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      outline: none;
+    }
+
+    .filter-select:focus {
+      border-color: var(--primary);
+    }
+
+    .seg-control {
+      display: inline-flex;
+      align-items: center;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(23, 33, 55, 0.08);
+    }
+
+    /* Mandatory Active Filter Tags Bar */
+    #activeFilterTagsBar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    #activeFilterTagsBar.visible {
+      display: flex;
+    }
+
+    .filter-chips-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .filter-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-size: 13px;
+      line-height: 1;
+      padding: 0 1px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .filter-chip button:hover {
+      color: var(--danger);
+    }
+
+    /* <rapider-kanban> 5-Stage Core-Facility Assay Pipeline */
+    rapider-kanban {
+      display: block;
+      width: 100%;
+    }
+
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(248px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      align-items: start;
+    }
+
+    .kanban-lane {
+      background: #eef0f6;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      min-height: 440px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .kanban-lane.drag-over {
+      border-color: var(--primary);
+      background: #e9e5fb;
+      box-shadow: inset 0 0 0 2px rgba(104, 84, 223, 0.25);
+    }
+
+    .lane-head {
+      padding: 12px 12px 10px;
+      border-bottom: 1px solid var(--border-strong);
+      background: var(--card);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      border-top: 3px solid var(--neutral);
+    }
+
+    .lane-head[data-stage="REQUESTED"] { border-top-color: #6e798f; }
+    .lane-head[data-stage="SAMPLES_RECEIVED"] { border-top-color: var(--info); }
+    .lane-head[data-stage="IN_ASSAY_RUN"] { border-top-color: var(--primary); }
+    .lane-head[data-stage="DATA_QC"] { border-top-color: var(--warning); }
+    .lane-head[data-stage="PUBLISHED_TO_ELN"] { border-top-color: var(--success); }
+
+    .lane-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lane-title {
+      font-size: 12.5px;
+      font-weight: 750;
+      color: var(--ink);
+      letter-spacing: -0.1px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lane-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 5px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lane-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .lane-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .lane-empty {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 22px 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    /* Kanban Run Cards */
+    .run-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: grab;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+    }
+
+    .run-card:hover {
+      border-color: #bcc5db;
+      box-shadow: 0 4px 12px rgba(23, 33, 55, 0.06);
+    }
+
+    .run-card.dragging {
+      opacity: 0.55;
+      transform: scale(0.98);
+      cursor: grabbing;
+    }
+
+    .run-card.glp-blocked {
+      border-color: #f0aeb7;
+      border-left: 3.5px solid var(--danger);
+      background: linear-gradient(180deg, #fffafa 0%, #ffffff 100%);
+    }
+
+    .run-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .run-code-btn {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 750;
+      color: var(--primary);
+      text-align: left;
+    }
+
+    .run-code-btn:hover {
+      text-decoration: underline;
+    }
+
+    .run-title {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--ink);
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .run-chips-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .entity-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #f3f5fa;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 650;
+      color: var(--ink);
+      transition: border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .entity-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Metric Box inside Card */
+    .metric-box {
+      background: #f8f9fc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .metric-box-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .metric-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    .purity-track {
+      height: 5px;
+      border-radius: 99px;
+      background: #e4e8f2;
+      overflow: hidden;
+    }
+
+    .purity-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--success);
+    }
+
+    .purity-fill.warn { background: var(--warning); }
+    .purity-fill.fail { background: var(--danger); }
+
+    .inst-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+    }
+
+    .file-hash-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: #f6f8fb;
+      border: 1px dashed var(--border-strong);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .file-hash-strip.verified {
+      border-style: solid;
+      border-color: #cae9dc;
+      background: #f3fbf7;
+      color: var(--success);
+    }
+
+    .run-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .eln-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--primary);
+    }
+
+    .eln-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Analytical List View Table (Pass 18 Synchronized Toggle) */
+    #viewListContainer {
+      display: none;
+    }
+
+    #viewListContainer.active {
+      display: block;
+    }
+
+    #viewKanbanContainer.hidden {
+      display: none;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    table.assay-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1040px;
+    }
+
+    table.assay-table th {
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.55px;
+      color: var(--muted);
+      background: #fafbfe;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.assay-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 13px;
+    }
+
+    table.assay-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    table.assay-table tbody tr:hover td {
+      background: #fafbfe;
+    }
+
+    table.assay-table tbody tr.row-blocked td {
+      background: #fff9fa;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    /* Bottom Published SAR Snapshot Strip (ELN-017) */
+    .sar-strip-panel {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+    }
+
+    .sar-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sar-mini-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      background: #fafbfe;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.14s ease;
+    }
+
+    .sar-mini-card:hover {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .sar-mini-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sar-mini-metric {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 750;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .sar-mini-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Modals & Slide-Over Drawers */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.52);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .overlay-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 22px 48px rgba(23, 33, 55, 0.22);
+      overflow: hidden;
+    }
+
+    .modal-box.danger-modal {
+      border-top: 4px solid var(--danger);
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    .modal-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: #fafbfe;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Slide-Over Drawers */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.48);
+      z-index: 65;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      background: var(--card);
+      width: 100%;
+      max-width: 640px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(23, 33, 55, 0.18);
+    }
+
+    .drawer-panel.wide {
+      max-width: 720px;
+    }
+
+    .drawer-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      background: #fafbfe;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Form Controls */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .callout-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #f8f9fc;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .callout-box.danger {
+      border-color: #f4c6cd;
+      background: #fff6f7;
+      color: #8f1d2c;
+    }
+
+    .callout-box.warning {
+      border-color: #f6d8ad;
+      background: #fffaf2;
+      color: #8a5009;
+    }
+
+    .callout-box.success {
+      border-color: #c2ebd9;
+      background: #f2fbf7;
+      color: #096848;
+    }
+
+    .callout-box.info {
+      border-color: #c3e4f2;
+      background: #f3fafd;
+      color: #085d7a;
+    }
+
+    /* CSV Mapper Specific */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      background: #fafbfe;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .dropzone:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .mapping-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .mapping-table th {
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      background: #fafbfe;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mapping-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .mapping-table select {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      background: var(--card);
+      color: var(--ink);
+    }
+
+    .sha-pill-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #172137;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      word-break: break-all;
+    }
+
+    /* Stage Stepper in Inspector */
+    .stage-stepper {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .stage-step-btn {
+      padding: 7px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fafbfe;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    .stage-step-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .stage-step-btn.current {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .stage-step-btn.completed {
+      background: var(--success-soft);
+      border-color: #b7e6d3;
+      color: var(--success);
+    }
+
+    /* AI Copilot Messages */
+    .ai-chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-msg {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+    }
+
+    .ai-msg.assistant {
+      background: #f8f7fe;
+      border-color: #dcd5fb;
+    }
+
+    .ai-msg.user {
+      background: var(--canvas);
+      align-self: flex-end;
+      max-width: 88%;
+    }
+
+    .ai-prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ai-prompt-chip {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .ai-prompt-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Toast Notification */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 380px;
+    }
+
+    .toast-item {
+      background: var(--hero-bg);
+      color: #ffffff;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(23, 33, 55, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .toast-item.success { border-left-color: #10b981; }
+    .toast-item.error { border-left-color: #f43f5e; }
+    .toast-item.warning { border-left-color: #f59e0b; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1280px) {
+      .top-command-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .instrument-rail {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .sar-cards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .sidebar {
+        position: fixed;
+        left: -240px;
+        top: 0;
+        width: 224px;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .mobile-backdrop.open {
+        display: block;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .page {
+        padding: 18px 16px 32px;
+      }
+      .sar-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .hero-stage-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .instrument-rail,
+      .sar-cards-grid,
+      .form-grid-2,
+      .stage-stepper {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .search-box {
+        max-width: none;
+        width: 100%;
+      }
+    }
+  </style>
+    <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <!-- Persistent Suite Sidebar (3x3 Visible Menu Topology) -->
+    <aside class="sidebar" id="appSidebar" aria-label="Laboratory Research Navigation">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.8 18.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9.5V3"></path>
+            <path d="M7.5 15h9"></path>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title">Rapider R&amp;D ELN</div>
+          <div class="brand-suite">IND Suite · Lab Hub</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/dashboard" data-route="dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+              <span>R&amp;D Lab Hub</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/eln-entries" data-route="eln-entries">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><path d="M8 7h8"></path><path d="M8 11h6"></path></svg>
+              <span>Lab Notebook Entries</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/protocols" data-route="protocols">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12l2 2 4-4"></path></svg>
+              <span>Protocols &amp; SOP Library</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Registry &amp; Sample Lineage</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/entity-registry" data-route="entity-registry">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"></path><path d="M12 12l8.5-5"></path><path d="M12 12v10"></path><path d="M12 12L3.5 7"></path></svg>
+              <span>Molecular &amp; Entity Registry</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/sample-containers" data-route="sample-containers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h8"></path><path d="M9 3v14a3 3 0 0 0 6 0V3"></path><path d="M9 11h6"></path></svg>
+              <span>Samples, Vials &amp; Plates</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/freezer-storage" data-route="freezer-storage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M4 10h16"></path><path d="M8 6h2"></path><path d="M8 14h2"></path></svg>
+              <span>Freezers, Racks &amp; Boxes</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Assays, Compliance &amp; Transfer</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link active" href="#/assay-runs-board" data-route="assay-runs-board" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="11" rx="1"></rect><rect x="17" y="4" width="4" height="14" rx="1"></rect></svg>
+              <span>Assay Queue &amp; Results</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/part11-signatures" data-route="part11-signatures">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+              <span>21 CFR Part 11 Witnessing</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/sar-tech-transfer" data-route="sar-tech-transfer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><circle cx="9" cy="14" r="2"></circle><circle cx="15" cy="9" r="2"></circle><circle cx="19" cy="6" r="2"></circle></svg>
+              <span>SAR Matrix &amp; PLM Transfer</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="compliance-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+          <span>21 CFR Part 11 · GLP Active</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <!-- Main Workspace -->
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Open navigation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"></path></svg>
+            </button>
+            <div>
+              <div class="eyebrow">IND SUITE · ANALYTICAL CORE FACILITY</div>
+              <h1 class="page-title">Assay Queue &amp; Results</h1>
+              <p class="subtitle">Core-facility analytical pipeline enforcing GLP instrument calibration gates, AI CSV/ASM schema parsing, raw SHA-256 verification, and normalized SAR metrics.</p>
+            </div>
+          </div>
+
+          <div class="head-actions">
+            <button type="button" class="btn" id="btnAskRapider">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+              <span>Ask Rapider</span>
+            </button>
+            <button type="button" class="btn" id="btnOpenCsvMapper">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><polyline points="9 15 12 12 15 15"></polyline></svg>
+              <span>Parse Instrument CSV/ASM</span>
+            </button>
+            <button type="button" class="btn primary" id="btnNewAssayRequest" style="color:#ffffff !important;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"></path></svg>
+              <span>Submit Assay Request</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Conditional GLP Calibration Gate Alert Strip -->
+        <section id="glpAlertBanner" aria-live="polite"></section>
+
+        <!-- Top Command Band: Pipeline Hero + Instrument Calibration Readiness Rail -->
+        <section class="top-command-grid" aria-label="Assay pipeline throughput and instrument calibration status">
+          <!-- Left: Dark Throughput Hero with Inline SVG Proportional Stage Bar -->
+          <article class="hero-card" id="pipelineHeroCard"></article>
+
+          <!-- Right: Analytical Instrument Calibration Readiness Strip (ELN-004) -->
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Analytical Instrument Calibration Readiness</h2>
+                <p class="panel-sub">Live <span class="mono">OpsOperationsAsset</span> &amp; <span class="mono">OpsMaintenanceWorkOrder</span> GLP interlocks — click a bay to filter queue</p>
+              </div>
+              <span class="tag tag-neutral" id="instrumentReadinessBadge">3 / 4 Calibrated</span>
+            </div>
+            <div class="instrument-rail" id="instrumentRail"></div>
+          </article>
+        </section>
+
+        <!-- Unified Multi-Facet Filter Toolbar + View Switcher + #activeFilterTagsBar -->
+        <section class="toolbar-panel" aria-label="Filter and view assay runs">
+          <div class="toolbar-row">
+            <div class="toolbar-filters">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="search" id="searchInput" placeholder="Search ASR-#, assay, REG-* entity, ELN-#, analyst..." aria-label="Search assay runs" />
+              </div>
+
+              <select id="studyFilter" class="filter-select" aria-label="Filter by R&D Study Project">
+                <option value="ALL">All Studies</option>
+              </select>
+
+              <select id="instrumentFilter" class="filter-select" aria-label="Filter by Instrument">
+                <option value="ALL">All Instruments</option>
+              </select>
+
+              <select id="qcStatusFilter" class="filter-select" aria-label="Filter by QC & Calibration Gate Status">
+                <option value="ALL">All QC &amp; Gates</option>
+                <option value="QC_PASSED">QC Passed</option>
+                <option value="CALIBRATION_BLOCKED">GLP Calibration Blocked</option>
+                <option value="PENDING_QC">Pending QC / Active</option>
+              </select>
+            </div>
+
+            <div class="seg-control" id="viewModeSwitch" role="tablist" aria-label="Assay Queue View Mode">
+              <button type="button" class="seg-btn active" data-view="kanban" role="tab" aria-selected="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="11" rx="1"></rect><rect x="17" y="4" width="4" height="14" rx="1"></rect></svg>
+                <span>Kanban Board</span>
+              </button>
+              <button type="button" class="seg-btn" data-view="list" role="tab" aria-selected="false">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                <span>Analytical List</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="activeFilterTagsBar" aria-label="Active filters">
+            <div class="filter-chips-wrap" id="activeFilterChips"></div>
+            <button type="button" class="btn xs ghost" id="btnClearAllFilters">Clear all</button>
+          </div>
+        </section>
+
+        <!-- Primary Workspace 1: Interactive <rapider-kanban> 5-Stage Assay Pipeline -->
+        <section id="viewKanbanContainer" aria-label="Core-Facility Assay Pipeline Kanban Board">
+          <rapider-kanban id="assayKanbanBoard" scroll-mode="page" layout-mode="fit" data-columns="REQUESTED,SAMPLES_RECEIVED,IN_ASSAY_RUN,DATA_QC,PUBLISHED_TO_ELN">
+            <div class="kanban-board" id="kanbanLanesHost"></div>
+          </rapider-kanban>
+        </section>
+
+        <!-- Primary Workspace 2: Synchronized Analytical List View (Pass 18) -->
+        <section id="viewListContainer" aria-label="Analytical Assay Results List View">
+          <div class="table-wrap">
+            <table class="assay-table">
+              <thead>
+                <tr>
+                  <th>Run # &amp; Stage</th>
+                  <th>Assay Type &amp; Method</th>
+                  <th>Tested Entities &amp; Samples</th>
+                  <th>Primary Metric &amp; Purity</th>
+                  <th>Instrument &amp; GLP Gate</th>
+                  <th>Raw File &amp; SHA-256</th>
+                  <th>Linked ELN</th>
+                  <th style="text-align:right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="assayListBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Bottom Published SAR Metrics Comparison Strip (ELN-017) -->
+        <section class="sar-strip-panel" aria-label="Published SAR Metrics Snapshot">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Published SAR &amp; Potency Snapshot</h2>
+              <p class="panel-sub">Normalized metrics across <span class="mono">PUBLISHED_TO_ELN</span> runs feeding lead candidate graduation</p>
+            </div>
+            <a href="#/sar-tech-transfer" data-route="sar-tech-transfer" class="btn sm">
+              <span>Open Full SAR Matrix &amp; PLM Transfer</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
+            </a>
+          </div>
+          <div class="sar-cards-grid" id="publishedSarStrip"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Guarded GLP Instrument Calibration Blocker Modal -->
+  <div class="overlay-backdrop" id="glpBlockerModal" role="dialog" aria-modal="true" aria-labelledby="glpBlockerTitle">
+    <div class="modal-box danger-modal">
+      <div class="modal-head">
+        <div>
+          <span class="tag tag-danger" style="margin-bottom:6px;">⛔ 21 CFR PART 11 / GLP INTERLOCK BLOCKED</span>
+          <h3 class="modal-title" id="glpBlockerTitle">Instrument Calibration Lockout Prevents Publishing</h3>
+          <p class="modal-sub" id="glpBlockerSubtitle">Publishing to a regulated GLP_GXP_21CFR11 notebook requires a calibrated instrument.</p>
+        </div>
+        <button type="button" class="btn icon-only ghost" data-close-modal="glpBlockerModal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="glpBlockerBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close-modal="glpBlockerModal">Keep in DATA_QC</button>
+        <button type="button" class="btn primary" id="btnReassignInstrument" style="color:#ffffff !important;">Reassign to Calibrated Instrument</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit / Edit Assay Request Modal -->
+  <div class="overlay-backdrop" id="assayFormModal" role="dialog" aria-modal="true" aria-labelledby="assayFormTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="assayFormTitle">Submit Core-Facility Assay Request</h3>
+          <p class="modal-sub">Create or update a normalized <span class="mono">IndAssayResultRun</span> bound to an ELN entry and analytical asset.</p>
+        </div>
+        <button type="button" class="btn icon-only ghost" data-close-modal="assayFormModal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="assayRunForm">
+        <div class="modal-body">
+          <input type="hidden" id="formRunId" />
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="formRunNumber">Assay Run Number</label>
+              <input type="text" id="formRunNumber" class="mono" required placeholder="ASR-2026-0610" />
+            </div>
+            <div class="field">
+              <label for="formWorkflowStage">Pipeline Stage</label>
+              <select id="formWorkflowStage">
+                <option value="REQUESTED">Requested</option>
+                <option value="SAMPLES_RECEIVED">Samples Received</option>
+                <option value="IN_ASSAY_RUN">In Assay Run</option>
+                <option value="DATA_QC">Data QC</option>
+                <option value="PUBLISHED_TO_ELN">Published to ELN</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="formAssayType">Assay Type / Analytical Method</label>
+            <input type="text" id="formAssayType" required placeholder="e.g. SEC-UPLC Monomer Purity, Biacore 8K+ SPR Kinetics" />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="formStudyId">R&amp;D Study Project (<span class="mono">ApmProject</span>)</label>
+              <select id="formStudyId" required></select>
+            </div>
+            <div class="field">
+              <label for="formElnEntryId">Linked Lab Notebook Entry (<span class="mono">IndElnEntry</span>)</label>
+              <select id="formElnEntryId" required></select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="formInstrumentId">Analytical Instrument (<span class="mono">OpsOperationsAsset</span>)</label>
+              <select id="formInstrumentId" required></select>
+            </div>
+            <div class="field">
+              <label for="formAnalystName">Core Facility Analyst</label>
+              <input type="text" id="formAnalystName" placeholder="Liam Chen" />
+            </div>
+          </div>
+
+          <div id="formInstrumentWarning"></div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="formEntityId">Primary Tested Entity (<span class="mono">IndResearchEntity</span>)</label>
+              <select id="formEntityId"></select>
+            </div>
+            <div class="field">
+              <label for="formContainerId">Source Sample Container (<span class="mono">IndLabSampleContainer</span>)</label>
+              <select id="formContainerId"></select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="formMetricName">Primary Metric Name</label>
+              <input type="text" id="formMetricName" placeholder="Binding Affinity Kd" />
+            </div>
+            <div class="field">
+              <label for="formMetricValue">Primary Metric Value &amp; Unit (<span class="mono">Decimal128</span>)</label>
+              <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:6px;">
+                <input type="number" step="0.01" id="formMetricValue" class="mono" placeholder="1.85" />
+                <input type="text" id="formMetricUnit" placeholder="nM / % / °C" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="formPurityPct">Purity / QC Pass %</label>
+              <input type="number" step="0.01" min="0" max="100" id="formPurityPct" class="mono" placeholder="99.15" />
+            </div>
+            <div class="field">
+              <label for="formQcPassed">QC Disposition</label>
+              <select id="formQcPassed">
+                <option value="false">Pending / Not Yet Passed</option>
+                <option value="true">QC Passed (Verified)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="assayFormModal">Cancel</button>
+          <button type="submit" class="btn primary" id="btnSaveAssayRun" style="color:#ffffff !important;">Save Assay Run</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal (Zero native confirm/alert) -->
+  <div class="overlay-backdrop" id="rapiderConfirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box danger-modal" style="max-width:460px;">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="confirmModalTitle">Delete Assay Run</h3>
+          <p class="modal-sub" id="confirmModalMessage">Are you sure you want to remove this assay run?</p>
+        </div>
+        <button type="button" class="btn icon-only ghost" data-close-modal="rapiderConfirmModal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close-modal="rapiderConfirmModal">Cancel</button>
+        <button type="button" class="btn danger" id="rapiderConfirmOkBtn" style="color:#ffffff !important;">Delete Run</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer 1: Assay Run Detail & Replicates Inspector -->
+  <div class="drawer-backdrop" id="runInspectorDrawer" role="dialog" aria-modal="true" aria-labelledby="inspectorTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span class="mono" id="inspectorRunCode" style="font-size:13px;font-weight:750;color:var(--primary);"></span>
+            <span id="inspectorStageTag"></span>
+            <span id="inspectorQcTag"></span>
+          </div>
+          <h3 class="modal-title" id="inspectorTitle">Assay Run Inspector</h3>
+          <p class="modal-sub" id="inspectorSubtitle"></p>
+        </div>
+        <button type="button" class="btn icon-only ghost" data-close-drawer="runInspectorDrawer" aria-label="Close inspector">✕</button>
+      </div>
+      <div class="drawer-body" id="inspectorBody"></div>
+      <div class="drawer-foot" id="inspectorFoot"></div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer 2: AI Instrument CSV / ASM Schema Mapper (ELN-022) -->
+  <div class="drawer-backdrop" id="csvMapperDrawer" role="dialog" aria-modal="true" aria-labelledby="csvMapperTitle">
+    <div class="drawer-panel wide">
+      <div class="drawer-head">
+        <div>
+          <span class="tag tag-primary" style="margin-bottom:5px;">ELN-022 · AI SCHEMA MAPPER &amp; ASM PARSER</span>
+          <h3 class="modal-title" id="csvMapperTitle">Parse Raw Instrument CSV / Allotrope ASM</h3>
+          <p class="modal-sub">Propose deterministic mappings into <span class="mono">IndAssayResultRun</span>, compute SHA-256 raw file hash, and require scientist validation.</p>
+        </div>
+        <button type="button" class="btn icon-only ghost" data-close-drawer="csvMapperDrawer" aria-label="Close parser">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="field">
+          <label for="csvTargetRunSelect">Attach Parsed Output to Assay Run</label>
+          <select id="csvTargetRunSelect"></select>
+        </div>
+
+        <div class="dropzone" id="csvDropzone">
+          <div style="font-weight:700;font-size:13.5px;color:var(--ink);">Drop raw instrument <span class="mono">.csv</span> / <span class="mono">.asm</span> export or load a bench sample</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">Supports Waters Empower SEC-UPLC, Cytiva Biacore 8K+ SPR, QuantStudio 7 qPCR, and Allotrope Simple Model tables</div>
+          <div class="preset-row">
+            <label class="btn sm" for="csvFileInput" style="margin:0;">Upload Local CSV</label>
+            <input type="file" id="csvFileInput" accept=".csv,.tsv,.txt,.json" style="display:none;" />
+            <button type="button" class="btn sm" data-csv-preset="sec">Load SEC-UPLC ASM Sample</button>
+            <button type="button" class="btn sm" data-csv-preset="spr">Load Biacore 8K+ SPR Sample</button>
+            <button type="button" class="btn sm" data-csv-preset="qpcr">Load QuantStudio qPCR Sample</button>
+          </div>
+        </div>
+
+        <div id="csvParsedWorkspace" style="display:none;flex-direction:column;gap:14px;">
+          <div class="sha-pill-box">
+            <div>
+              <div style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.6px;">Computed Raw File SHA-256 (<span id="csvFileNameLabel"></span>)</div>
+              <div id="csvSha256Value" style="margin-top:2px;color:#6ee7b7;"></div>
+            </div>
+            <span class="tag tag-success">Immutable Hash</span>
+          </div>
+
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <strong style="font-size:13px;">AI-Proposed Column Mappings (Review &amp; Override)</strong>
+              <span class="tag tag-primary" id="csvRowCountBadge">0 rows parsed</span>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+              <table class="mapping-table">
+                <thead>
+                  <tr>
+                    <th>Raw Instrument Header</th>
+                    <th>Sample Value</th>
+                    <th>Target <span class="mono">IndAssayResultRun</span> Field</th>
+                    <th>AI Conf.</th>
+                  </tr>
+                </thead>
+                <tbody id="csvMappingBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="callout-box info" id="csvPreviewSummary"></div>
+
+          <label style="display:flex;align-items:flex-start;gap:9px;padding:11px 13px;border-radius:9px;border:1px solid var(--border-strong);background:#fafbfe;cursor:pointer;font-size:12.5px;">
+            <input type="checkbox" id="csvScientistConfirm" style="margin-top:3px;width:15px;height:15px;accent-color:var(--primary);" />
+            <span><strong>Scientist Schema Validation Required (ELN-022):</strong> I confirm the mapped primary metric, units, purity percentage, and replicate rows match the verified raw instrument output.</span>
+          </label>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <button type="button" class="btn" data-close-drawer="csvMapperDrawer">Cancel</button>
+        <button type="button" class="btn primary" id="btnApplyCsvMapping" disabled style="color:#ffffff !important;">Confirm Mapping &amp; Attach to Run</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer 3: Grounded Ask Rapider Analytical Copilot (ELN-024) -->
+  <div class="drawer-backdrop" id="aiCopilotDrawer" role="dialog" aria-modal="true" aria-labelledby="aiCopilotTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <span class="tag tag-primary" style="margin-bottom:5px;">GROUNDED SCIENTIFIC COPILOT · ELN-024</span>
+          <h3 class="modal-title" id="aiCopilotTitle">Ask Rapider — Core-Facility Assay Analyst</h3>
+          <p class="modal-sub">Cites live <span class="mono">IndAssayResultRun</span>, <span class="mono">OpsOperationsAsset</span>, <span class="mono">IndResearchEntity</span>, and <span class="mono">IndElnEntry</span> records.</p>
+        </div>
+        <button type="button" class="btn icon-only ghost" data-close-drawer="aiCopilotDrawer" aria-label="Close copilot">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div>
+          <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:8px;">Suggested Analytical Prompts</div>
+          <div class="ai-prompt-chips">
+            <button type="button" class="ai-prompt-chip" data-ai-prompt="Which assay runs in DATA_QC are blocked by overdue instrument calibrations?">Which runs in DATA_QC are blocked by calibration?</button>
+            <button type="button" class="ai-prompt-chip" data-ai-prompt="Summarize all published SPR Kd and SEC-UPLC purity results for PRJ-ONCO-2026">Summarize published PRJ-ONCO-2026 SAR results</button>
+            <button type="button" class="ai-prompt-chip" data-ai-prompt="Audit raw instrument file SHA-256 completeness and pending CSV parses">Audit raw SHA-256 completeness across queue</button>
+          </div>
+        </div>
+        <div class="ai-chat-log" id="aiChatLog"></div>
+      </div>
+      <form id="aiCopilotForm" class="drawer-foot" style="flex-wrap:nowrap;">
+        <input type="text" id="aiPromptInput" placeholder="Ask about ASR-* runs, AST-* calibration locks, or REG-* potency..." style="flex:1;height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--border-strong);font-size:13px;outline:none;" />
+        <button type="submit" class="btn primary" style="color:#ffffff !important;">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. AUTHENTIC DOMAIN PREVIEW SEED (Aligned 1:1 with sample-data.json)
+         Used automatically when running outside Rapider host (window.rapiderApi)
+         ===================================================================== */
+      const PREVIEW_PROJECTS = [
+        { id: 'prj-onco-2026', projectCode: 'PRJ-ONCO-2026', name: 'PRJ-ONCO-2026: HER2 Humanized IgG1 Affinity Maturation', status: 'ACTIVE', isDeleted: false },
+        { id: 'prj-crispr-2026', projectCode: 'PRJ-CRISPR-2026', name: 'PRJ-CRISPR-2026: Stealth Base-Editing LNP Therapeutics', status: 'ACTIVE', isDeleted: false },
+        { id: 'prj-kinase-2026', projectCode: 'PRJ-KINASE-2026', name: 'PRJ-KINASE-2026: Selective Oral BTK Small-Molecule Lead Opt', status: 'ACTIVE', isDeleted: false },
+        { id: 'prj-poly-2026', projectCode: 'PRJ-POLY-2026', name: 'PRJ-POLY-2026: Sustained-Release PLGA Hydrogel Formulation', status: 'ACTIVE', isDeleted: false }
+      ];
+
+      const PREVIEW_ASSETS = [
+        { id: 'ast-hplc-01', assetTag: 'AST-HPLC-01', name: 'Agilent 1290 Infinity II UHPLC (Analytical Bay 1)', serialNumber: 'DEBAX04821', assetClass: 'ANALYTICAL_INSTRUMENT', facilityId: 'RM-BIO-204', condition: 'LOCKED_OUT_GLP', status: 'CALIBRATION_OVERDUE', warrantyExpiry: '2027-09-30', isDeleted: false },
+        { id: 'ast-hplc-02', assetTag: 'AST-HPLC-02', name: 'Waters Acquity Premier SEC-UPLC (Analytical Bay 2)', serialNumber: 'M23UPA719G', assetClass: 'ANALYTICAL_INSTRUMENT', facilityId: 'RM-BIO-204', condition: 'EXCELLENT', status: 'CALIBRATED', warrantyExpiry: '2028-03-31', isDeleted: false },
+        { id: 'ast-spr-01', assetTag: 'AST-SPR-01', name: 'Cytiva Biacore 8K+ Surface Plasmon Resonance', serialNumber: 'CYT-8KP-1194', assetClass: 'ANALYTICAL_INSTRUMENT', facilityId: 'RM-BIO-204', condition: 'EXCELLENT', status: 'CALIBRATED', warrantyExpiry: '2028-06-15', isDeleted: false },
+        { id: 'ast-qpcr-01', assetTag: 'AST-QPCR-01', name: 'Thermo QuantStudio 7 Pro Real-Time PCR System', serialNumber: 'QS7P-274091', assetClass: 'MOLECULAR_INSTRUMENT', facilityId: 'RM-BIO-204', condition: 'GOOD', status: 'CALIBRATED', warrantyExpiry: '2027-11-30', isDeleted: false }
+      ];
+
+      const PREVIEW_WORK_ORDERS = [
+        { id: 'mwo-cal-041', workOrderNumber: 'MWO-CAL-2026-041', assetId: 'ast-hplc-01', type: 'CALIBRATION_OVERDUE', priority: 'CRITICAL', status: 'OPEN', state: 'IN_PROGRESS', scheduledDate: '2026-12-08', completedAt: null, safetyLockoutVerified: true, isDeleted: false },
+        { id: 'mwo-cal-038', workOrderNumber: 'MWO-CAL-2026-038', assetId: 'ast-hplc-02', type: 'PREVENTIVE_CALIBRATION', priority: 'MEDIUM', status: 'COMPLETED', state: 'CLOSED', scheduledDate: '2026-11-18', completedAt: '2026-11-18', safetyLockoutVerified: true, isDeleted: false },
+        { id: 'mwo-cal-039', workOrderNumber: 'MWO-CAL-2026-039', assetId: 'ast-spr-01', type: 'PREVENTIVE_CALIBRATION', priority: 'MEDIUM', status: 'COMPLETED', state: 'CLOSED', scheduledDate: '2026-11-24', completedAt: '2026-11-24', safetyLockoutVerified: true, isDeleted: false }
+      ];
+
+      const PREVIEW_ENTITIES = [
+        { id: 'ent-prot-00419', registryId: 'REG-PROT-00419', name: 'mAb-HER2-v4 (Lead Humanized IgG1)', entityClass: 'PROTEIN_ANTIBODY', confidentialityTier: 'STANDARD_RD', lifecycleStage: 'PRECLINICAL_PILOT', isDeleted: false },
+        { id: 'ent-prot-00420', registryId: 'REG-PROT-00420', name: 'mAb-HER2-v5 (Fc-Silent N297A Variant)', entityClass: 'PROTEIN_ANTIBODY', confidentialityTier: 'STANDARD_RD', lifecycleStage: 'LEAD_OPTIMIZATION', isDeleted: false },
+        { id: 'ent-prot-00421', registryId: 'REG-PROT-00421', name: 'mAb-HER2-v6 (Affinity-Tuned Y102F)', entityClass: 'PROTEIN_ANTIBODY', confidentialityTier: 'STANDARD_RD', lifecycleStage: 'DISCOVERY', isDeleted: false },
+        { id: 'ent-olig-00305', registryId: 'REG-OLIG-00305', name: 'sgRNA-PCSK9-ABE8e-Exon4', entityClass: 'OLIGO_CRISPR', confidentialityTier: 'STEALTH_RESTRICTED', lifecycleStage: 'LEAD_OPTIMIZATION', isDeleted: false },
+        { id: 'ent-chem-01908', registryId: 'REG-CHEM-01908', name: 'RPD-4022 (Reversible BTK Kinase Inhibitor)', entityClass: 'SMALL_MOLECULE', confidentialityTier: 'STEALTH_RESTRICTED', lifecycleStage: 'LEAD_OPTIMIZATION', isDeleted: false },
+        { id: 'ent-form-00210', registryId: 'REG-FORM-00210', name: 'DepotGel-PLGA-28d Sustained Release Formulation', entityClass: 'FORMULATION_RECIPE', confidentialityTier: 'STANDARD_RD', lifecycleStage: 'GRADUATED_TO_PLM', isDeleted: false }
+      ];
+
+      const PREVIEW_CONTAINERS = [
+        { id: 'smp-8801', barcode: 'SMP-2026-8801', containerType: 'CRYOVIAL', remainingQuantity: 450.0, quantityUnit: 'UL', freezeThawCycles: 1, maxAllowedFreezeThaw: 3, status: 'AVAILABLE', researchEntityId: 'ent-prot-00419', isDeleted: false },
+        { id: 'smp-8802', barcode: 'SMP-2026-8802', containerType: 'CRYOVIAL', remainingQuantity: 500.0, quantityUnit: 'UL', freezeThawCycles: 0, maxAllowedFreezeThaw: 3, status: 'AVAILABLE', researchEntityId: 'ent-prot-00419', isDeleted: false },
+        { id: 'smp-8803', barcode: 'SMP-2026-8803', containerType: 'CRYOVIAL', remainingQuantity: 475.0, quantityUnit: 'UL', freezeThawCycles: 2, maxAllowedFreezeThaw: 3, status: 'CHECKED_OUT', researchEntityId: 'ent-prot-00419', isDeleted: false },
+        { id: 'smp-8804', barcode: 'SMP-2026-8804', containerType: 'CRYOVIAL', remainingQuantity: 320.0, quantityUnit: 'UL', freezeThawCycles: 1, maxAllowedFreezeThaw: 3, status: 'AVAILABLE', researchEntityId: 'ent-prot-00420', isDeleted: false },
+        { id: 'smp-8805', barcode: 'SMP-2026-8805', containerType: 'CRYOVIAL', remainingQuantity: 180.0, quantityUnit: 'UL', freezeThawCycles: 4, maxAllowedFreezeThaw: 3, status: 'EXPIRED_QUARANTINE', researchEntityId: 'ent-prot-00421', isDeleted: false },
+        { id: 'smp-8808', barcode: 'SMP-2026-8808', containerType: 'CRYOVIAL', remainingQuantity: 0.0, quantityUnit: 'UL', freezeThawCycles: 3, maxAllowedFreezeThaw: 3, status: 'DEPLETED', researchEntityId: 'ent-olig-00305', isDeleted: false },
+        { id: 'plt-9601', barcode: 'PLT-2026-9601', containerType: 'WELL_PLATE_96', remainingQuantity: 96.0, quantityUnit: 'UL', freezeThawCycles: 1, maxAllowedFreezeThaw: 4, status: 'AVAILABLE', researchEntityId: 'ent-chem-01908', isDeleted: false },
+        { id: 'plt-3841', barcode: 'PLT-2026-3841', containerType: 'WELL_PLATE_384', remainingQuantity: 25.0, quantityUnit: 'UL', freezeThawCycles: 1, maxAllowedFreezeThaw: 4, status: 'CHECKED_OUT', researchEntityId: 'ent-chem-01908', isDeleted: false }
+      ];
+
+      const PREVIEW_ELN_ENTRIES = [
+        { id: 'eln-1104', entryNumber: 'ELN-2026-1104', title: 'GLP SEC-UPLC Purity & Biacore SPR Kinetics for mAb-HER2-v4 Lead Batch', regulatedMode: 'GLP_GXP_21CFR11', confidentialityTier: 'STANDARD_RD', status: 'WITNESSED_LOCKED', studyProjectId: 'prj-onco-2026', authorName: 'Dr. Elena Rostova', isDeleted: false },
+        { id: 'eln-1105', entryNumber: 'ELN-2026-1105', title: 'Transient ExpiCHO Expression & Protein-A Capture of mAb-HER2-v5 Fc-Silent', regulatedMode: 'PATENT_WITNESSED', confidentialityTier: 'STANDARD_RD', status: 'AWAITING_WITNESS', studyProjectId: 'prj-onco-2026', authorName: 'Dr. Maya Patel', isDeleted: false },
+        { id: 'eln-1106', entryNumber: 'ELN-2026-1106', title: 'HATU Amide Coupling Scale-Up & SAR Profiling of BTK Lead RPD-4022', regulatedMode: 'GLP_GXP_21CFR11', confidentialityTier: 'STEALTH_RESTRICTED', status: 'AWAITING_WITNESS', studyProjectId: 'prj-kinase-2026', authorName: 'Dr. Noah Kowalski', isDeleted: false },
+        { id: 'eln-1107', entryNumber: 'ELN-2026-1107', title: 'sgRNA-PCSK9-ABE8e Base-Editing Potency Screen in Primary Hepatocytes', regulatedMode: 'PATENT_WITNESSED', confidentialityTier: 'STEALTH_RESTRICTED', status: 'IN_PROGRESS', studyProjectId: 'prj-crispr-2026', authorName: 'Dr. Maya Patel', isDeleted: false },
+        { id: 'eln-1108', entryNumber: 'ELN-2026-1108', title: 'Double-Emulsion PLGA Microsphere Encapsulation & 28-Day Release Profile', regulatedMode: 'GLP_GXP_21CFR11', confidentialityTier: 'STANDARD_RD', status: 'WITNESSED_LOCKED', studyProjectId: 'prj-poly-2026', authorName: 'Dr. Sophia Laurent', isDeleted: false },
+        { id: 'eln-1109', entryNumber: 'ELN-2026-1109', title: 'mAb-HER2-v6 Affinity-Tuned Thermal Stress & SEC Purity Audit', regulatedMode: 'GLP_GXP_21CFR11', confidentialityTier: 'STANDARD_RD', status: 'REJECTED_NEEDS_REVISION', studyProjectId: 'prj-onco-2026', authorName: 'Dr. Elena Rostova', isDeleted: false },
+        { id: 'eln-1110', entryNumber: 'ELN-2026-1110', title: 'Exploratory Formulation Buffer Screen (Histidine vs. Acetate pH 5.5–6.5)', regulatedMode: 'EXPLORATORY_NON_GXP', confidentialityTier: 'STANDARD_RD', status: 'IN_PROGRESS', studyProjectId: 'prj-onco-2026', authorName: 'Liam Chen', isDeleted: false }
+      ];
+
+      const PREVIEW_ASSAY_RUNS = [
+        {
+          id: 'run-asr-0601', runNumber: 'ASR-2026-0601', assayType: 'SEC-UPLC Monomer Purity',
+          workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: 'Monomer Purity', primaryMetricValue: 99.15, primaryMetricUnit: '%', purityOrPassPct: 99.15,
+          structuredRowsJson: {
+            instrumentTag: 'AST-HPLC-02', method: 'SOP-SEC-HPLC-003 v3',
+            replicates: [
+              { well: 'Vial-01', entityCode: 'REG-PROT-00419', monomerPct: 99.18, hmwPct: 0.6, lmwPct: 0.22 },
+              { well: 'Vial-02', entityCode: 'REG-PROT-00419', monomerPct: 99.12, hmwPct: 0.64, lmwPct: 0.24 }
+            ]
+          },
+          rawInstrumentFileId: 'FILE-SEC-UPLC-0601-ASM.csv',
+          rawFileSha256: '1c8a5e39b4f207d6a81c4e93f50b2d7a6e18c4f9b03d5a72e81c6f40b9a3d5e2',
+          qcPassed: true, elnEntryId: 'eln-1104', studyProjectId: 'prj-onco-2026',
+          testedEntityIds: ['ent-prot-00419'], testedContainerIds: ['smp-8801'], instrumentAssetId: 'ast-hplc-02',
+          analystName: 'Liam Chen', status: 'PUBLISHED_TO_ELN', version: 2, updatedAt: '2026-12-11T14:20:00Z', isDeleted: false
+        },
+        {
+          id: 'run-asr-0602', runNumber: 'ASR-2026-0602', assayType: 'Biacore 8K+ SPR Kinetics',
+          workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: 'Binding Affinity Kd', primaryMetricValue: 1.85, primaryMetricUnit: 'nM', purityOrPassPct: 99.15,
+          structuredRowsJson: {
+            instrumentTag: 'AST-SPR-01', method: 'SOP-SPR-BIND-002 v2',
+            replicates: [
+              { channel: 'Ch-1', entityCode: 'REG-PROT-00419', ka_M1s1: 421000, kd_s1: 0.000779, Kd_nM: 1.85, chi2: 0.42 }
+            ]
+          },
+          rawInstrumentFileId: 'FILE-SPR-8K-0602-RAW.csv',
+          rawFileSha256: '2d9b6f40c5a318e7b92d5f04a61c3e8b7f29d5a0c14e6b83f92d7a51c0b4e6f3',
+          qcPassed: true, elnEntryId: 'eln-1104', studyProjectId: 'prj-onco-2026',
+          testedEntityIds: ['ent-prot-00419'], testedContainerIds: ['smp-8801'], instrumentAssetId: 'ast-spr-01',
+          analystName: 'Liam Chen', status: 'PUBLISHED_TO_ELN', version: 2, updatedAt: '2026-12-11T15:10:00Z', isDeleted: false
+        },
+        {
+          id: 'run-asr-0603', runNumber: 'ASR-2026-0603', assayType: 'Biacore 8K+ SPR Kinetics',
+          workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: 'Binding Affinity Kd', primaryMetricValue: 4.12, primaryMetricUnit: 'nM', purityOrPassPct: 97.4,
+          structuredRowsJson: {
+            instrumentTag: 'AST-SPR-01', method: 'SOP-SPR-BIND-002 v2',
+            replicates: [
+              { channel: 'Ch-2', entityCode: 'REG-PROT-00420', ka_M1s1: 310000, kd_s1: 0.001277, Kd_nM: 4.12, chi2: 0.68 }
+            ]
+          },
+          rawInstrumentFileId: 'FILE-SPR-8K-0603-RAW.csv',
+          rawFileSha256: '3e0c7a51d6b429f8c03e6a15b72d4f9c8a30e6b1d25f7c94a03e8b62d1c5f7a4',
+          qcPassed: true, elnEntryId: 'eln-1105', studyProjectId: 'prj-onco-2026',
+          testedEntityIds: ['ent-prot-00420'], testedContainerIds: ['smp-8804'], instrumentAssetId: 'ast-spr-01',
+          analystName: 'Liam Chen', status: 'PUBLISHED_TO_ELN', version: 2, updatedAt: '2026-12-10T17:05:00Z', isDeleted: false
+        },
+        {
+          id: 'run-asr-0604', runNumber: 'ASR-2026-0604', assayType: 'SEC-UPLC Monomer Purity (GLP Gate Blocked)',
+          workflowStage: 'DATA_QC', primaryMetricName: 'Binding Affinity Kd', primaryMetricValue: 11.4, primaryMetricUnit: 'nM', purityOrPassPct: 91.2,
+          structuredRowsJson: {
+            instrumentTag: 'AST-HPLC-01', calibrationGateBlocked: true,
+            blockReason: 'AST-HPLC-01 has open overdue calibration MWO-CAL-2026-041; GLP publish blocked.',
+            replicates: [
+              { well: 'Vial-05', entityCode: 'REG-PROT-00421', monomerPct: 91.2, hmwPct: 8.8, freezeThawFlag: 'EXCEEDED_4_OF_3' }
+            ]
+          },
+          rawInstrumentFileId: 'FILE-HPLC-01-0604-QUAR.csv',
+          rawFileSha256: '4f1d8b62e7c530a9d14f7b26c83e5a0d9b41f7c2e36a8d05b14f9c73e2d6a8b5',
+          qcPassed: false, elnEntryId: 'eln-1109', studyProjectId: 'prj-onco-2026',
+          testedEntityIds: ['ent-prot-00421'], testedContainerIds: ['smp-8805'], instrumentAssetId: 'ast-hplc-01',
+          analystName: 'Liam Chen', status: 'DATA_QC', version: 1, updatedAt: '2026-12-11T12:30:00Z', isDeleted: false
+        },
+        {
+          id: 'run-asr-0605', runNumber: 'ASR-2026-0605', assayType: 'Kinase Selectivity IC50 Panel',
+          workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: 'BTK Potency IC50', primaryMetricValue: 3.2, primaryMetricUnit: 'nM', purityOrPassPct: 98.8,
+          structuredRowsJson: {
+            instrumentTag: 'AST-HPLC-02', method: 'HTRF-BTK-WT-C481S',
+            replicates: [
+              { plate: 'PLT-2026-3841', entityCode: 'REG-CHEM-01908', btkWtIc50_nM: 3.2, btkC481SIc50_nM: 4.9, egfrSelectivityFold: 184 }
+            ]
+          },
+          rawInstrumentFileId: 'FILE-HTRF-BTK-0605.csv',
+          rawFileSha256: '5a2e9c73f8d641b0e25a8c37d94f6b1e0c52a8d3f47b9e16c25a0d84f3e7b9c6',
+          qcPassed: true, elnEntryId: 'eln-1106', studyProjectId: 'prj-kinase-2026',
+          testedEntityIds: ['ent-chem-01908'], testedContainerIds: ['plt-9601', 'plt-3841'], instrumentAssetId: 'ast-hplc-02',
+          analystName: 'Dr. Noah Kowalski', status: 'PUBLISHED_TO_ELN', version: 2, updatedAt: '2026-12-11T15:55:00Z', isDeleted: false
+        },
+        {
+          id: 'run-asr-0606', runNumber: 'ASR-2026-0606', assayType: 'QuantStudio 7 qPCR Base-Edit Efficiency',
+          workflowStage: 'IN_ASSAY_RUN', primaryMetricName: 'On-Target Edit %', primaryMetricValue: 78.4, primaryMetricUnit: '%', purityOrPassPct: 96.5,
+          structuredRowsJson: {
+            instrumentTag: 'AST-QPCR-01', method: 'ddPCR-PCSK9-Exon4',
+            replicates: [
+              { well: 'A01-A06', entityCode: 'REG-OLIG-00305', meanCt: 21.4, editPct: 78.4, offTargetPct: 0.12 }
+            ]
+          },
+          rawInstrumentFileId: 'FILE-QPCR-0606-INPROG.csv',
+          rawFileSha256: '6b3f0d84a9e752c1f36b9d48e05a7c2f1d63b9e4a58c0f27d36b1e95a4f8c0d7',
+          qcPassed: false, elnEntryId: 'eln-1107', studyProjectId: 'prj-crispr-2026',
+          testedEntityIds: ['ent-olig-00305'], testedContainerIds: ['smp-8808'], instrumentAssetId: 'ast-qpcr-01',
+          analystName: 'Liam Chen', status: 'IN_ASSAY_RUN', version: 1, updatedAt: '2026-12-12T09:20:00Z', isDeleted: false
+        },
+        {
+          id: 'run-asr-0607', runNumber: 'ASR-2026-0607', assayType: '28-Day In-Vitro Dissolution & Encapsulation',
+          workflowStage: 'PUBLISHED_TO_ELN', primaryMetricName: '28d Cumulative Release', primaryMetricValue: 94.6, primaryMetricUnit: '%', purityOrPassPct: 99.4,
+          structuredRowsJson: {
+            instrumentTag: 'AST-HPLC-02', method: 'USP-Apparatus-4-PLGA',
+            replicates: [
+              { vessel: 'V1-V6', entityCode: 'REG-FORM-00210', burst24hPct: 4.1, day28ReleasePct: 94.6, residualDcmPpm: 240 }
+            ]
+          },
+          rawInstrumentFileId: 'FILE-DISSOL-PLGA-0607.csv',
+          rawFileSha256: '7c4a1e95b0f863d2a47c0e59f16b8d3a2e74c0f5b69d1a38e47c2f06b5a9d1e8',
+          qcPassed: true, elnEntryId: 'eln-1108', studyProjectId: 'prj-poly-2026',
+          testedEntityIds: ['ent-form-00210'], testedContainerIds: [], instrumentAssetId: 'ast-hplc-02',
+          analystName: 'Dr. Sophia Laurent', status: 'PUBLISHED_TO_ELN', version: 2, updatedAt: '2026-12-03T14:40:00Z', isDeleted: false
+        },
+        {
+          id: 'run-asr-0608', runNumber: 'ASR-2026-0608', assayType: 'DSC Thermal Stability (Tm1 / Tonset)',
+          workflowStage: 'SAMPLES_RECEIVED', primaryMetricName: 'Thermal Melt Tm1', primaryMetricValue: 71.8, primaryMetricUnit: '°C', purityOrPassPct: 98.1,
+          structuredRowsJson: {
+            instrumentTag: 'AST-SPR-01', method: 'MicroCal-PEAQ-DSC-BufferScreen',
+            replicates: [
+              { buffer: '20mM Histidine pH 6.0', entityCode: 'REG-PROT-00419', tm1_C: 71.8, tonset_C: 62.4 }
+            ]
+          },
+          rawInstrumentFileId: null, rawFileSha256: null,
+          qcPassed: false, elnEntryId: 'eln-1110', studyProjectId: 'prj-onco-2026',
+          testedEntityIds: ['ent-prot-00419', 'ent-prot-00420'], testedContainerIds: ['smp-8803'], instrumentAssetId: 'ast-spr-01',
+          analystName: 'Liam Chen', status: 'SAMPLES_RECEIVED', version: 1, updatedAt: '2026-12-12T08:50:00Z', isDeleted: false
+        },
+        {
+          id: 'run-asr-0609', runNumber: 'ASR-2026-0609', assayType: 'LC-MS Intact Mass & N-Glycan Profile',
+          workflowStage: 'REQUESTED', primaryMetricName: 'Intact Mass', primaryMetricValue: 148124.3, primaryMetricUnit: 'Da', purityOrPassPct: null,
+          structuredRowsJson: {
+            instrumentTag: 'AST-HPLC-02', method: 'QTOF-Intact-IgG1-Deconv',
+            replicates: []
+          },
+          rawInstrumentFileId: null, rawFileSha256: null,
+          qcPassed: false, elnEntryId: 'eln-1105', studyProjectId: 'prj-onco-2026',
+          testedEntityIds: ['ent-prot-00420'], testedContainerIds: ['smp-8804'], instrumentAssetId: 'ast-hplc-02',
+          analystName: 'Unassigned', status: 'REQUESTED', version: 1, updatedAt: '2026-12-12T09:05:00Z', isDeleted: false
+        }
+      ];
+
+      const STAGES = [
+        { key: 'REQUESTED', label: 'Requested', short: 'Requested', sub: 'New bench intake', color: '#6e798f' },
+        { key: 'SAMPLES_RECEIVED', label: 'Samples Received', short: 'Received', sub: 'Vials verified & logged', color: '#0b7ea4' },
+        { key: 'IN_ASSAY_RUN', label: 'In Assay Run', short: 'In Run', sub: 'Active on instrument', color: '#6854df' },
+        { key: 'DATA_QC', label: 'Data QC', short: 'Data QC', sub: 'Calibration & peak review', color: '#c47614' },
+        { key: 'PUBLISHED_TO_ELN', label: 'Published to ELN', short: 'Published', sub: 'Immutable result bound', color: '#0e9368' }
+      ];
+
+      const CSV_PRESETS = {
+        sec: {
+          fileName: 'FILE-SEC-UPLC-0609-ASM.csv',
+          content: [
+            'Well_ID,Sample_Entity_ID,Peak_Area_Monomer_Pct,HMW_Aggregate_Pct,LMW_Fragment_Pct,Retention_Time_Min',
+            'Vial-A1,REG-PROT-00420,98.64,0.92,0.44,6.86',
+            'Vial-A2,REG-PROT-00420,98.58,0.96,0.46,6.85',
+            'Vial-A3,REG-PROT-00420,98.71,0.88,0.41,6.87'
+          ].join('\n')
+        },
+        spr: {
+          fileName: 'FILE-SPR-8K-0610-RAW.csv',
+          content: [
+            'Sensor_Channel,Sample_Entity_ID,KD_nM,ka_M1s1,kd_s1,Chi2_RU2,Pass_QC_Pct',
+            'Ch-1,REG-PROT-00419,1.79,432000,0.000773,0.38,99.20',
+            'Ch-2,REG-PROT-00420,3.95,318000,0.001256,0.54,97.80'
+          ].join('\n')
+        },
+        qpcr: {
+          fileName: 'FILE-QPCR-0606-FINAL.csv',
+          content: [
+            'Well_Pos,Sample_Entity_ID,OnTarget_Edit_Pct,Mean_Ct,OffTarget_Pct,Assay_Pass_Pct',
+            'A01,REG-OLIG-00305,79.20,21.25,0.11,97.40',
+            'A02,REG-OLIG-00305,78.90,21.34,0.12,97.10',
+            'A03,REG-OLIG-00305,79.55,21.18,0.10,97.60'
+          ].join('\n')
+        }
+      };
+
+      /* =====================================================================
+         2. APPLICATION STATE & SAFE HELPERS
+         ===================================================================== */
+      const state = {
+        projects: [],
+        assets: [],
+        workOrders: [],
+        entities: [],
+        containers: [],
+        elnEntries: [],
+        runs: [],
+        viewMode: 'kanban',
+        filters: {
+          search: '',
+          studyId: 'ALL',
+          instrumentId: 'ALL',
+          qcStatus: 'ALL',
+          stageQuick: 'ALL'
+        },
+        activeInspectorRunId: null,
+        pendingBlockContext: null,
+        pendingDeleteRunId: null,
+        draggedRunId: null,
+        csvParsed: null
+      };
+
+      function esc(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function toast(message, type) {
+        const tone = type || 'info';
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          window.rapiderApi.showNotification({ type: tone, message: message });
+          return;
+        }
+        const stack = document.getElementById('toastStack');
+        if (!stack) return;
+        const el = document.createElement('div');
+        el.className = 'toast-item ' + tone;
+        el.textContent = message;
+        stack.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(function () { el.remove(); }, 260);
+        }, 3600);
+      }
+      window.toast = toast;
+
+      function clearSwrCache() {
+        try {
+          Object.keys(sessionStorage).forEach(function (k) {
+            if (k.startsWith('swr_find_') || k.startsWith('swr_count_')) {
+              sessionStorage.removeItem(k);
+            }
+          });
+        } catch (_) {}
+      }
+
+      function navigateToRoute(route, entityId) {
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          if (entityId) {
+            window.rapiderApi.navigate([route, entityId]);
+          } else {
+            window.rapiderApi.navigate(route);
+          }
+          return;
+        }
+        window.location.hash = entityId
+          ? '#/' + route + '/' + encodeURIComponent(entityId)
+          : '#/' + route;
+      }
+
+      function formatDecimal(val, decimals) {
+        if (val === null || val === undefined || val === '') return '—';
+        const num = Number(val);
+        if (Number.isNaN(num)) return String(val);
+        return num.toLocaleString('en-US', {
+          minimumFractionDigits: decimals === undefined ? 2 : decimals,
+          maximumFractionDigits: decimals === undefined ? 2 : decimals
+        });
+      }
+
+      function formatShortTime(iso) {
+        if (!iso) return 'Just now';
+        try {
+          const d = new Date(iso);
+          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' +
+            d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+        } catch (_) {
+          return String(iso);
+        }
+      }
+
+      async function computeSha256Hex(text) {
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const bytes = new TextEncoder().encode(text);
+            const buf = await window.crypto.subtle.digest('SHA-256', bytes);
+            return Array.from(new Uint8Array(buf)).map(function (b) {
+              return b.toString(16).padStart(2, '0');
+            }).join('');
+          }
+        } catch (_) {}
+        // Deterministic fallback hash for non-secure preview origins
+        let h1 = 0x811c9dc5;
+        let h2 = 0x1000193;
+        for (let i = 0; i < text.length; i++) {
+          h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193);
+          h2 = Math.imul(h2 ^ (text.charCodeAt(i) + i), 0x85ebca6b);
+        }
+        const seed = ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0'));
+        return (seed + seed + seed + seed).slice(0, 64);
+      }
+
+      /* =====================================================================
+         3. RELATIONAL LOOKUPS & GLP CALIBRATION GATE LOGIC (ELN-004)
+         ===================================================================== */
+      function getProject(id) {
+        return state.projects.find(function (p) { return p.id === id; }) || null;
+      }
+
+      function getAsset(id) {
+        return state.assets.find(function (a) { return a.id === id; }) || null;
+      }
+
+      function getElnEntry(id) {
+        return state.elnEntries.find(function (e) { return e.id === id; }) || null;
+      }
+
+      function getEntity(id) {
+        return state.entities.find(function (e) { return e.id === id; }) || null;
+      }
+
+      function getContainer(id) {
+        return state.containers.find(function (c) { return c.id === id; }) || null;
+      }
+
+      function getOpenCalibrationWorkOrder(assetId) {
+        return state.workOrders.find(function (wo) {
+          return wo.assetId === assetId &&
+            wo.status !== 'COMPLETED' &&
+            wo.state !== 'CLOSED' &&
+            (wo.type === 'CALIBRATION_OVERDUE' || wo.type === 'PREVENTIVE_CALIBRATION');
+        }) || null;
+      }
+
+      function isInstrumentCalibrationBlocked(assetId) {
+        const asset = getAsset(assetId);
+        if (!asset) return false;
+        if (asset.status === 'CALIBRATION_OVERDUE' || asset.condition === 'LOCKED_OUT_GLP') return true;
+        return Boolean(getOpenCalibrationWorkOrder(assetId));
+      }
+
+      function getRunGlpBlockInfo(run) {
+        const asset = getAsset(run.instrumentAssetId);
+        const eln = getElnEntry(run.elnEntryId);
+        const openWo = asset ? getOpenCalibrationWorkOrder(asset.id) : null;
+        const instBlocked = asset ? isInstrumentCalibrationBlocked(asset.id) : false;
+        const isGlp = eln ? eln.regulatedMode === 'GLP_GXP_21CFR11' : true;
+        const quarantinedContainers = (run.testedContainerIds || [])
+          .map(getContainer)
+          .filter(function (c) { return c && (c.status === 'EXPIRED_QUARANTINE' || c.freezeThawCycles > c.maxAllowedFreezeThaw); });
+
+        return {
+          blocked: instBlocked && isGlp,
+          instBlocked: instBlocked,
+          isGlp: isGlp,
+          asset: asset,
+          eln: eln,
+          openWo: openWo,
+          quarantinedContainers: quarantinedContainers
+        };
+      }
+
+      /* =====================================================================
+         4. LIVE SWR DATA HYDRATION + PREVIEW RESILIENCE
+         ===================================================================== */
+      async function loadAllData() {
+        const api = window.rapiderApi;
+        if (api && typeof api.findSWR === 'function') {
+          try {
+            const results = await Promise.all([
+              api.findSWR('IndAssayResultRun', { order: ['updatedAt DESC'] }),
+              api.findSWR('OpsOperationsAsset', {}),
+              api.findSWR('OpsMaintenanceWorkOrder', {}),
+              api.findSWR('ApmProject', {}),
+              api.findSWR('IndResearchEntity', {}),
+              api.findSWR('IndLabSampleContainer', {}),
+              api.findSWR('IndElnEntry', {})
+            ]);
+            const clean = function (arr) {
+              return Array.isArray(arr) ? arr.filter(function (item) { return item && item.isDeleted !== true; }) : [];
+            };
+            const liveRuns = clean(results[0]);
+            const liveAssets = clean(results[1]);
+            const liveWos = clean(results[2]);
+            const liveProjects = clean(results[3]);
+            const liveEntities = clean(results[4]);
+            const liveContainers = clean(results[5]);
+            const liveElns = clean(results[6]);
+
+            if (liveRuns.length > 0 || liveAssets.length > 0) {
+              state.runs = liveRuns;
+              state.assets = liveAssets.filter(function (a) {
+                return a.assetClass === 'ANALYTICAL_INSTRUMENT' || a.assetClass === 'MOLECULAR_INSTRUMENT' || (a.assetTag && !a.assetTag.startsWith('AST-ULT'));
+              });
+              if (state.assets.length === 0) state.assets = liveAssets;
+              state.workOrders = liveWos;
+              state.projects = liveProjects;
+              state.entities = liveEntities;
+              state.containers = liveContainers;
+              state.elnEntries = liveElns;
+              populateFilterDropdowns();
+              renderAll();
+              return;
+            }
+          } catch (err) {
+            console.warn('SWR host fetch fallback triggered:', err);
+          }
+        }
+
+        // Authentic standalone Stage 1 preview dataset
+        state.projects = PREVIEW_PROJECTS.slice();
+        state.assets = PREVIEW_ASSETS.slice();
+        state.workOrders = PREVIEW_WORK_ORDERS.slice();
+        state.entities = PREVIEW_ENTITIES.slice();
+        state.containers = PREVIEW_CONTAINERS.slice();
+        state.elnEntries = PREVIEW_ELN_ENTRIES.slice();
+        state.runs = JSON.parse(JSON.stringify(PREVIEW_ASSAY_RUNS));
+        populateFilterDropdowns();
+        renderAll();
+      }
+
+      /* =====================================================================
+         5. FILTERING & SYNCHRONIZED STATE
+         ===================================================================== */
+      function getFilteredRuns() {
+        const f = state.filters;
+        const q = f.search.trim().toLowerCase();
+
+        return state.runs.filter(function (run) {
+          if (run.isDeleted === true) return false;
+          if (f.studyId !== 'ALL' && run.studyProjectId !== f.studyId) return false;
+          if (f.instrumentId !== 'ALL' && run.instrumentAssetId !== f.instrumentId) return false;
+          if (f.stageQuick !== 'ALL' && run.workflowStage !== f.stageQuick) return false;
+
+          const gate = getRunGlpBlockInfo(run);
+          if (f.qcStatus === 'QC_PASSED' && !run.qcPassed) return false;
+          if (f.qcStatus === 'CALIBRATION_BLOCKED' && !gate.blocked) return false;
+          if (f.qcStatus === 'PENDING_QC' && (run.qcPassed || gate.blocked)) return false;
+
+          if (q) {
+            const eln = getElnEntry(run.elnEntryId);
+            const proj = getProject(run.studyProjectId);
+            const asset = getAsset(run.instrumentAssetId);
+            const entCodes = (run.testedEntityIds || []).map(function (id) {
+              const e = getEntity(id);
+              return e ? (e.registryId + ' ' + e.name) : '';
+            }).join(' ');
+            const hay = [
+              run.runNumber,
+              run.assayType,
+              run.primaryMetricName,
+              run.analystName,
+              run.rawInstrumentFileId,
+              eln ? eln.entryNumber : '',
+              proj ? proj.projectCode : '',
+              asset ? (asset.assetTag + ' ' + asset.name) : '',
+              entCodes
+            ].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+
+          return true;
+        });
+      }
+
+      function populateFilterDropdowns() {
+        const studySel = document.getElementById('studyFilter');
+        const instSel = document.getElementById('instrumentFilter');
+
+        studySel.innerHTML = '<option value="ALL">All Studies (' + state.projects.length + ')</option>' +
+          state.projects.map(function (p) {
+            return '<option value="' + esc(p.id) + '">' + esc(p.projectCode) + '</option>';
+          }).join('');
+        studySel.value = state.filters.studyId;
+
+        instSel.innerHTML = '<option value="ALL">All Instruments (' + state.assets.length + ')</option>' +
+          state.assets.map(function (a) {
+            const locked = isInstrumentCalibrationBlocked(a.id);
+            return '<option value="' + esc(a.id) + '">' + esc(a.assetTag) + (locked ? ' (CAL OVERDUE)' : ' (Calibrated)') + '</option>';
+          }).join('');
+        instSel.value = state.filters.instrumentId;
+      }
+
+      function clearAllFilters() {
+        state.filters.search = '';
+        state.filters.studyId = 'ALL';
+        state.filters.instrumentId = 'ALL';
+        state.filters.qcStatus = 'ALL';
+        state.filters.stageQuick = 'ALL';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('studyFilter').value = 'ALL';
+        document.getElementById('instrumentFilter').value = 'ALL';
+        document.getElementById('qcStatusFilter').value = 'ALL';
+        renderAll();
+      }
+      window.clearAllFilters = clearAllFilters;
+
+      /* =====================================================================
+         6. RENDERING: ALERT STRIP, HERO FUNNEL, INSTRUMENT RAIL
+         ===================================================================== */
+      function renderAll() {
+        const filtered = getFilteredRuns();
+        renderGlpAlertBanner();
+        renderPipelineHero();
+        renderInstrumentRail();
+        renderActiveFilterTags();
+        renderKanbanBoard(filtered);
+        renderAnalyticalList(filtered);
+        renderPublishedSarStrip();
+      }
+
+      function renderGlpAlertBanner() {
+        const host = document.getElementById('glpAlertBanner');
+        const blockedRuns = state.runs.filter(function (r) { return r.isDeleted !== true && getRunGlpBlockInfo(r).blocked; });
+
+        if (blockedRuns.length === 0) {
+          host.innerHTML = '<div class="alert-strip nominal">' +
+            '<div class="alert-strip-left">' +
+              '<span class="tag tag-success">✓ GLP CALIBRATION NOMINAL</span>' +
+              '<span class="alert-strip-title">All active analytical instruments pass calibration interlocks.</span>' +
+            '</div>' +
+          '</div>';
+          return;
+        }
+
+        const first = blockedRuns[0];
+        const gate = getRunGlpBlockInfo(first);
+        const woLabel = gate.openWo ? gate.openWo.workOrderNumber : 'OPEN-CAL-WO';
+        const assetTag = gate.asset ? gate.asset.assetTag : 'Instrument';
+        const elnCode = gate.eln ? gate.eln.entryNumber : 'GLP Entry';
+
+        host.innerHTML = '<div class="alert-strip">' +
+          '<div class="alert-strip-left">' +
+            '<span class="alert-pulse-dot" aria-hidden="true"></span>' +
+            '<div>' +
+              '<div class="alert-strip-title">GLP Calibration Lockout Active: ' + esc(first.runNumber) + ' blocked in DATA_QC</div>' +
+              '<div class="alert-strip-sub"><span class="mono">' + esc(assetTag) + '</span> has overdue calibration <span class="mono">' + esc(woLabel) + '</span> — publishing to regulated <span class="mono">' + esc(elnCode) + '</span> is locked until reassigned to a calibrated bay.</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="alert-strip-actions">' +
+            '<button type="button" class="btn sm" id="btnFilterBlockedRuns">Filter Blocked (' + blockedRuns.length + ')</button>' +
+            '<button type="button" class="btn sm danger" id="btnResolveFirstBlocked" data-run-id="' + esc(first.id) + '" style="color:#ffffff !important;">Resolve GLP Gate</button>' +
+          '</div>' +
+        '</div>';
+
+        const btnFilter = document.getElementById('btnFilterBlockedRuns');
+        if (btnFilter) {
+          btnFilter.addEventListener('click', function () {
+            state.filters.qcStatus = 'CALIBRATION_BLOCKED';
+            document.getElementById('qcStatusFilter').value = 'CALIBRATION_BLOCKED';
+            renderAll();
+          });
+        }
+        const btnResolve = document.getElementById('btnResolveFirstBlocked');
+        if (btnResolve) {
+          btnResolve.addEventListener('click', function () {
+            openGlpBlockerModal(first.id, 'PUBLISHED_TO_ELN');
+          });
+        }
+      }
+
+      function renderPipelineHero() {
+        const activeAll = state.runs.filter(function (r) { return r.isDeleted !== true; });
+        const total = activeAll.length;
+        const counts = {};
+        STAGES.forEach(function (s) { counts[s.key] = 0; });
+        activeAll.forEach(function (r) {
+          if (counts[r.workflowStage] !== undefined) counts[r.workflowStage]++;
+        });
+
+        const published = counts.PUBLISHED_TO_ELN;
+        const publishedPassed = activeAll.filter(function (r) { return r.workflowStage === 'PUBLISHED_TO_ELN' && r.qcPassed; }).length;
+        const passPct = published > 0 ? Math.round((publishedPassed / published) * 100) : 100;
+        const activeQueue = total - published;
+
+        // Build inline SVG proportional flow bar
+        const svgW = 420;
+        let offsetX = 0;
+        const segRects = STAGES.map(function (st) {
+          const cnt = counts[st.key];
+          if (cnt === 0 || total === 0) return '';
+          const w = Math.max(12, (cnt / total) * svgW);
+          const rect = '<rect x="' + offsetX.toFixed(1) + '" y="0" width="' + Math.max(0, w - 3).toFixed(1) + '" height="10" rx="3" fill="' + st.color + '"><title>' + esc(st.label) + ': ' + cnt + ' runs</title></rect>';
+          offsetX += w;
+          return rect;
+        }).join('');
+
+        const stageCells = STAGES.map(function (st) {
+          const isAct = state.filters.stageQuick === st.key;
+          const hasBlock = st.key === 'DATA_QC' && activeAll.some(function (r) { return r.workflowStage === 'DATA_QC' && getRunGlpBlockInfo(r).blocked; });
+          return '<button type="button" class="hero-stage-cell' + (isAct ? ' active' : '') + '" data-stage-quick="' + esc(st.key) + '">' +
+            '<div class="hero-stage-val"><span>' + counts[st.key] + '</span>' +
+              (hasBlock ? '<span style="font-size:10px;color:#fca5a5;">⛔</span>' : '<span style="width:7px;height:7px;border-radius:50%;background:' + st.color + ';display:inline-block;"></span>') +
+            '</div>' +
+            '<div class="hero-stage-lbl">' + esc(st.short) + '</div>' +
+          '</button>';
+        }).join('');
+
+        const host = document.getElementById('pipelineHeroCard');
+        host.innerHTML =
+          '<div class="hero-top">' +
+            '<div>' +
+              '<div class="hero-eyebrow">CORE-FACILITY PIPELINE · LIVE WIP</div>' +
+              '<div class="hero-big-row">' +
+                '<span class="hero-num">' + total + '</span>' +
+                '<span class="hero-caption">' + activeQueue + ' Active Queue · ' + published + ' Published to ELN</span>' +
+              '</div>' +
+            '</div>' +
+            '<span class="hero-qc-pill">✓ ' + passPct + '% Published QC Pass</span>' +
+          '</div>' +
+          '<div>' +
+            '<svg viewBox="0 0 ' + svgW + ' 10" width="100%" height="10" preserveAspectRatio="none" role="img" aria-label="Proportional assay stage distribution" style="display:block;border-radius:4px;overflow:hidden;margin-bottom:10px;background:rgba(255,255,255,0.08);">' +
+              segRects +
+            '</svg>' +
+            '<div class="hero-stage-grid">' + stageCells + '</div>' +
+          '</div>' +
+          '<div class="hero-foot">' +
+            '<span>Click any stage tile to isolate lane</span>' +
+            '<a href="#/sar-tech-transfer" data-route="sar-tech-transfer">SAR Matrix &amp; PLM Transfer →</a>' +
+          '</div>';
+
+        host.querySelectorAll('[data-stage-quick]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const st = btn.getAttribute('data-stage-quick');
+            state.filters.stageQuick = state.filters.stageQuick === st ? 'ALL' : st;
+            renderAll();
+          });
+        });
+      }
+
+      function renderInstrumentRail() {
+        const rail = document.getElementById('instrumentRail');
+        const badge = document.getElementById('instrumentReadinessBadge');
+        const calibratedCount = state.assets.filter(function (a) { return !isInstrumentCalibrationBlocked(a.id); }).length;
+
+        badge.textContent = calibratedCount + ' / ' + state.assets.length + ' Calibrated';
+        badge.className = 'tag ' + (calibratedCount === state.assets.length ? 'tag-success' : 'tag-warning');
+
+        rail.innerHTML = state.assets.map(function (asset) {
+          const locked = isInstrumentCalibrationBlocked(asset.id);
+          const openWo = getOpenCalibrationWorkOrder(asset.id);
+          const runCount = state.runs.filter(function (r) { return r.isDeleted !== true && r.instrumentAssetId === asset.id; }).length;
+          const isSelected = state.filters.instrumentId === asset.id;
+
+          return '<button type="button" class="inst-bay-card' + (locked ? ' locked' : '') + (isSelected ? ' selected' : '') + '" data-inst-card="' + esc(asset.id) + '">' +
+            '<div class="inst-bay-top">' +
+              '<span class="inst-bay-tag">' + esc(asset.assetTag) + '</span>' +
+              (locked
+                ? '<span class="tag tag-danger">⛔ LOCKED</span>'
+                : '<span class="tag tag-success">✓ CAL OK</span>') +
+            '</div>' +
+            '<div class="inst-bay-name">' + esc(asset.name) + '</div>' +
+            '<div class="inst-bay-meta">' +
+              '<span class="mono">' + (openWo ? esc(openWo.workOrderNumber) : 'SN ' + esc(asset.serialNumber || 'Verified')) + '</span>' +
+              '<strong style="color:var(--ink);">' + runCount + ' run' + (runCount === 1 ? '' : 's') + '</strong>' +
+            '</div>' +
+          '</button>';
+        }).join('');
+
+        rail.querySelectorAll('[data-inst-card]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-inst-card');
+            state.filters.instrumentId = state.filters.instrumentId === id ? 'ALL' : id;
+            document.getElementById('instrumentFilter').value = state.filters.instrumentId;
+            renderAll();
+          });
+        });
+      }
+
+      function renderActiveFilterTags() {
+        const bar = document.getElementById('activeFilterTagsBar');
+        const wrap = document.getElementById('activeFilterChips');
+        const chips = [];
+
+        if (state.filters.search.trim()) {
+          chips.push({ key: 'search', label: 'Search: "' + state.filters.search.trim() + '"' });
+        }
+        if (state.filters.studyId !== 'ALL') {
+          const p = getProject(state.filters.studyId);
+          chips.push({ key: 'studyId', label: 'Study: ' + (p ? p.projectCode : state.filters.studyId) });
+        }
+        if (state.filters.instrumentId !== 'ALL') {
+          const a = getAsset(state.filters.instrumentId);
+          chips.push({ key: 'instrumentId', label: 'Instrument: ' + (a ? a.assetTag : state.filters.instrumentId) });
+        }
+        if (state.filters.qcStatus !== 'ALL') {
+          const labels = { QC_PASSED: 'QC Passed', CALIBRATION_BLOCKED: 'GLP Calibration Blocked', PENDING_QC: 'Pending QC' };
+          chips.push({ key: 'qcStatus', label: 'QC Gate: ' + (labels[state.filters.qcStatus] || state.filters.qcStatus) });
+        }
+        if (state.filters.stageQuick !== 'ALL') {
+          const st = STAGES.find(function (s) { return s.key === state.filters.stageQuick; });
+          chips.push({ key: 'stageQuick', label: 'Stage: ' + (st ? st.label : state.filters.stageQuick) });
+        }
+
+        if (chips.length === 0) {
+          bar.classList.remove('visible');
+          wrap.innerHTML = '';
+          return;
+        }
+
+        bar.classList.add('visible');
+        wrap.innerHTML = chips.map(function (c) {
+          return '<span class="filter-chip">' +
+            '<span>' + esc(c.label) + '</span>' +
+            '<button type="button" data-remove-filter="' + esc(c.key) + '" aria-label="Remove filter ' + esc(c.label) + '">✕</button>' +
+          '</span>';
+        }).join('');
+
+        wrap.querySelectorAll('[data-remove-filter]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const k = btn.getAttribute('data-remove-filter');
+            if (k === 'search') {
+              state.filters.search = '';
+              document.getElementById('searchInput').value = '';
+            } else if (k === 'studyId') {
+              state.filters.studyId = 'ALL';
+              document.getElementById('studyFilter').value = 'ALL';
+            } else if (k === 'instrumentId') {
+              state.filters.instrumentId = 'ALL';
+              document.getElementById('instrumentFilter').value = 'ALL';
+            } else if (k === 'qcStatus') {
+              state.filters.qcStatus = 'ALL';
+              document.getElementById('qcStatusFilter').value = 'ALL';
+            } else if (k === 'stageQuick') {
+              state.filters.stageQuick = 'ALL';
+            }
+            renderAll();
+          });
+        });
+      }
+
+      /* =====================================================================
+         7. RENDERING: <rapider-kanban> 5-STAGE BOARD & DRAG-AND-DROP
+         ===================================================================== */
+      function getNextStageKey(current) {
+        const idx = STAGES.findIndex(function (s) { return s.key === current; });
+        return idx >= 0 && idx < STAGES.length - 1 ? STAGES[idx + 1].key : null;
+      }
+
+      function renderKanbanBoard(filteredRuns) {
+        const host = document.getElementById('kanbanLanesHost');
+        host.innerHTML = STAGES.map(function (stage) {
+          const laneRuns = filteredRuns.filter(function (r) { return r.workflowStage === stage.key; });
+          const cardsHtml = laneRuns.length === 0
+            ? '<div class="lane-empty">No runs in <strong>' + esc(stage.short) + '</strong> — drag card here or submit a new request.</div>'
+            : laneRuns.map(renderKanbanCard).join('');
+
+          return '<div class="kanban-lane" data-lane-stage="' + esc(stage.key) + '">' +
+            '<div class="lane-head" data-stage="' + esc(stage.key) + '">' +
+              '<div class="lane-title-row">' +
+                '<span class="lane-title">' + esc(stage.label) + '</span>' +
+                '<span class="lane-count">' + laneRuns.length + '</span>' +
+              '</div>' +
+              '<div class="lane-sub">' + esc(stage.sub) + '</div>' +
+            '</div>' +
+            '<div class="lane-body">' + cardsHtml + '</div>' +
+          '</div>';
+        }).join('');
+
+        bindKanbanInteractions();
+      }
+
+      function renderKanbanCard(run) {
+        const gate = getRunGlpBlockInfo(run);
+        const proj = getProject(run.studyProjectId);
+        const eln = gate.eln;
+        const asset = gate.asset;
+        const nextStage = getNextStageKey(run.workflowStage);
+
+        const entityHtml = (run.testedEntityIds || []).slice(0, 2).map(function (eid) {
+          const e = getEntity(eid);
+          if (!e) return '';
+          return '<a href="#/entity-detail/' + encodeURIComponent(e.id) + '" data-entity-link="' + esc(e.id) + '" class="entity-pill" title="' + esc(e.name) + '">' + esc(e.registryId) + '</a>';
+        }).join('');
+
+        const sampleWarning = gate.quarantinedContainers.length > 0
+          ? '<span class="tag tag-danger" title="Sample exceeded max freeze-thaw cycles">⚠ ' + esc(gate.quarantinedContainers[0].barcode) + ' FT ' + gate.quarantinedContainers[0].freezeThawCycles + '/' + gate.quarantinedContainers[0].maxAllowedFreezeThaw + '</span>'
+          : '';
+
+        const statusBadge = gate.blocked
+          ? '<span class="tag tag-danger">⛔ GLP Blocked</span>'
+          : (run.qcPassed
+            ? '<span class="tag tag-success">✓ QC Passed</span>'
+            : (run.workflowStage === 'DATA_QC'
+              ? '<span class="tag tag-warning">QC Review</span>'
+              : '<span class="tag tag-neutral">' + esc(proj ? proj.projectCode.replace('PRJ-', '') : 'R&D') + '</span>'));
+
+        const purityVal = run.purityOrPassPct;
+        const purityTone = purityVal !== null && purityVal !== undefined
+          ? (purityVal >= 98 ? '' : (purityVal >= 95 ? ' warn' : ' fail'))
+          : '';
+
+        const metricValueFormatted = run.primaryMetricValue !== null && run.primaryMetricValue !== undefined
+          ? formatDecimal(run.primaryMetricValue, run.primaryMetricUnit === 'Da' ? 1 : 2) + ' ' + (run.primaryMetricUnit || '')
+          : 'Pending capture';
+
+        const instChip = asset
+          ? (gate.instBlocked
+            ? '<span class="tag tag-danger" title="Overdue calibration lockout">' + esc(asset.assetTag) + ' ⛔ CAL OVERDUE</span>'
+            : '<span class="tag tag-success" title="Calibrated analytical asset">' + esc(asset.assetTag) + ' ✓</span>')
+          : '<span class="tag tag-neutral">Unassigned</span>';
+
+        const rawFileRow = run.rawFileSha256
+          ? '<div class="file-hash-strip verified">' +
+              '<span class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + esc(run.rawInstrumentFileId) + '">✓ ' + esc(run.rawInstrumentFileId) + '</span>' +
+              '<span class="mono" style="flex-shrink:0;">SHA256:' + esc(run.rawFileSha256.slice(0, 6)) + '…</span>' +
+            '</div>'
+          : '<div class="file-hash-strip">' +
+              '<span>No raw CSV/ASM parsed</span>' +
+              '<button type="button" class="btn xs ghost" data-parse-run="' + esc(run.id) + '" style="height:20px;padding:0 5px;">Parse CSV</button>' +
+            '</div>';
+
+        const advanceAction = gate.blocked
+          ? '<button type="button" class="btn xs danger" data-advance-run="' + esc(run.id) + '" data-next-stage="PUBLISHED_TO_ELN" style="color:#ffffff !important;">Resolve Gate</button>'
+          : (nextStage
+            ? '<button type="button" class="btn xs" data-advance-run="' + esc(run.id) + '" data-next-stage="' + esc(nextStage) + '" title="Advance to ' + esc(nextStage) + '">Advance →</button>'
+            : '<span class="mono" style="font-size:10.5px;color:var(--success);font-weight:700;">ELN Bound</span>');
+
+        return '<article class="run-card' + (gate.blocked ? ' glp-blocked' : '') + '" draggable="true" data-run-id="' + esc(run.id) + '">' +
+          '<div class="run-card-top">' +
+            '<button type="button" class="run-code-btn" data-inspect-run="' + esc(run.id) + '">' + esc(run.runNumber) + '</button>' +
+            statusBadge +
+          '</div>' +
+          '<h3 class="run-title">' + esc(run.assayType) + '</h3>' +
+          '<div class="run-chips-row">' + entityHtml + sampleWarning + '</div>' +
+          '<div class="metric-box">' +
+            '<div class="metric-box-row">' +
+              '<span class="metric-name">' + esc(run.primaryMetricName || 'Primary Metric') + '</span>' +
+              '<span class="metric-val">' + esc(metricValueFormatted) + '</span>' +
+            '</div>' +
+            (purityVal !== null && purityVal !== undefined
+              ? '<div style="display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--muted);">' +
+                  '<span>Purity / Pass</span><span class="mono" style="font-weight:700;color:var(--ink);">' + formatDecimal(purityVal, 2) + '%</span>' +
+                '</div>' +
+                '<div class="purity-track"><div class="purity-fill' + purityTone + '" style="width:' + Math.min(100, Math.max(0, Number(purityVal))) + '%;"></div></div>'
+              : '<div style="font-size:10.5px;color:var(--muted);">Awaiting analytical injection</div>') +
+          '</div>' +
+          '<div class="inst-status-row">' +
+            instChip +
+            '<span style="color:var(--muted);font-size:11px;">' + esc(run.analystName || 'Unassigned') + '</span>' +
+          '</div>' +
+          rawFileRow +
+          '<div class="run-card-foot">' +
+            (eln
+              ? '<a href="#/eln-entry-detail/' + encodeURIComponent(eln.id) + '" data-eln-link="' + esc(eln.id) + '" class="eln-link" title="' + esc(eln.title) + '">' + esc(eln.entryNumber) + '</a>'
+              : '<span class="mono" style="font-size:11px;">No ELN</span>') +
+            advanceAction +
+          '</div>' +
+        '</article>';
+      }
+
+      function bindKanbanInteractions() {
+        const host = document.getElementById('kanbanLanesHost');
+
+        // Drag start / end on cards
+        host.querySelectorAll('.run-card').forEach(function (card) {
+          card.addEventListener('dragstart', function (e) {
+            state.draggedRunId = card.getAttribute('data-run-id');
+            card.classList.add('dragging');
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', state.draggedRunId);
+            }
+          });
+          card.addEventListener('dragend', function () {
+            card.classList.remove('dragging');
+            state.draggedRunId = null;
+            host.querySelectorAll('.kanban-lane').forEach(function (l) { l.classList.remove('drag-over'); });
+          });
+        });
+
+        // Drop targets on lanes
+        host.querySelectorAll('.kanban-lane').forEach(function (lane) {
+          lane.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            lane.classList.add('drag-over');
+          });
+          lane.addEventListener('dragleave', function (e) {
+            if (!lane.contains(e.relatedTarget)) lane.classList.remove('drag-over');
+          });
+          lane.addEventListener('drop', function (e) {
+            e.preventDefault();
+            lane.classList.remove('drag-over');
+            const runId = state.draggedRunId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
+            const targetStage = lane.getAttribute('data-lane-stage');
+            if (runId && targetStage) {
+              attemptStageTransition(runId, targetStage);
+            }
+          });
+        });
+
+        // Card buttons & links
+        host.querySelectorAll('[data-inspect-run]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openRunInspector(btn.getAttribute('data-inspect-run'));
+          });
+        });
+
+        host.querySelectorAll('[data-advance-run]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            attemptStageTransition(btn.getAttribute('data-advance-run'), btn.getAttribute('data-next-stage'));
+          });
+        });
+
+        host.querySelectorAll('[data-parse-run]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openCsvMapperDrawer(btn.getAttribute('data-parse-run'));
+          });
+        });
+
+        bindEntityAndElnLinks(host);
+      }
+
+      /* =====================================================================
+         8. RENDERING: ANALYTICAL LIST VIEW (PASS 18) & SAR SNAPSHOT (ELN-017)
+         ===================================================================== */
+      function renderAnalyticalList(filteredRuns) {
+        const tbody = document.getElementById('assayListBody');
+        if (filteredRuns.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted);">No assay runs match the current filters. <button type="button" class="btn xs ghost" onclick="window.clearAllFilters()">Clear all filters</button></td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filteredRuns.map(function (run) {
+          const gate = getRunGlpBlockInfo(run);
+          const stageMeta = STAGES.find(function (s) { return s.key === run.workflowStage; }) || STAGES[0];
+          const eln = gate.eln;
+          const asset = gate.asset;
+          const method = run.structuredRowsJson && run.structuredRowsJson.method ? run.structuredRowsJson.method : 'Core Analytical Method';
+
+          const entChips = (run.testedEntityIds || []).map(function (id) {
+            const e = getEntity(id);
+            return e ? '<a href="#/entity-detail/' + encodeURIComponent(e.id) + '" data-entity-link="' + esc(e.id) + '" class="entity-pill">' + esc(e.registryId) + '</a>' : '';
+          }).join(' ');
+
+          const smpChips = (run.testedContainerIds || []).map(function (id) {
+            const c = getContainer(id);
+            if (!c) return '';
+            const bad = c.status === 'EXPIRED_QUARANTINE' || c.freezeThawCycles > c.maxAllowedFreezeThaw;
+            return '<span class="tag ' + (bad ? 'tag-danger' : 'tag-neutral') + '">' + esc(c.barcode) + (bad ? ' FT ' + c.freezeThawCycles + '/' + c.maxAllowedFreezeThaw : '') + '</span>';
+          }).join(' ');
+
+          const stageTagClass = run.workflowStage === 'PUBLISHED_TO_ELN' ? 'tag-success'
+            : (run.workflowStage === 'DATA_QC' ? (gate.blocked ? 'tag-danger' : 'tag-warning')
+            : (run.workflowStage === 'IN_ASSAY_RUN' ? 'tag-primary' : 'tag-info'));
+
+          const metricVal = run.primaryMetricValue !== null && run.primaryMetricValue !== undefined
+            ? formatDecimal(run.primaryMetricValue, run.primaryMetricUnit === 'Da' ? 1 : 2) + ' ' + (run.primaryMetricUnit || '')
+            : '—';
+
+          return '<tr class="' + (gate.blocked ? 'row-blocked' : '') + '" data-record-code="' + esc(run.runNumber) + '">' +
+            '<td>' +
+              '<div><button type="button" class="run-code-btn" data-inspect-run="' + esc(run.id) + '">' + esc(run.runNumber) + '</button></div>' +
+              '<div style="margin-top:4px;"><span class="tag ' + stageTagClass + '">' + esc(stageMeta.label) + '</span></div>' +
+            '</td>' +
+            '<td>' +
+              '<div style="font-weight:650;color:var(--ink);">' + esc(run.assayType) + '</div>' +
+              '<div style="font-size:11.5px;color:var(--muted);">' + esc(method) + ' · ' + esc(run.analystName || 'Unassigned') + '</div>' +
+            '</td>' +
+            '<td>' +
+              '<div style="display:flex;gap:5px;flex-wrap:wrap;">' + (entChips || '<span style="color:var(--muted);">—</span>') + '</div>' +
+              (smpChips ? '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">' + smpChips + '</div>' : '') +
+            '</td>' +
+            '<td>' +
+              '<div class="mono" style="font-weight:750;color:var(--ink);">' + esc(metricVal) + '</div>' +
+              '<div style="font-size:11.5px;color:var(--muted);">' + esc(run.primaryMetricName || 'Metric') +
+                (run.purityOrPassPct !== null && run.purityOrPassPct !== undefined ? ' · <strong>' + formatDecimal(run.purityOrPassPct, 2) + '%</strong>' : '') +
+              '</div>' +
+            '</td>' +
+            '<td>' +
+              (asset
+                ? (gate.instBlocked
+                  ? '<span class="tag tag-danger">⛔ ' + esc(asset.assetTag) + ' CAL OVERDUE</span>'
+                  : '<span class="tag tag-success">✓ ' + esc(asset.assetTag) + '</span>')
+                : '<span class="tag tag-neutral">Unassigned</span>') +
+              (gate.openWo ? '<div class="mono" style="font-size:11px;color:var(--danger);margin-top:3px;">' + esc(gate.openWo.workOrderNumber) + '</div>' : '') +
+            '</td>' +
+            '<td>' +
+              (run.rawFileSha256
+                ? '<div class="mono" style="font-size:11.5px;color:var(--ink);">' + esc(run.rawInstrumentFileId) + '</div>' +
+                  '<div class="mono" style="font-size:10.5px;color:var(--success);">SHA-256: ' + esc(run.rawFileSha256.slice(0, 12)) + '…</div>'
+                : '<button type="button" class="btn xs" data-parse-run="' + esc(run.id) + '">Parse CSV/ASM</button>') +
+            '</td>' +
+            '<td>' +
+              (eln
+                ? '<a href="#/eln-entry-detail/' + encodeURIComponent(eln.id) + '" data-eln-link="' + esc(eln.id) + '" class="eln-link">' + esc(eln.entryNumber) + '</a>' +
+                  '<div style="font-size:10.5px;color:var(--muted);">' + esc(eln.regulatedMode.replace(/_/g, ' ')) + '</div>'
+                : '—') +
+            '</td>' +
+            '<td>' +
+              '<div class="row-actions">' +
+                '<button type="button" class="btn sm" data-edit-run="' + esc(run.id) + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><span>Edit</span></button>' +
+                '<button type="button" class="btn sm icon-only" data-delete-run="' + esc(run.id) + '" title="Delete" aria-label="Delete ' + esc(run.runNumber) + '"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>' +
+              '</div>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+
+        tbody.querySelectorAll('[data-inspect-run]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openRunInspector(btn.getAttribute('data-inspect-run')); });
+        });
+        tbody.querySelectorAll('[data-edit-run]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openAssayFormModal(btn.getAttribute('data-edit-run')); });
+        });
+        tbody.querySelectorAll('[data-delete-run]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openDeleteConfirm(btn.getAttribute('data-delete-run')); });
+        });
+        tbody.querySelectorAll('[data-parse-run]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openCsvMapperDrawer(btn.getAttribute('data-parse-run')); });
+        });
+        bindEntityAndElnLinks(tbody);
+      }
+
+      function renderPublishedSarStrip() {
+        const host = document.getElementById('publishedSarStrip');
+        const published = state.runs.filter(function (r) {
+          return r.isDeleted !== true && r.workflowStage === 'PUBLISHED_TO_ELN';
+        });
+
+        if (published.length === 0) {
+          host.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:16px;">No published assay runs yet. Advance QC-passed runs into Published to ELN to populate SAR comparison metrics.</div>';
+          return;
+        }
+
+        host.innerHTML = published.slice(0, 5).map(function (run) {
+          const ent = (run.testedEntityIds && run.testedEntityIds[0]) ? getEntity(run.testedEntityIds[0]) : null;
+          const val = formatDecimal(run.primaryMetricValue, 2) + ' ' + (run.primaryMetricUnit || '');
+          const purity = run.purityOrPassPct !== null && run.purityOrPassPct !== undefined ? Number(run.purityOrPassPct) : 0;
+
+          return '<div class="sar-mini-card">' +
+            '<div class="sar-mini-top">' +
+              '<button type="button" class="run-code-btn" data-inspect-run="' + esc(run.id) + '" style="font-size:11.5px;">' + esc(run.runNumber) + '</button>' +
+              '<span class="tag tag-success">✓ ' + formatDecimal(purity, 1) + '%</span>' +
+            '</div>' +
+            '<div class="sar-mini-metric">' + esc(val) + '</div>' +
+            '<div class="sar-mini-sub" title="' + esc(run.primaryMetricName) + '">' + esc(run.primaryMetricName) + '</div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;">' +
+              (ent
+                ? '<a href="#/entity-detail/' + encodeURIComponent(ent.id) + '" data-entity-link="' + esc(ent.id) + '" class="entity-pill">' + esc(ent.registryId) + '</a>'
+                : '<span class="tag tag-neutral">Formulation</span>') +
+              '<svg width="46" height="8" viewBox="0 0 46 8" aria-hidden="true"><rect x="0" y="1" width="46" height="6" rx="3" fill="#e4e8f2"></rect><rect x="0" y="1" width="' + Math.round((Math.min(100, purity) / 100) * 46) + '" height="6" rx="3" fill="#0e9368"></rect></svg>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        host.querySelectorAll('[data-inspect-run]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openRunInspector(btn.getAttribute('data-inspect-run')); });
+        });
+        bindEntityAndElnLinks(host);
+      }
+
+      function bindEntityAndElnLinks(container) {
+        container.querySelectorAll('[data-entity-link]').forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              e.preventDefault();
+              navigateToRoute('entity-detail', a.getAttribute('data-entity-link'));
+            }
+          });
+        });
+        container.querySelectorAll('[data-eln-link]').forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              e.preventDefault();
+              navigateToRoute('eln-entry-detail', a.getAttribute('data-eln-link'));
+            }
+          });
+        });
+      }
+
+      /* =====================================================================
+         9. STAGE TRANSITIONS & DETERMINISTIC GLP CALIBRATION GATE (JOURNEY 2)
+         ===================================================================== */
+      async function attemptStageTransition(runId, targetStage) {
+        const run = state.runs.find(function (r) { return r.id === runId; });
+        if (!run || run.workflowStage === targetStage) return;
+
+        // Deterministic GLP Instrument Calibration Lockout Gate
+        const gate = getRunGlpBlockInfo(run);
+        if (targetStage === 'PUBLISHED_TO_ELN' && gate.blocked) {
+          openGlpBlockerModal(runId, targetStage);
+          return;
+        }
+
+        const prevStage = run.workflowStage;
+        const prevStatus = run.status;
+        const prevQc = run.qcPassed;
+        const nextQc = targetStage === 'PUBLISHED_TO_ELN' ? true : run.qcPassed;
+
+        run.workflowStage = targetStage;
+        run.status = targetStage;
+        run.qcPassed = nextQc;
+        run.updatedAt = new Date().toISOString();
+        renderAll();
+
+        if (state.activeInspectorRunId === runId) {
+          openRunInspector(runId);
+        }
+
+        try {
+          if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+            await window.rapiderApi.updateById('IndAssayResultRun', runId, {
+              workflowStage: targetStage,
+              status: targetStage,
+              qcPassed: nextQc,
+              updatedAt: run.updatedAt
+            });
+            clearSwrCache();
+          }
+          const stLabel = (STAGES.find(function (s) { return s.key === targetStage; }) || {}).label || targetStage;
+          toast(run.runNumber + ' moved to ' + stLabel + (targetStage === 'PUBLISHED_TO_ELN' ? ' (QC Verified)' : ''), 'success');
+        } catch (err) {
+          run.workflowStage = prevStage;
+          run.status = prevStatus;
+          run.qcPassed = prevQc;
+          renderAll();
+          toast('Failed to update stage for ' + run.runNumber, 'error');
+        }
+      }
+
+      function openGlpBlockerModal(runId, targetStage) {
+        const run = state.runs.find(function (r) { return r.id === runId; });
+        if (!run) return;
+        const gate = getRunGlpBlockInfo(run);
+        state.pendingBlockContext = { runId: runId, targetStage: targetStage || 'PUBLISHED_TO_ELN' };
+
+        const calibratedAlternatives = state.assets.filter(function (a) { return !isInstrumentCalibrationBlocked(a.id); });
+        const woCode = gate.openWo ? gate.openWo.workOrderNumber : 'MWO-CAL-2026-041';
+        const woDate = gate.openWo ? gate.openWo.scheduledDate : '2026-12-08';
+
+        document.getElementById('glpBlockerSubtitle').textContent =
+          'Attempted transition: ' + run.runNumber + ' -> PUBLISHED_TO_ELN under ' + (gate.eln ? gate.eln.entryNumber + ' (GLP_GXP_21CFR11)' : 'GLP regulated mode');
+
+        const quarantineHtml = gate.quarantinedContainers.length > 0
+          ? '<div class="callout-box warning">' +
+              '<strong>Additional Sample Integrity Advisory:</strong> Source container <span class="mono">' + esc(gate.quarantinedContainers[0].barcode) + '</span> is in <span class="mono">EXPIRED_QUARANTINE</span> (' +
+              gate.quarantinedContainers[0].freezeThawCycles + '/' + gate.quarantinedContainers[0].maxAllowedFreezeThaw + ' freeze-thaw cycles). Repeat injection with a fresh aliquot (e.g. <span class="mono">SMP-2026-8802</span>) is recommended before final QA release.' +
+            '</div>'
+          : '';
+
+        document.getElementById('glpBlockerBody').innerHTML =
+          '<div class="callout-box danger">' +
+            '<div style="font-weight:750;margin-bottom:4px;">Active Calibration Lockout on ' + esc(gate.asset ? gate.asset.assetTag : 'Instrument') + '</div>' +
+            '<div>Asset: <strong>' + esc(gate.asset ? gate.asset.name : 'Unknown') + '</strong> · Condition: <span class="mono">' + esc(gate.asset ? gate.asset.condition : 'LOCKED_OUT_GLP') + '</span></div>' +
+            '<div>Open Maintenance Work Order: <span class="mono"><strong>' + esc(woCode) + '</strong></span> (Priority: CRITICAL · Scheduled: ' + esc(woDate) + ' · Safety Lockout Verified)</div>' +
+          '</div>' +
+          quarantineHtml +
+          '<div class="field">' +
+            '<label for="reassignInstrumentSelect">Reassign Run to Calibrated Analytical Instrument (<span class="mono">OpsOperationsAsset</span>)</label>' +
+            '<select id="reassignInstrumentSelect">' +
+              calibratedAlternatives.map(function (a) {
+                const pref = a.assetTag === 'AST-HPLC-02' ? ' selected' : '';
+                return '<option value="' + esc(a.id) + '"' + pref + '>' + esc(a.assetTag) + ' — ' + esc(a.name) + ' (✓ CALIBRATED)</option>';
+              }).join('') +
+            '</select>' +
+          '</div>' +
+          '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink);cursor:pointer;">' +
+            '<input type="checkbox" id="reassignAndPublishCheck" checked style="width:15px;height:15px;accent-color:var(--primary);" />' +
+            '<span>Also verify QC pass and advance <span class="mono">' + esc(run.runNumber) + '</span> to <strong>Published to ELN</strong> after reassignment</span>' +
+          '</label>';
+
+        openModal('glpBlockerModal');
+      }
+
+      async function handleInstrumentReassignment() {
+        if (!state.pendingBlockContext) return;
+        const btn = document.getElementById('btnReassignInstrument');
+        const newAssetId = document.getElementById('reassignInstrumentSelect').value;
+        const alsoPublish = document.getElementById('reassignAndPublishCheck').checked;
+        const run = state.runs.find(function (r) { return r.id === state.pendingBlockContext.runId; });
+        const newAsset = getAsset(newAssetId);
+        if (!run || !newAsset) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Reassigning…';
+
+        try {
+          const nextStage = alsoPublish ? 'PUBLISHED_TO_ELN' : 'DATA_QC';
+          const updatedRows = Object.assign({}, run.structuredRowsJson || {}, {
+            instrumentTag: newAsset.assetTag,
+            calibrationGateBlocked: false,
+            reassignedFrom: getAsset(run.instrumentAssetId)?.assetTag || 'AST-HPLC-01',
+            reassignedAt: new Date().toISOString()
+          });
+          const nextTitle = run.assayType.replace(/\s*\(GLP Gate Blocked\)/i, '');
+
+          run.instrumentAssetId = newAssetId;
+          run.assayType = nextTitle;
+          run.structuredRowsJson = updatedRows;
+          run.workflowStage = nextStage;
+          run.status = nextStage;
+          run.qcPassed = alsoPublish ? true : run.qcPassed;
+          run.updatedAt = new Date().toISOString();
+
+          if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+            await window.rapiderApi.updateById('IndAssayResultRun', run.id, {
+              instrumentAssetId: newAssetId,
+              assayType: nextTitle,
+              structuredRowsJson: updatedRows,
+              workflowStage: nextStage,
+              status: nextStage,
+              qcPassed: run.qcPassed,
+              updatedAt: run.updatedAt
+            });
+            clearSwrCache();
+          }
+
+          closeModal('glpBlockerModal');
+          renderAll();
+          if (state.activeInspectorRunId === run.id) openRunInspector(run.id);
+          toast(run.runNumber + ' reassigned to calibrated ' + newAsset.assetTag + (alsoPublish ? ' and published to ELN.' : '.'), 'success');
+        } catch (err) {
+          toast('Instrument reassignment failed.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Reassign to Calibrated Instrument';
+        }
+      }
+
+      /* =====================================================================
+         10. ASSAY RUN INSPECTOR & REPLICATES DRAWER (ELN-012)
+         ===================================================================== */
+      function openRunInspector(runId) {
+        const run = state.runs.find(function (r) { return r.id === runId; });
+        if (!run) return;
+        state.activeInspectorRunId = runId;
+
+        const gate = getRunGlpBlockInfo(run);
+        const proj = getProject(run.studyProjectId);
+        const stageMeta = STAGES.find(function (s) { return s.key === run.workflowStage; }) || STAGES[0];
+        const stageIdx = STAGES.findIndex(function (s) { return s.key === run.workflowStage; });
+
+        document.getElementById('inspectorRunCode').textContent = run.runNumber;
+        document.getElementById('inspectorTitle').textContent = run.assayType;
+        document.getElementById('inspectorSubtitle').textContent =
+          (proj ? proj.projectCode + ' · ' : '') + 'Analyst: ' + (run.analystName || 'Unassigned') + ' · Updated ' + formatShortTime(run.updatedAt);
+
+        document.getElementById('inspectorStageTag').innerHTML = '<span class="tag tag-primary">' + esc(stageMeta.label) + '</span>';
+        document.getElementById('inspectorQcTag').innerHTML = gate.blocked
+          ? '<span class="tag tag-danger">⛔ GLP Calibration Blocked</span>'
+          : (run.qcPassed ? '<span class="tag tag-success">✓ QC Passed</span>' : '<span class="tag tag-warning">Pending QC</span>');
+
+        const stepperHtml = '<div class="stage-stepper">' + STAGES.map(function (st, i) {
+          const cls = st.key === run.workflowStage ? 'current' : (i < stageIdx ? 'completed' : '');
+          return '<button type="button" class="stage-step-btn ' + cls + '" data-step-stage="' + esc(st.key) + '">' + esc(st.short) + '</button>';
+        }).join('') + '</div>';
+
+        const blockAlert = gate.blocked
+          ? '<div class="callout-box danger" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+              '<div><strong>GLP Calibration Gate Active:</strong> <span class="mono">' + esc(gate.asset?.assetTag) + '</span> has open <span class="mono">' + esc(gate.openWo?.workOrderNumber || 'MWO-CAL-2026-041') + '</span>.</div>' +
+              '<button type="button" class="btn xs danger" id="btnInspectorResolveGate" style="color:#ffffff !important;">Reassign Instrument</button>' +
+            '</div>'
+          : '';
+
+        const replicates = (run.structuredRowsJson && Array.isArray(run.structuredRowsJson.replicates))
+          ? run.structuredRowsJson.replicates
+          : [];
+        let replicatesHtml = '<div class="callout-box">No replicate rows ingested yet. Use <strong>Parse Instrument CSV/ASM</strong> to map raw instrument files.</div>';
+        if (replicates.length > 0) {
+          const cols = Object.keys(replicates[0]);
+          replicatesHtml = '<div style="border:1px solid var(--border);border-radius:10px;overflow-x:auto;">' +
+            '<table class="mapping-table"><thead><tr>' +
+              cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') +
+            '</tr></thead><tbody>' +
+              replicates.map(function (row) {
+                return '<tr>' + cols.map(function (c) {
+                  const v = row[c];
+                  return '<td class="mono">' + esc(v !== null && v !== undefined ? v : '—') + '</td>';
+                }).join('') + '</tr>';
+              }).join('') +
+            '</tbody></table></div>';
+        }
+
+        const entitiesHtml = (run.testedEntityIds || []).map(function (id) {
+          const e = getEntity(id);
+          return e
+            ? '<a href="#/entity-detail/' + encodeURIComponent(e.id) + '" data-entity-link="' + esc(e.id) + '" class="entity-pill" style="padding:5px 9px;font-size:12px;">' + esc(e.registryId) + ' · ' + esc(e.name) + '</a>'
+            : '';
+        }).join('') || '<span style="color:var(--muted);font-size:12.5px;">None linked</span>';
+
+        const containersHtml = (run.testedContainerIds || []).map(function (id) {
+          const c = getContainer(id);
+          if (!c) return '';
+          const bad = c.status === 'EXPIRED_QUARANTINE' || c.freezeThawCycles > c.maxAllowedFreezeThaw;
+          return '<a href="#/sample-containers" data-route="sample-containers" class="tag ' + (bad ? 'tag-danger' : 'tag-info') + '" style="padding:4px 8px;">' +
+            esc(c.barcode) + ' (' + formatDecimal(c.remainingQuantity, 1) + ' ' + esc(c.quantityUnit) + ' · FT ' + c.freezeThawCycles + '/' + c.maxAllowedFreezeThaw + ')' +
+          '</a>';
+        }).join('') || '<span style="color:var(--muted);font-size:12.5px;">No source aliquots linked</span>';
+
+        const shaSection = run.rawFileSha256
+          ? '<div class="sha-pill-box">' +
+              '<div><div style="font-size:10px;color:#94a3b8;">RAW FILE: ' + esc(run.rawInstrumentFileId) + '</div>' +
+              '<div style="margin-top:2px;color:#6ee7b7;">' + esc(run.rawFileSha256) + '</div></div>' +
+              '<button type="button" class="btn xs" id="btnCopyRunSha">Copy</button>' +
+            '</div>'
+          : '<div class="callout-box info" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
+              '<span>Raw instrument file not yet attached.</span>' +
+              '<button type="button" class="btn xs primary" id="btnInspectorParseCsv" style="color:#ffffff !important;">Parse CSV/ASM</button>' +
+            '</div>';
+
+        const body = document.getElementById('inspectorBody');
+        body.innerHTML =
+          blockAlert +
+          '<div>' +
+            '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:6px;">Core-Facility Pipeline Stage (Click to Transition)</div>' +
+            stepperHtml +
+          '</div>' +
+          '<div class="form-grid-2">' +
+            '<div class="metric-box">' +
+              '<span class="metric-name">' + esc(run.primaryMetricName || 'Primary Metric') + '</span>' +
+              '<span class="metric-val" style="font-size:20px;">' + (run.primaryMetricValue !== null && run.primaryMetricValue !== undefined ? formatDecimal(run.primaryMetricValue, 2) + ' ' + esc(run.primaryMetricUnit || '') : 'Pending') + '</span>' +
+            '</div>' +
+            '<div class="metric-box">' +
+              '<span class="metric-name">Purity / QC Pass %</span>' +
+              '<span class="metric-val" style="font-size:20px;">' + (run.purityOrPassPct !== null && run.purityOrPassPct !== undefined ? formatDecimal(run.purityOrPassPct, 2) + '%' : 'Pending') + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="form-grid-2">' +
+            '<div class="callout-box">' +
+              '<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">Analytical Instrument</div>' +
+              '<div style="font-weight:700;margin-top:3px;">' + esc(gate.asset ? gate.asset.assetTag + ' — ' + gate.asset.name : 'Unassigned') + '</div>' +
+              '<div style="margin-top:4px;">' + (gate.instBlocked ? '<span class="tag tag-danger">⛔ CALIBRATION_OVERDUE</span>' : '<span class="tag tag-success">✓ CALIBRATED</span>') + '</div>' +
+            '</div>' +
+            '<div class="callout-box">' +
+              '<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">Bound ELN Experiment</div>' +
+              '<div style="margin-top:3px;">' + (gate.eln ? '<a href="#/eln-entry-detail/' + encodeURIComponent(gate.eln.id) + '" data-eln-link="' + esc(gate.eln.id) + '" class="eln-link" style="font-size:13px;">' + esc(gate.eln.entryNumber) + ' →</a>' : 'None') + '</div>' +
+              '<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">' + esc(gate.eln ? gate.eln.regulatedMode : '') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:6px;">Tested Registered Entities</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + entitiesHtml + '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:6px;">Source Sample Containers &amp; Freeze-Thaw Lineage</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + containersHtml + '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:6px;">Normalized Replicate Measurements (<span class="mono">structuredRowsJson</span>)</div>' +
+            replicatesHtml +
+          '</div>' +
+          '<div>' +
+            '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:6px;">Raw Instrument File &amp; Cryptographic Integrity</div>' +
+            shaSection +
+          '</div>';
+
+        document.getElementById('inspectorFoot').innerHTML =
+          '<div style="display:flex;gap:8px;">' +
+            '<button type="button" class="btn sm" id="btnInspectorEdit">Edit Metadata</button>' +
+            '<button type="button" class="btn sm" id="btnInspectorParseFooter">Parse CSV/ASM</button>' +
+          '</div>' +
+          '<button type="button" class="btn sm danger" id="btnInspectorDelete" style="color:#ffffff !important;">Delete Run</button>';
+
+        body.querySelectorAll('[data-step-stage]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            attemptStageTransition(runId, btn.getAttribute('data-step-stage'));
+          });
+        });
+        const btnResolve = document.getElementById('btnInspectorResolveGate');
+        if (btnResolve) btnResolve.addEventListener('click', function () { openGlpBlockerModal(runId, 'PUBLISHED_TO_ELN'); });
+        const btnParseInline = document.getElementById('btnInspectorParseCsv');
+        if (btnParseInline) btnParseInline.addEventListener('click', function () { closeDrawer('runInspectorDrawer'); openCsvMapperDrawer(runId); });
+        const btnCopy = document.getElementById('btnCopyRunSha');
+        if (btnCopy) {
+          btnCopy.addEventListener('click', function () {
+            if (navigator.clipboard) navigator.clipboard.writeText(run.rawFileSha256 || '').catch(function () {});
+            toast('Copied SHA-256 digest to clipboard.', 'success');
+          });
+        }
+        document.getElementById('btnInspectorEdit').addEventListener('click', function () {
+          closeDrawer('runInspectorDrawer');
+          openAssayFormModal(runId);
+        });
+        document.getElementById('btnInspectorParseFooter').addEventListener('click', function () {
+          closeDrawer('runInspectorDrawer');
+          openCsvMapperDrawer(runId);
+        });
+        document.getElementById('btnInspectorDelete').addEventListener('click', function () {
+          closeDrawer('runInspectorDrawer');
+          openDeleteConfirm(runId);
+        });
+
+        bindEntityAndElnLinks(body);
+        openDrawer('runInspectorDrawer');
+      }
+
+      /* =====================================================================
+         11. AI INSTRUMENT CSV / ASM SCHEMA MAPPER (ELN-022)
+         ===================================================================== */
+      function proposeTargetField(header) {
+        const h = header.toLowerCase();
+        if (h.includes('monomer') || h.includes('purity') || h.includes('pass_qc') || h.includes('pass_pct')) {
+          return { field: 'purityOrPassPct', confidence: 99 };
+        }
+        if (h.includes('kd_nm') || h.includes('ic50') || h.includes('edit_pct') || h.includes('tm1')) {
+          return { field: 'primaryMetricValue', confidence: 98 };
+        }
+        if (h.includes('entity') || h.includes('sample_id') || h.includes('reg')) {
+          return { field: 'testedEntityIds', confidence: 97 };
+        }
+        if (h.includes('well') || h.includes('channel') || h.includes('vessel')) {
+          return { field: 'structuredRowsJson.well', confidence: 95 };
+        }
+        return { field: 'structuredRowsJson.replicateField', confidence: 92 };
+      }
+
+      function openCsvMapperDrawer(preselectRunId) {
+        const sel = document.getElementById('csvTargetRunSelect');
+        const activeRuns = state.runs.filter(function (r) { return r.isDeleted !== true; });
+        sel.innerHTML = activeRuns.map(function (r) {
+          return '<option value="' + esc(r.id) + '">' + esc(r.runNumber) + ' — ' + esc(r.assayType) + ' (' + esc(r.workflowStage) + ')</option>';
+        }).join('');
+
+        if (preselectRunId) {
+          sel.value = preselectRunId;
+        } else {
+          const awaiting = activeRuns.find(function (r) { return !r.rawFileSha256; });
+          if (awaiting) sel.value = awaiting.id;
+        }
+
+        document.getElementById('csvScientistConfirm').checked = false;
+        document.getElementById('btnApplyCsvMapping').disabled = true;
+        openDrawer('csvMapperDrawer');
+      }
+
+      async function ingestCsvText(fileName, rawText) {
+        const lines = rawText.trim().split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) {
+          toast('CSV must include a header row and at least one replicate data row.', 'warning');
+          return;
+        }
+        const headers = lines[0].split(',').map(function (h) { return h.trim(); });
+        const rows = lines.slice(1).map(function (line) {
+          const vals = line.split(',').map(function (v) { return v.trim(); });
+          const obj = {};
+          headers.forEach(function (h, idx) {
+            const num = Number(vals[idx]);
+            obj[h] = vals[idx] !== '' && !Number.isNaN(num) ? num : vals[idx];
+          });
+          return obj;
+        });
+
+        const sha256 = await computeSha256Hex(rawText);
+        const mappings = headers.map(function (h) {
+          const prop = proposeTargetField(h);
+          return { header: h, sample: rows[0][h], targetField: prop.field, confidence: prop.confidence };
+        });
+
+        state.csvParsed = { fileName: fileName, rawText: rawText, sha256: sha256, headers: headers, rows: rows, mappings: mappings };
+        renderCsvMappingWorkspace();
+      }
+
+      function renderCsvMappingWorkspace() {
+        const p = state.csvParsed;
+        if (!p) return;
+
+        document.getElementById('csvParsedWorkspace').style.display = 'flex';
+        document.getElementById('csvFileNameLabel').textContent = p.fileName;
+        document.getElementById('csvSha256Value').textContent = p.sha256;
+        document.getElementById('csvRowCountBadge').textContent = p.rows.length + ' replicate row' + (p.rows.length === 1 ? '' : 's') + ' parsed';
+
+        const fieldOptions = [
+          { value: 'primaryMetricValue', label: 'primaryMetricValue (Decimal128)' },
+          { value: 'purityOrPassPct', label: 'purityOrPassPct (%)' },
+          { value: 'testedEntityIds', label: 'testedEntityIds (REG-* lookup)' },
+          { value: 'structuredRowsJson.well', label: 'structuredRowsJson.well / channel' },
+          { value: 'structuredRowsJson.replicateField', label: 'structuredRowsJson.replicates[]' },
+          { value: 'IGNORE', label: 'Ignore Column' }
+        ];
+
+        const tbody = document.getElementById('csvMappingBody');
+        tbody.innerHTML = p.mappings.map(function (m, idx) {
+          return '<tr>' +
+            '<td class="mono" style="font-weight:650;">' + esc(m.header) + '</td>' +
+            '<td class="mono" style="color:var(--muted);">' + esc(m.sample) + '</td>' +
+            '<td><select data-map-idx="' + idx + '">' +
+              fieldOptions.map(function (opt) {
+                return '<option value="' + opt.value + '"' + (m.targetField === opt.value ? ' selected' : '') + '>' + opt.label + '</option>';
+              }).join('') +
+            '</select></td>' +
+            '<td><span class="tag tag-success">' + m.confidence + '%</span></td>' +
+          '</tr>';
+        }).join('');
+
+        tbody.querySelectorAll('select[data-map-idx]').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            const idx = Number(sel.getAttribute('data-map-idx'));
+            p.mappings[idx].targetField = sel.value;
+            updateCsvPreviewSummary();
+          });
+        });
+
+        updateCsvPreviewSummary();
+        document.getElementById('csvScientistConfirm').checked = false;
+        document.getElementById('btnApplyCsvMapping').disabled = true;
+      }
+
+      function updateCsvPreviewSummary() {
+        const p = state.csvParsed;
+        if (!p) return;
+        const metricMap = p.mappings.find(function (m) { return m.targetField === 'primaryMetricValue'; });
+        const purityMap = p.mappings.find(function (m) { return m.targetField === 'purityOrPassPct'; });
+
+        const avgMetric = metricMap
+          ? p.rows.reduce(function (acc, r) { return acc + (Number(r[metricMap.header]) || 0); }, 0) / p.rows.length
+          : null;
+        const avgPurity = purityMap
+          ? p.rows.reduce(function (acc, r) { return acc + (Number(r[purityMap.header]) || 0); }, 0) / p.rows.length
+          : null;
+
+        document.getElementById('csvPreviewSummary').innerHTML =
+          '<strong>Normalized Ingestion Preview:</strong> ' +
+          (metricMap ? 'Mean <span class="mono">' + esc(metricMap.header) + '</span> = <strong>' + formatDecimal(avgMetric, 2) + '</strong>' : 'Primary metric unchanged') +
+          ' · ' +
+          (purityMap ? 'Mean <span class="mono">purityOrPassPct</span> = <strong>' + formatDecimal(avgPurity, 2) + '%</strong>' : 'Purity unchanged') +
+          ' · Replicates ready for immutable attachment.';
+      }
+
+      async function applyCsvMappingToRun() {
+        const p = state.csvParsed;
+        const targetId = document.getElementById('csvTargetRunSelect').value;
+        const run = state.runs.find(function (r) { return r.id === targetId; });
+        if (!p || !run) return;
+
+        const btn = document.getElementById('btnApplyCsvMapping');
+        btn.disabled = true;
+        btn.textContent = 'Attaching & Hashing…';
+
+        try {
+          const metricMap = p.mappings.find(function (m) { return m.targetField === 'primaryMetricValue'; });
+          const purityMap = p.mappings.find(function (m) { return m.targetField === 'purityOrPassPct'; });
+
+          if (metricMap) {
+            const avgM = p.rows.reduce(function (acc, r) { return acc + (Number(r[metricMap.header]) || 0); }, 0) / p.rows.length;
+            run.primaryMetricValue = Number(avgM.toFixed(2));
+            if (metricMap.header.toLowerCase().includes('kd')) { run.primaryMetricName = 'Binding Affinity Kd'; run.primaryMetricUnit = 'nM'; }
+            if (metricMap.header.toLowerCase().includes('edit')) { run.primaryMetricName = 'On-Target Edit %'; run.primaryMetricUnit = '%'; }
+          }
+          if (purityMap) {
+            const avgP = p.rows.reduce(function (acc, r) { return acc + (Number(r[purityMap.header]) || 0); }, 0) / p.rows.length;
+            run.purityOrPassPct = Number(avgP.toFixed(2));
+            if (!metricMap) {
+              run.primaryMetricName = 'Monomer Purity';
+              run.primaryMetricValue = run.purityOrPassPct;
+              run.primaryMetricUnit = '%';
+            }
+          }
+
+          run.rawInstrumentFileId = p.fileName;
+          run.rawFileSha256 = p.sha256;
+          run.structuredRowsJson = Object.assign({}, run.structuredRowsJson || {}, {
+            parsedViaAiMapper: true,
+            scientistValidatedAt: new Date().toISOString(),
+            replicates: p.rows
+          });
+          if (run.workflowStage === 'REQUESTED' || run.workflowStage === 'SAMPLES_RECEIVED' || run.workflowStage === 'IN_ASSAY_RUN') {
+            run.workflowStage = 'DATA_QC';
+            run.status = 'DATA_QC';
+          }
+          run.updatedAt = new Date().toISOString();
+
+          if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+            await window.rapiderApi.updateById('IndAssayResultRun', run.id, {
+              primaryMetricName: run.primaryMetricName,
+              primaryMetricValue: run.primaryMetricValue,
+              primaryMetricUnit: run.primaryMetricUnit,
+              purityOrPassPct: run.purityOrPassPct,
+              rawInstrumentFileId: run.rawInstrumentFileId,
+              rawFileSha256: run.rawFileSha256,
+              structuredRowsJson: run.structuredRowsJson,
+              workflowStage: run.workflowStage,
+              status: run.status,
+              updatedAt: run.updatedAt
+            });
+            clearSwrCache();
+          }
+
+          closeDrawer('csvMapperDrawer');
+          renderAll();
+          toast('Parsed ' + p.fileName + ' (' + p.rows.length + ' rows, SHA-256 verified) into ' + run.runNumber + '.', 'success');
+        } catch (err) {
+          toast('Failed to persist parsed CSV output.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Confirm Mapping & Attach to Run';
+        }
+      }
+
+      /* =====================================================================
+         12. CREATE / EDIT / DELETE ASSAY RUNS (OPTIMISTIC + SWR HYGIENE)
+         ===================================================================== */
+      function populateAssayFormSelectors() {
+        document.getElementById('formStudyId').innerHTML = state.projects.map(function (p) {
+          return '<option value="' + esc(p.id) + '">' + esc(p.projectCode) + ' — ' + esc(p.name.replace(p.projectCode + ': ', '')) + '</option>';
+        }).join('');
+
+        document.getElementById('formElnEntryId').innerHTML = state.elnEntries.map(function (e) {
+          return '<option value="' + esc(e.id) + '">' + esc(e.entryNumber) + ' (' + esc(e.regulatedMode) + ')</option>';
+        }).join('');
+
+        document.getElementById('formInstrumentId').innerHTML = state.assets.map(function (a) {
+          const locked = isInstrumentCalibrationBlocked(a.id);
+          return '<option value="' + esc(a.id) + '">' + esc(a.assetTag) + ' — ' + esc(a.name) + (locked ? ' [⛔ CAL OVERDUE]' : ' [✓ CALIBRATED]') + '</option>';
+        }).join('');
+
+        document.getElementById('formEntityId').innerHTML = '<option value="">None</option>' + state.entities.map(function (e) {
+          return '<option value="' + esc(e.id) + '">' + esc(e.registryId) + ' — ' + esc(e.name) + '</option>';
+        }).join('');
+
+        document.getElementById('formContainerId').innerHTML = '<option value="">None</option>' + state.containers.map(function (c) {
+          return '<option value="' + esc(c.id) + '">' + esc(c.barcode) + ' (' + esc(c.status) + ', FT ' + c.freezeThawCycles + '/' + c.maxAllowedFreezeThaw + ')</option>';
+        }).join('');
+      }
+
+      function updateFormInstrumentWarning() {
+        const assetId = document.getElementById('formInstrumentId').value;
+        const elnId = document.getElementById('formElnEntryId').value;
+        const eln = getElnEntry(elnId);
+        const blocked = isInstrumentCalibrationBlocked(assetId);
+        const box = document.getElementById('formInstrumentWarning');
+
+        if (blocked && eln && eln.regulatedMode === 'GLP_GXP_21CFR11') {
+          box.innerHTML = '<div class="callout-box danger"><strong>GLP Calibration Warning:</strong> Selected instrument is currently <span class="mono">CALIBRATION_OVERDUE</span>. Publishing to regulated <span class="mono">' + esc(eln.entryNumber) + '</span> will be deterministically blocked until reassigned to a calibrated bay.</div>';
+        } else if (blocked) {
+          box.innerHTML = '<div class="callout-box warning"><strong>Calibration Notice:</strong> Selected instrument has an open overdue calibration work order.</div>';
+        } else {
+          box.innerHTML = '';
+        }
+      }
+
+      function openAssayFormModal(editRunId) {
+        populateAssayFormSelectors();
+        const form = document.getElementById('assayRunForm');
+        form.reset();
+
+        if (editRunId) {
+          const run = state.runs.find(function (r) { return r.id === editRunId; });
+          if (!run) return;
+          document.getElementById('assayFormTitle').textContent = 'Edit Assay Run — ' + run.runNumber;
+          document.getElementById('formRunId').value = run.id;
+          document.getElementById('formRunNumber').value = run.runNumber;
+          document.getElementById('formWorkflowStage').value = run.workflowStage;
+          document.getElementById('formAssayType').value = run.assayType;
+          document.getElementById('formStudyId').value = run.studyProjectId || '';
+          document.getElementById('formElnEntryId').value = run.elnEntryId || '';
+          document.getElementById('formInstrumentId').value = run.instrumentAssetId || '';
+          document.getElementById('formAnalystName').value = run.analystName || '';
+          document.getElementById('formEntityId').value = (run.testedEntityIds && run.testedEntityIds[0]) || '';
+          document.getElementById('formContainerId').value = (run.testedContainerIds && run.testedContainerIds[0]) || '';
+          document.getElementById('formMetricName').value = run.primaryMetricName || '';
+          document.getElementById('formMetricValue').value = run.primaryMetricValue !== null && run.primaryMetricValue !== undefined ? run.primaryMetricValue : '';
+          document.getElementById('formMetricUnit').value = run.primaryMetricUnit || '';
+          document.getElementById('formPurityPct').value = run.purityOrPassPct !== null && run.purityOrPassPct !== undefined ? run.purityOrPassPct : '';
+          document.getElementById('formQcPassed').value = run.qcPassed ? 'true' : 'false';
+        } else {
+          const nextNum = 601 + state.runs.length;
+          document.getElementById('assayFormTitle').textContent = 'Submit Core-Facility Assay Request';
+          document.getElementById('formRunId').value = '';
+          document.getElementById('formRunNumber').value = 'ASR-2026-0' + nextNum;
+          document.getElementById('formWorkflowStage').value = 'REQUESTED';
+          document.getElementById('formAnalystName').value = 'Liam Chen';
+          const calAsset = state.assets.find(function (a) { return !isInstrumentCalibrationBlocked(a.id); });
+          if (calAsset) document.getElementById('formInstrumentId').value = calAsset.id;
+        }
+
+        updateFormInstrumentWarning();
+        openModal('assayFormModal');
+      }
+
+      async function handleAssayFormSubmit(e) {
+        e.preventDefault();
+        const btn = document.getElementById('btnSaveAssayRun');
+        const editId = document.getElementById('formRunId').value;
+        const stage = document.getElementById('formWorkflowStage').value;
+        const instrumentId = document.getElementById('formInstrumentId').value;
+        const elnId = document.getElementById('formElnEntryId').value;
+        const eln = getElnEntry(elnId);
+
+        // Enforce GLP calibration block on save if targeting PUBLISHED_TO_ELN
+        if (stage === 'PUBLISHED_TO_ELN' && isInstrumentCalibrationBlocked(instrumentId) && eln && eln.regulatedMode === 'GLP_GXP_21CFR11') {
+          toast('GLP Lockout: Cannot save directly to Published to ELN on an overdue-calibration instrument.', 'error');
+          return;
+        }
+
+        const entityId = document.getElementById('formEntityId').value;
+        const containerId = document.getElementById('formContainerId').value;
+        const metricValRaw = document.getElementById('formMetricValue').value;
+        const purityRaw = document.getElementById('formPurityPct').value;
+
+        const payload = {
+          runNumber: document.getElementById('formRunNumber').value.trim(),
+          assayType: document.getElementById('formAssayType').value.trim(),
+          workflowStage: stage,
+          status: stage,
+          studyProjectId: document.getElementById('formStudyId').value,
+          elnEntryId: elnId,
+          instrumentAssetId: instrumentId,
+          analystName: document.getElementById('formAnalystName').value.trim() || 'Unassigned',
+          testedEntityIds: entityId ? [entityId] : [],
+          testedContainerIds: containerId ? [containerId] : [],
+          primaryMetricName: document.getElementById('formMetricName').value.trim() || 'Primary Metric',
+          primaryMetricValue: metricValRaw !== '' ? Number(metricValRaw) : null,
+          primaryMetricUnit: document.getElementById('formMetricUnit').value.trim() || '',
+          purityOrPassPct: purityRaw !== '' ? Number(purityRaw) : null,
+          qcPassed: document.getElementById('formQcPassed').value === 'true',
+          updatedAt: new Date().toISOString()
+        };
+
+        btn.disabled = true;
+        btn.textContent = 'Saving…';
+
+        try {
+          if (editId) {
+            const existing = state.runs.find(function (r) { return r.id === editId; });
+            if (existing) Object.assign(existing, payload);
+            if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+              await window.rapiderApi.updateById('IndAssayResultRun', editId, payload);
+              clearSwrCache();
+            }
+            toast('Updated assay run ' + payload.runNumber + '.', 'success');
+          } else {
+            const newRecord = Object.assign({
+              id: 'run-' + Date.now(),
+              structuredRowsJson: { instrumentTag: getAsset(instrumentId)?.assetTag || '', method: 'Core Facility Request', replicates: [] },
+              rawInstrumentFileId: null,
+              rawFileSha256: null,
+              version: 1,
+              isDeleted: false
+            }, payload);
+            if (window.rapiderApi && typeof window.rapiderApi.create === 'function') {
+              const created = await window.rapiderApi.create('IndAssayResultRun', newRecord);
+              if (created && created.id) newRecord.id = created.id;
+              clearSwrCache();
+            }
+            state.runs.unshift(newRecord);
+            toast('Submitted new assay request ' + payload.runNumber + '.', 'success');
+          }
+          closeModal('assayFormModal');
+          renderAll();
+        } catch (err) {
+          toast('Unable to save assay run.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save Assay Run';
+        }
+      }
+
+      function openDeleteConfirm(runId) {
+        const run = state.runs.find(function (r) { return r.id === runId; });
+        if (!run) return;
+        state.pendingDeleteRunId = runId;
+        document.getElementById('confirmModalTitle').textContent = 'Delete ' + run.runNumber;
+        document.getElementById('confirmModalMessage').textContent =
+          'Remove "' + run.assayType + '" (' + run.runNumber + ') from the active core-facility assay queue?';
+        openModal('rapiderConfirmModal');
+      }
+
+      async function confirmDeleteRun() {
+        const id = state.pendingDeleteRunId;
+        if (!id) return;
+        const btn = document.getElementById('rapiderConfirmOkBtn');
+        const idx = state.runs.findIndex(function (r) { return r.id === id; });
+        const removed = idx >= 0 ? state.runs[idx] : null;
+        if (!removed) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Deleting…';
+
+        try {
+          state.runs.splice(idx, 1);
+          if (window.rapiderApi && typeof window.rapiderApi.deleteById === 'function') {
+            await window.rapiderApi.deleteById('IndAssayResultRun', id);
+            clearSwrCache();
+          }
+          closeModal('rapiderConfirmModal');
+          renderAll();
+          toast('Deleted ' + removed.runNumber + '.', 'success');
+        } catch (err) {
+          state.runs.splice(idx, 0, removed);
+          renderAll();
+          toast('Could not delete ' + removed.runNumber + '.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Delete Run';
+          state.pendingDeleteRunId = null;
+        }
+      }
+
+      /* =====================================================================
+         13. GROUNDED ASK RAPIDER COPILOT (ELN-024)
+         ===================================================================== */
+      function buildGroundedAiReply(promptText) {
+        const q = promptText.toLowerCase();
+        const activeRuns = state.runs.filter(function (r) { return r.isDeleted !== true; });
+
+        if (q.includes('block') || q.includes('calibrat') || q.includes('data_qc')) {
+          const blocked = activeRuns.filter(function (r) { return getRunGlpBlockInfo(r).blocked; });
+          if (blocked.length === 0) {
+            return 'All assay runs currently clear GLP instrument calibration interlocks. Zero runs are blocked in DATA_QC.';
+          }
+          return blocked.map(function (r) {
+            const g = getRunGlpBlockInfo(r);
+            return '• ' + r.runNumber + ' (' + r.assayType + ') is blocked in DATA_QC because ' +
+              (g.asset ? g.asset.assetTag : 'the assigned instrument') + ' has open calibration work order ' +
+              (g.openWo ? g.openWo.workOrderNumber : 'MWO-CAL-2026-041') + ' under regulated entry ' +
+              (g.eln ? g.eln.entryNumber : 'GLP') + '. Recommended action: reassign to calibrated AST-HPLC-02 (Waters Acquity Premier SEC-UPLC).';
+          }).join('\n');
+        }
+
+        if (q.includes('onco') || q.includes('spr') || q.includes('kd') || q.includes('purity') || q.includes('sar')) {
+          const oncoProj = state.projects.find(function (p) { return p.projectCode === 'PRJ-ONCO-2026'; });
+          const pubOnco = activeRuns.filter(function (r) {
+            return r.workflowStage === 'PUBLISHED_TO_ELN' && (!oncoProj || r.studyProjectId === oncoProj.id);
+          });
+          return 'Published PRJ-ONCO-2026 analytical results (' + pubOnco.length + ' runs):\n' +
+            pubOnco.map(function (r) {
+              const ent = (r.testedEntityIds && r.testedEntityIds[0]) ? getEntity(r.testedEntityIds[0]) : null;
+              return '• ' + r.runNumber + ' [' + (ent ? ent.registryId : 'Entity') + ']: ' + r.primaryMetricName + ' = ' +
+                formatDecimal(r.primaryMetricValue, 2) + ' ' + (r.primaryMetricUnit || '') +
+                ', Purity = ' + formatDecimal(r.purityOrPassPct, 2) + '% (Raw SHA-256 verified).';
+            }).join('\n');
+        }
+
+        const missingSha = activeRuns.filter(function (r) { return !r.rawFileSha256; });
+        const verifiedSha = activeRuns.filter(function (r) { return Boolean(r.rawFileSha256); });
+        return 'Raw File Integrity Audit: ' + verifiedSha.length + ' / ' + activeRuns.length + ' runs have verified rawFileSha256 hashes.\n' +
+          (missingSha.length > 0
+            ? 'Pending raw CSV/ASM ingestion: ' + missingSha.map(function (r) { return r.runNumber + ' (' + r.workflowStage + ')'; }).join(', ') + '. Use "Parse Instrument CSV/ASM" to map columns and compute SHA-256.'
+            : '100% of active runs have attached cryptographic raw file hashes.');
+      }
+
+      function appendAiMessage(role, text) {
+        const log = document.getElementById('aiChatLog');
+        const div = document.createElement('div');
+        div.className = 'ai-msg ' + role;
+        div.innerHTML = esc(text).replace(/\n/g, '<br>');
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function runAiQuery(promptText) {
+        if (!promptText.trim()) return;
+        appendAiMessage('user', promptText);
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+            appSlug: 'laboratory-research-and-electronic-lab-notebooks',
+            route: 'assay-runs-board',
+            prompt: promptText,
+            activeRunCount: state.runs.length
+          });
+        }
+        const reply = buildGroundedAiReply(promptText);
+        appendAiMessage('assistant', reply);
+      }
+
+      /* =====================================================================
+         14. MODAL / DRAWER UTILITIES & EVENT WIRING
+         ===================================================================== */
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      function openDrawer(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeDrawer(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      function bindGlobalEvents() {
+        // Mobile sidebar
+        const sidebar = document.getElementById('appSidebar');
+        const backdrop = document.getElementById('mobileBackdrop');
+        document.getElementById('btnMobileMenu').addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+          backdrop.classList.toggle('open');
+        });
+        backdrop.addEventListener('click', function () {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+
+        // Sidebar navigation host-safe handler
+        document.querySelectorAll('[data-route]').forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              e.preventDefault();
+              navigateToRoute(a.getAttribute('data-route'));
+            }
+          });
+        });
+
+        // Filter inputs
+        document.getElementById('searchInput').addEventListener('input', function (e) {
+          state.filters.search = e.target.value;
+          renderAll();
+        });
+        document.getElementById('studyFilter').addEventListener('change', function (e) {
+          state.filters.studyId = e.target.value;
+          renderAll();
+        });
+        document.getElementById('instrumentFilter').addEventListener('change', function (e) {
+          state.filters.instrumentId = e.target.value;
+          renderAll();
+        });
+        document.getElementById('qcStatusFilter').addEventListener('change', function (e) {
+          state.filters.qcStatus = e.target.value;
+          renderAll();
+        });
+        document.getElementById('btnClearAllFilters').addEventListener('click', clearAllFilters);
+
+        // View Switcher (Board vs. List — Pass 18)
+        document.querySelectorAll('#viewModeSwitch .seg-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const view = btn.getAttribute('data-view');
+            state.viewMode = view;
+            document.querySelectorAll('#viewModeSwitch .seg-btn').forEach(function (b) {
+              const active = b.getAttribute('data-view') === view;
+              b.classList.toggle('active', active);
+              b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            document.getElementById('viewKanbanContainer').classList.toggle('hidden', view !== 'kanban');
+            document.getElementById('viewListContainer').classList.toggle('active', view === 'list');
+          });
+        });
+
+        // Header actions
+        document.getElementById('btnNewAssayRequest').addEventListener('click', function () { openAssayFormModal(null); });
+        document.getElementById('btnOpenCsvMapper').addEventListener('click', function () { openCsvMapperDrawer(null); });
+        document.getElementById('btnAskRapider').addEventListener('click', function () {
+          const log = document.getElementById('aiChatLog');
+          if (log.children.length === 0) {
+            appendAiMessage('assistant', 'Connected to live Analytical Core-Facility state (' + state.runs.length + ' assay runs, ' + state.assets.length + ' analytical bays). Select a prompt above or ask a question citing ASR-*, AST-*, or REG-* records.');
+          }
+          openDrawer('aiCopilotDrawer');
+        });
+
+        // Form & Modal actions
+        document.getElementById('formInstrumentId').addEventListener('change', updateFormInstrumentWarning);
+        document.getElementById('formElnEntryId').addEventListener('change', updateFormInstrumentWarning);
+        document.getElementById('assayRunForm').addEventListener('submit', handleAssayFormSubmit);
+        document.getElementById('btnReassignInstrument').addEventListener('click', handleInstrumentReassignment);
+        document.getElementById('rapiderConfirmOkBtn').addEventListener('click', confirmDeleteRun);
+
+        // CSV Mapper events
+        document.querySelectorAll('[data-csv-preset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const p = CSV_PRESETS[btn.getAttribute('data-csv-preset')];
+            if (p) ingestCsvText(p.fileName, p.content);
+          });
+        });
+        document.getElementById('csvFileInput').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function () { ingestCsvText(file.name, String(reader.result || '')); };
+          reader.readAsText(file);
+        });
+        document.getElementById('csvScientistConfirm').addEventListener('change', function (e) {
+          document.getElementById('btnApplyCsvMapping').disabled = !(e.target.checked && state.csvParsed);
+        });
+        document.getElementById('btnApplyCsvMapping').addEventListener('click', applyCsvMappingToRun);
+
+        // AI Copilot events
+        document.querySelectorAll('[data-ai-prompt]').forEach(function (btn) {
+          btn.addEventListener('click', function () { runAiQuery(btn.getAttribute('data-ai-prompt')); });
+        });
+        document.getElementById('aiCopilotForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const inp = document.getElementById('aiPromptInput');
+          if (inp.value.trim()) {
+            runAiQuery(inp.value.trim());
+            inp.value = '';
+          }
+        });
+
+        // Close buttons & backdrop clicks
+        document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+          btn.addEventListener('click', function () { closeModal(btn.getAttribute('data-close-modal')); });
+        });
+        document.querySelectorAll('[data-close-drawer]').forEach(function (btn) {
+          btn.addEventListener('click', function () { closeDrawer(btn.getAttribute('data-close-drawer')); });
+        });
+        document.querySelectorAll('.overlay-backdrop').forEach(function (bg) {
+          bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.remove('open'); });
+        });
+        document.querySelectorAll('.drawer-backdrop').forEach(function (bg) {
+          bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.remove('open'); });
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            document.querySelectorAll('.overlay-backdrop.open, .drawer-backdrop.open').forEach(function (el) {
+              el.classList.remove('open');
+            });
+          }
+        });
+      }
+
+      bindGlobalEvents();
+      loadAllData();
+    })();
+  </script>
+</body>
+</html>
