@@ -1,0 +1,4091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Notebook Entries — Rapider Laboratory Research &amp; Electronic Lab Notebooks</title>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5642ce;
+      --primary-soft: #f1effd;
+      --hero-bg: #252840;
+      --hero-surface: #2f3350;
+      --canvas: #f5f6fa;
+      --card: #ffffff;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d8deec;
+      --success: #0e9368;
+      --success-soft: #e8f7f1;
+      --warning: #c47614;
+      --warning-soft: #fef4e6;
+      --danger: #d63649;
+      --danger-soft: #fdecef;
+      --info: #0b7ea4;
+      --info-soft: #e8f5fa;
+      --neutral-soft: #eff1f7;
+      --neutral-ink: #4f5b72;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Shell & Sidebar */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-meta {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-suite {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .nav-group {
+      margin-bottom: 14px;
+    }
+
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      color: var(--muted);
+      padding: 4px 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-link:hover {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-link.active svg {
+      opacity: 1;
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 12px 10px 4px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .compliance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.45);
+      z-index: 25;
+    }
+
+    /* Main Workspace */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .page {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 24px 28px 40px;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    /* Editorial Header */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .head-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -0.75px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 680px;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--canvas);
+      border-color: #c5cde0;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff !important;
+    }
+
+    .btn.danger:hover:not(:disabled) {
+      background: #be2b3d;
+      border-color: #be2b3d;
+    }
+
+    .btn.sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn.icon-only {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+    }
+
+    .btn.icon-only.danger-outline {
+      color: var(--danger);
+      border-color: #f3c8ce;
+      background: var(--card);
+    }
+
+    .btn.icon-only.danger-outline:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .btn.soft-primary {
+      background: var(--primary-soft);
+      border-color: #dad3fa;
+      color: var(--primary);
+    }
+
+    .btn.soft-primary:hover:not(:disabled) {
+      background: #e5dffc;
+    }
+
+    .btn.soft-warning {
+      background: var(--warning-soft);
+      border-color: #f3d7ad;
+      color: var(--warning);
+    }
+
+    .btn.soft-warning:hover:not(:disabled) {
+      background: #fde8ca;
+    }
+
+    .btn.soft-success {
+      background: var(--success-soft);
+      border-color: #b8e6d3;
+      color: var(--success);
+    }
+
+    .btn.soft-success:hover:not(:disabled) {
+      background: #d7f1e6;
+    }
+
+    .btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--primary);
+    }
+
+    .btn.ghost:hover {
+      background: var(--primary-soft);
+    }
+
+    /* Segmented View Switcher */
+    .seg-control {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--ink);
+    }
+
+    .seg-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Semantic Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tag-primary { background: var(--primary-soft); color: var(--primary); }
+    .tag-success { background: var(--success-soft); color: var(--success); }
+    .tag-warning { background: var(--warning-soft); color: var(--warning); }
+    .tag-danger  { background: var(--danger-soft);  color: var(--danger); }
+    .tag-info    { background: var(--info-soft);    color: var(--info); }
+    .tag-neutral { background: var(--neutral-soft); color: var(--neutral-ink); }
+
+    /* Top Compliance Summary Strip (4 Editorial Cards) */
+    .summary-band {
+      display: grid;
+      grid-template-columns: 1.45fr repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .hero-summary {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-summary-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.65px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .hero-figure-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .hero-figure {
+      font-size: 30px;
+      font-weight: 750;
+      letter-spacing: -0.9px;
+      line-height: 1.05;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-caption {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.76);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Interactive Stacked Lifecycle Bar inside Hero Card */
+    .lifecycle-bar {
+      display: flex;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.14);
+      gap: 2px;
+    }
+
+    .lifecycle-seg {
+      height: 100%;
+      border: none;
+      padding: 0;
+      transition: opacity 0.14s ease, filter 0.14s ease;
+    }
+
+    .lifecycle-seg:hover {
+      filter: brightness(1.12);
+    }
+
+    .lifecycle-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .legend-chip:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.14s ease;
+    }
+
+    .kpi-card.clickable {
+      cursor: pointer;
+    }
+
+    .kpi-card.clickable:hover {
+      border-color: var(--primary);
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--muted);
+    }
+
+    .kpi-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .metric-value {
+      font-size: 27px;
+      font-weight: 750;
+      letter-spacing: -0.7px;
+      line-height: 1.1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-value.primary { color: var(--primary); }
+    .metric-value.success { color: var(--success); }
+    .metric-value.warning { color: var(--warning); }
+    .metric-value.danger  { color: var(--danger); }
+
+    .kpi-foot {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Stealth ACL Governance Strip (ELN-020) */
+    .stealth-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--primary-soft);
+      border: 1px solid #dfd9fb;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+    }
+
+    .stealth-strip.blinded {
+      background: var(--warning-soft);
+      border-color: #f3d7ad;
+    }
+
+    .stealth-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .stealth-title {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .stealth-desc {
+      color: var(--muted);
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .toggle-pill:hover {
+      border-color: var(--primary);
+    }
+
+    /* Main Ledger Panel */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    /* Status Chip Strip */
+    .status-rail {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 18px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfe;
+    }
+
+    .status-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 31px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.14s ease;
+    }
+
+    .status-chip:hover {
+      color: var(--ink);
+      border-color: #bfc8de;
+    }
+
+    .status-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .status-chip .chip-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-chip.active .chip-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .rail-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 280px;
+      min-width: 220px;
+      height: 36px;
+      padding: 0 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--card);
+      transition: border-color 0.14s ease;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--primary);
+    }
+
+    .search-box svg {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .search-box input {
+      border: 0;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-size: 13px;
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    .search-box input::placeholder {
+      color: var(--muted);
+    }
+
+    .filter-select {
+      height: 36px;
+      padding: 0 28px 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      outline: none;
+      max-width: 220px;
+    }
+
+    .filter-select:focus {
+      border-color: var(--primary);
+    }
+
+    /* Mandatory #activeFilterTagsBar */
+    .active-filter-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 18px;
+      background: #f8f7fe;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .active-filter-bar.visible {
+      display: flex;
+    }
+
+    .active-filter-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--muted);
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid #d9d2fa;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .filter-chip strong {
+      color: var(--primary);
+      font-weight: 650;
+    }
+
+    .filter-chip-remove {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .filter-chip-remove:hover {
+      color: var(--danger);
+    }
+
+    /* Data Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.eln-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+
+    table.eln-table th {
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.55px;
+      color: var(--muted);
+      background: #fafbfe;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.eln-table th:first-child,
+    table.eln-table td:first-child {
+      padding-left: 18px;
+    }
+
+    table.eln-table th:last-child,
+    table.eln-table td:last-child {
+      padding-right: 18px;
+      text-align: right;
+    }
+
+    table.eln-table td {
+      padding: 14px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    table.eln-table tbody tr {
+      transition: background 0.12s ease;
+    }
+
+    table.eln-table tbody tr:hover {
+      background: #fafbff;
+    }
+
+    table.eln-table tbody tr.row-stealth {
+      border-left: 3px solid var(--primary);
+    }
+
+    table.eln-table tbody tr.row-rejected {
+      background: #fffbfc;
+      border-left: 3px solid var(--danger);
+    }
+
+    table.eln-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .entry-code-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .primary-id-link {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .primary-id-link:hover {
+      text-decoration: underline;
+    }
+
+    .entry-title-link {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink);
+      line-height: 1.35;
+      margin-bottom: 6px;
+      max-width: 380px;
+    }
+
+    .entry-title-link:hover {
+      color: var(--primary);
+    }
+
+    .entry-subchips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .entity-ref-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--neutral-ink);
+    }
+
+    .entity-ref-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .study-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .study-name {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      max-width: 210px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sop-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .sop-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .author-cell {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .author-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .author-time {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .yield-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .seal-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .digest-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid #bce8d5;
+      background: var(--success-soft);
+      color: var(--success);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 650;
+    }
+
+    .digest-btn:hover {
+      background: #d7f1e6;
+    }
+
+    .workitem-note {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .lock-indicator {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--muted);
+      cursor: help;
+    }
+
+    /* Card View Alternative */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .entry-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.14s ease;
+    }
+
+    .entry-card:hover {
+      border-color: #c5cde0;
+    }
+
+    .entry-card.stealth {
+      border-left: 3px solid var(--primary);
+    }
+
+    .entry-card.rejected {
+      border-left: 3px solid var(--danger);
+      background: #fffbfc;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-excerpt {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 52px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .empty-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .empty-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+      max-width: 440px;
+    }
+
+    .empty-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Footer Bar inside Panel */
+    .ledger-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: #fafbfe;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .ledger-foot-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .foot-link {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .foot-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Modal & Slide-Over Drawer Backdrop */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.5);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 48px rgba(23, 33, 55, 0.24);
+      overflow: hidden;
+    }
+
+    .modal-card.compact {
+      max-width: 460px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .modal-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: #fafbfe;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Form Controls inside Modals */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--card);
+      outline: none;
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .field textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .sop-preview-card {
+      background: #fafbfe;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+    }
+
+    .entity-check-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .entity-check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .entity-check-pill input {
+      width: auto;
+      margin: 0;
+    }
+
+    /* Slide-Over Drawer (Seal Inspector & Ask Rapider) */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.45);
+      z-index: 65;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 460px;
+      height: 100vh;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(23, 33, 55, 0.16);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .seal-box {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .seal-hash {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      word-break: break-all;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 10px;
+      border-radius: 7px;
+      margin-top: 8px;
+      color: #b7f5dc;
+    }
+
+    .sig-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sig-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: #fafbfe;
+    }
+
+    .sig-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .sig-meaning {
+      font-size: 12px;
+      color: var(--ink);
+      margin: 5px 0 0;
+      line-height: 1.45;
+    }
+
+    .ai-starter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ai-starter-btn {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #fafbfe;
+      color: var(--ink);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .ai-starter-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .ai-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-msg {
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .ai-msg.user {
+      background: var(--primary-soft);
+      color: var(--ink);
+      align-self: flex-end;
+      max-width: 92%;
+    }
+
+    .ai-msg.assistant {
+      background: #fafbfe;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .ai-input-bar {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .ai-input-bar input {
+      flex: 1;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .ai-input-bar input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Toast Container */
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      background: var(--hero-bg);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(23, 33, 55, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 380px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1180px) {
+      .summary-band {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hero-summary {
+        grid-column: span 2;
+      }
+      .cards-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .sidebar {
+        position: fixed;
+        left: -240px;
+        top: 0;
+        width: 224px;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .mobile-backdrop.open {
+        display: block;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .page {
+        padding: 18px 16px 32px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .summary-band {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero-summary {
+        grid-column: span 1;
+      }
+      .form-grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .filter-select {
+        max-width: 100%;
+        flex: 1 1 160px;
+      }
+    }
+  </style>
+    <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <aside class="sidebar" id="appSidebar" aria-label="Laboratory Research Navigation">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.8 18.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9.5V3"></path>
+            <path d="M7.5 15h9"></path>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title">Rapider R&amp;D ELN</div>
+          <div class="brand-suite">IND Suite · Lab Hub</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/dashboard" data-route="dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+              <span>R&amp;D Lab Hub</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link active" href="#/eln-entries" data-route="eln-entries">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><path d="M8 7h8"></path><path d="M8 11h6"></path></svg>
+              <span>Lab Notebook Entries</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/protocols" data-route="protocols">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12l2 2 4-4"></path></svg>
+              <span>Protocols &amp; SOP Library</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Registry &amp; Sample Lineage</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/entity-registry" data-route="entity-registry">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"></path><path d="M12 12l8.5-5"></path><path d="M12 12v10"></path><path d="M12 12L3.5 7"></path></svg>
+              <span>Molecular &amp; Entity Registry</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/sample-containers" data-route="sample-containers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h8"></path><path d="M9 3v14a3 3 0 0 0 6 0V3"></path><path d="M9 11h6"></path></svg>
+              <span>Samples, Vials &amp; Plates</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/freezer-storage" data-route="freezer-storage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M4 10h16"></path><path d="M8 6h2"></path><path d="M8 14h2"></path></svg>
+              <span>Freezers, Racks &amp; Boxes</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Assays, Compliance &amp; Transfer</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/assay-runs-board" data-route="assay-runs-board">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="11" rx="1"></rect><rect x="17" y="4" width="4" height="14" rx="1"></rect></svg>
+              <span>Assay Queue &amp; Results</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/part11-signatures" data-route="part11-signatures">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+              <span>21 CFR Part 11 Witnessing</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/sar-tech-transfer" data-route="sar-tech-transfer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><circle cx="9" cy="14" r="2"></circle><circle cx="15" cy="9" r="2.5"></circle><circle cx="19" cy="13" r="1.5"></circle></svg>
+              <span>SAR Matrix &amp; PLM Transfer</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="compliance-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+          <span>21 CFR Part 11 Active</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Open navigation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"></path></svg>
+            </button>
+            <div>
+              <div class="eyebrow">IND SUITE · ELECTRONIC LAB NOTEBOOK LEDGER</div>
+              <h1 class="page-title">Lab Notebook Entries</h1>
+              <p class="subtitle">Chronological R&amp;D experiment ledger bound to ApmProject studies, versioned SOPs, molecular entity lineage, and immutable 21 CFR Part 11 SHA-256 locks.</p>
+            </div>
+          </div>
+
+          <div class="head-actions">
+            <div class="seg-control" role="tablist" aria-label="Notebook view mode">
+              <button type="button" class="seg-btn active" id="btnViewTable" data-view="table" role="tab" aria-selected="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>
+                <span>Ledger</span>
+              </button>
+              <button type="button" class="seg-btn" id="btnViewCards" data-view="cards" role="tab" aria-selected="false">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="8" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect><rect x="13" y="13" width="8" height="8" rx="1.5"></rect></svg>
+                <span>Cards</span>
+              </button>
+            </div>
+            <button type="button" class="btn" id="btnAskRapider" data-action="ai">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+              <span>Ask Rapider</span>
+            </button>
+            <button type="button" class="btn primary" id="btnNewExperiment" style="color:#ffffff !important;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"></path></svg>
+              <span>New Experiment</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 4-Card Compliance & Lifecycle Pulse Band -->
+        <section class="summary-band" id="summaryBand" aria-label="Notebook compliance metrics"></section>
+
+        <!-- ELN-020 Stealth Pre-Patent Program ACL Isolation Banner -->
+        <section class="stealth-strip" id="stealthStrip" aria-live="polite"></section>
+
+        <!-- Primary Searchable Structured ELN Ledger Panel -->
+        <section class="panel" aria-label="Lab notebook entries ledger">
+          <!-- Status Segmented Chips -->
+          <div class="status-rail">
+            <div class="status-chips" id="statusChipBar" role="tablist" aria-label="Filter entries by status"></div>
+            <div class="rail-meta">
+              <span id="resultCountLabel" class="tabular">Loading entries…</span>
+              <a href="#/protocols" class="foot-link" data-nav="protocols">Browse SOP Library →</a>
+            </div>
+          </div>
+
+          <!-- Multi-Facet Filter Toolbar -->
+          <div class="toolbar">
+            <div class="search-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+              <input type="search" id="searchInput" placeholder="Search ELN #, title, author, @REG-*, or @SMP-*…" aria-label="Search lab notebook entries" />
+            </div>
+
+            <select id="studyFilter" class="filter-select" aria-label="Filter by ApmProject study">
+              <option value="ALL">All R&amp;D Studies</option>
+            </select>
+
+            <select id="regulatedModeFilter" class="filter-select" aria-label="Filter by regulated mode">
+              <option value="ALL">All Regulated Modes</option>
+              <option value="GLP_GXP_21CFR11">21 CFR Part 11 (GLP/GxP)</option>
+              <option value="PATENT_WITNESSED">Patent Witnessed (IP)</option>
+              <option value="EXPLORATORY_NON_GXP">Exploratory (Non-GxP)</option>
+            </select>
+
+            <select id="confidentialityFilter" class="filter-select" aria-label="Filter by confidentiality tier">
+              <option value="ALL">All Confidentiality Tiers</option>
+              <option value="STANDARD_RD">Standard R&amp;D</option>
+              <option value="STEALTH_RESTRICTED">Stealth Restricted</option>
+            </select>
+
+            <select id="sortSelect" class="filter-select" aria-label="Sort entries">
+              <option value="UPDATED_DESC">Updated (Newest)</option>
+              <option value="ENTRY_DESC">Entry # (Z → A)</option>
+              <option value="ENTRY_ASC">Entry # (A → Z)</option>
+              <option value="STATUS_PRIO">Compliance Priority</option>
+            </select>
+          </div>
+
+          <!-- Mandatory #activeFilterTagsBar with HTML-escaped chips & Clear all -->
+          <div class="active-filter-bar" id="activeFilterTagsBar" aria-live="polite"></div>
+
+          <!-- Dynamic Table or Cards Viewport -->
+          <div id="ledgerViewport"></div>
+
+          <!-- Ledger Compliance Footer -->
+          <div class="ledger-foot">
+            <span>21 CFR Part 11 · Locked entries (<code class="mono">WITNESSED_LOCKED</code>) are cryptographically sealed via SHA-256; corrections require signed addenda with mandatory <code class="mono">reasonForChange</code>.</span>
+            <div class="ledger-foot-links">
+              <a href="#/part11-signatures" class="foot-link" data-nav="part11-signatures">21 CFR Part 11 Register</a>
+              <a href="#/entity-registry" class="foot-link" data-nav="entity-registry">Molecular Registry</a>
+              <a href="#/assay-runs-board" class="foot-link" data-nav="assay-runs-board">Assay Queue</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Create / Edit Experiment Modal -->
+  <div class="modal-backdrop" id="experimentModal" role="dialog" aria-modal="true" aria-labelledby="expModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="expModalTitle">New Lab Notebook Experiment</h2>
+          <p class="modal-sub" id="expModalSub">Instantiate from a versioned IndLabProtocol SOP or start a structured R&amp;D notebook bound to an ApmProject study.</p>
+        </div>
+        <button type="button" class="btn icon-only" id="btnCloseExpModal" aria-label="Close modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="experimentForm" data-save-form>
+        <div class="modal-body">
+          <input type="hidden" id="expEditId" value="" />
+
+          <div class="field">
+            <label for="expTitle">Experiment Title *</label>
+            <input type="text" id="expTitle" required placeholder="e.g., GLP SEC-UPLC Monomer Purity for mAb-HER2-v7 Lead Lot" />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="expStudy">R&amp;D Study (ApmProject) *</label>
+              <select id="expStudy" required></select>
+            </div>
+            <div class="field">
+              <label for="expProtocol">Versioned SOP Protocol (Optional)</label>
+              <select id="expProtocol"></select>
+            </div>
+          </div>
+
+          <div id="sopPreviewContainer" style="display:none;"></div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="expRegulatedMode">Regulated Mode *</label>
+              <select id="expRegulatedMode" required>
+                <option value="GLP_GXP_21CFR11">GLP / GxP 21 CFR Part 11 (Witness + QA Lock)</option>
+                <option value="PATENT_WITNESSED">Patent Witnessed (Peer IP Lock)</option>
+                <option value="EXPLORATORY_NON_GXP">Exploratory R&amp;D (Non-GxP)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="expConfidentiality">Confidentiality Tier (ELN-020)</label>
+              <select id="expConfidentiality">
+                <option value="STANDARD_RD">Standard R&amp;D Roster</option>
+                <option value="STEALTH_RESTRICTED">Stealth Restricted (Pre-Patent ACL)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="expAuthor">Lead Bench Scientist</label>
+              <input type="text" id="expAuthor" value="Dr. Elena Rostova" required />
+            </div>
+            <div class="field">
+              <label for="expStatus">Workflow Status</label>
+              <select id="expStatus">
+                <option value="IN_PROGRESS">IN_PROGRESS (Draft / Bench Execution)</option>
+                <option value="AWAITING_WITNESS">AWAITING_WITNESS (Submit for Peer Sign-off)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Referenced Molecular / Biological Entities (@REG-*)</label>
+            <div class="entity-check-grid" id="expEntityChecks"></div>
+          </div>
+
+          <div class="field">
+            <label for="expNotes">Hypothesis &amp; Observations (Markdown with @REG-* / @SMP-* mentions)</label>
+            <textarea id="expNotes" placeholder="## Objective&#10;Document experimental setup, @REG-PROT-00419 construct, and @SMP-2026-8801 draws..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn" id="btnCancelExpModal">Cancel</button>
+          <button type="submit" class="btn primary" id="btnSaveExperiment" style="color:#ffffff !important;">Create Experiment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Append Signed Addendum Modal (21 CFR 11.10(e) for WITNESSED_LOCKED entries) -->
+  <div class="modal-backdrop" id="addendumModal" role="dialog" aria-modal="true" aria-labelledby="addendumModalTitle">
+    <div class="modal-card compact">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="addendumModalTitle">Append Signed Addendum (21 CFR 11.10(e))</h2>
+          <p class="modal-sub" id="addendumModalSub">Original witnessed entry body and stoichiometry remain permanently immutable.</p>
+        </div>
+        <button type="button" class="btn icon-only" id="btnCloseAddendumModal" aria-label="Close addendum modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="addendumForm">
+        <div class="modal-body">
+          <input type="hidden" id="addendumEntryId" value="" />
+          <div class="sop-preview-card" id="addendumLockSummary"></div>
+
+          <div class="field">
+            <label for="addendumReason">Reason for Change (Mandatory per 21 CFR 11.10(e)) *</label>
+            <input type="text" id="addendumReason" required placeholder="e.g., Clarified analytical column serial number per QA inspection" />
+          </div>
+
+          <div class="field">
+            <label for="addendumNote">Addendum Scientific Note *</label>
+            <textarea id="addendumNote" required placeholder="Document factual correction or supplementary metadata without altering original locked observations..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="addendumAuthor">Signing Author</label>
+            <input type="text" id="addendumAuthor" value="Dr. Elena Rostova" required />
+          </div>
+
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ink);cursor:pointer;">
+            <input type="checkbox" id="addendumAttest" required style="margin-top:3px;" />
+            <span>I attest that this append-only addendum is the legally binding equivalent of my handwritten signature under FDA 21 CFR Part 11.</span>
+          </label>
+        </div>
+
+        <div class="modal-foot" style="justify-content:space-between;">
+          <button type="button" class="btn ghost sm" id="btnOpenFullSignDrawer">Open Part 11 Drawer →</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn" id="btnCancelAddendum">Cancel</button>
+            <button type="submit" class="btn primary" id="btnSubmitAddendum" style="color:#ffffff !important;">Sign &amp; Append</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal (Zero native alert/confirm/prompt) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card compact">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="confirmTitle">Delete Notebook Entry</h2>
+          <p class="modal-sub" id="confirmSubtitle">Confirm soft deletion of editable experiment record.</p>
+        </div>
+        <button type="button" class="btn icon-only" id="btnCloseConfirmModal" aria-label="Close confirmation dialog">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0;font-size:13.5px;color:var(--ink);line-height:1.55;"></p>
+        <div class="sop-preview-card" style="background:var(--danger-soft);border-color:#f4c6cd;color:var(--danger);">
+          Only unsealed <strong class="mono">IN_PROGRESS</strong> or <strong class="mono">REJECTED_NEEDS_REVISION</strong> entries may be soft-deleted. Witnessed entries are permanently retained per 21 CFR Part 11.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCancelConfirm">Cancel</button>
+        <button type="button" class="btn danger" id="rapiderConfirmOkBtn" style="color:#ffffff !important;">Delete Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cryptographic Seal & Audit Inspector Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="sealDrawer" role="dialog" aria-modal="true" aria-labelledby="sealDrawerTitle">
+    <div class="drawer-panel">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="sealDrawerTitle">21 CFR Part 11 Cryptographic Seal</h2>
+          <p class="modal-sub" id="sealDrawerSub">SHA-256 immutability verification &amp; signature chain</p>
+        </div>
+        <button type="button" class="btn icon-only" id="btnCloseSealDrawer" aria-label="Close cryptographic seal drawer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="sealDrawerBody"></div>
+      <div class="modal-foot" id="sealDrawerFoot"></div>
+    </div>
+  </div>
+
+  <!-- Ask Rapider Grounded Notebook AI Copilot Drawer -->
+  <div class="drawer-backdrop" id="aiDrawer" role="dialog" aria-modal="true" aria-labelledby="aiDrawerTitle">
+    <div class="drawer-panel">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="aiDrawerTitle">Ask Rapider · ELN Notebook Copilot</h2>
+          <p class="modal-sub">Grounded against live IndElnEntry, ApmProject, SOP &amp; Signature records with Stealth ACL enforcement.</p>
+        </div>
+        <button type="button" class="btn icon-only" id="btnCloseAiDrawer" aria-label="Close AI copilot drawer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <div class="ai-starter-list" id="aiStarters">
+          <button type="button" class="ai-starter-btn" data-prompt="List all GLP_GXP_21CFR11 entries in PRJ-ONCO-2026 with protocol deviations or pending witness sign-off.">List GLP_GXP_21CFR11 entries in PRJ-ONCO-2026 with deviations or pending witness</button>
+          <button type="button" class="ai-starter-btn" data-prompt="Summarize all SHA-256 witnessed locked entries and any signed post-lock addenda.">Summarize SHA-256 locked entries and signed post-lock addenda</button>
+          <button type="button" class="ai-starter-btn" data-prompt="Which notebook entries reference REG-PROT-00419 or quarantined vial SMP-2026-8805?">Which entries reference REG-PROT-00419 or quarantined vial SMP-2026-8805?</button>
+        </div>
+        <div class="ai-thread" id="aiThread"></div>
+      </div>
+      <form class="ai-input-bar" id="aiForm" data-ai-form>
+        <input type="text" id="aiPromptInput" placeholder="Ask about ELN entries, deviations, or witness status…" aria-label="Ask Rapider about lab notebook entries" />
+        <button type="submit" class="btn primary" style="color:#ffffff !important;">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const FILTER_STORAGE_KEY = 'rapider_eln_entries_filters_v1';
+
+      /* ---------------- Preview Fallback Dataset (Synchronized with sample-data.json, non-zero preview IDs) ---------------- */
+      const PREVIEW_PROJECTS = [
+        {
+          id: 'prj-onco-2026',
+          projectCode: 'PRJ-ONCO-2026',
+          name: 'PRJ-ONCO-2026: HER2 Humanized IgG1 Affinity Maturation',
+          status: 'ACTIVE',
+          isDeleted: false
+        },
+        {
+          id: 'prj-crispr-2026',
+          projectCode: 'PRJ-CRISPR-2026',
+          name: 'PRJ-CRISPR-2026: Stealth Base-Editing LNP Therapeutics',
+          status: 'ACTIVE',
+          isDeleted: false
+        },
+        {
+          id: 'prj-kinase-2026',
+          projectCode: 'PRJ-KINASE-2026',
+          name: 'PRJ-KINASE-2026: Selective Oral BTK Small-Molecule Lead Opt',
+          status: 'ACTIVE',
+          isDeleted: false
+        },
+        {
+          id: 'prj-poly-2026',
+          projectCode: 'PRJ-POLY-2026',
+          name: 'PRJ-POLY-2026: Sustained-Release PLGA Hydrogel Formulation',
+          status: 'ACTIVE',
+          isDeleted: false
+        }
+      ];
+
+      const PREVIEW_PROTOCOLS = [
+        {
+          id: 'sop-sec-hplc-003-v3',
+          protocolCode: 'SOP-SEC-HPLC-003',
+          title: 'Size-Exclusion UPLC Monomer & HMW Aggregate Purity Assay for IgG1 mAbs',
+          versionNumber: 3,
+          domainType: 'ANALYTICAL_QC',
+          biosafetyLevel: 'CHEM_FUME_HOOD',
+          ghsHazardCodes: ['GHS02', 'GHS07'],
+          stepsSchemaJson: {
+            estimatedDurationMin: 95,
+            ppe: ['Nitrile Gloves', 'Safety Goggles', 'Lab Coat'],
+            steps: [
+              { stepNo: 1, name: 'Equilibrate ACQUITY Premier Protein SEC 250A Column', timerMin: 20 },
+              { stepNo: 2, name: 'Dilute IgG1 Sample Aliquot to 1.00 mg/mL Working Stock', timerMin: 10 },
+              { stepNo: 3, name: 'Inject System Suitability BEH200 Standard & Triplicate Unknowns', timerMin: 45 },
+              { stepNo: 4, name: 'Integrate Monomer, HMW & LMW Peaks and Export CSV/ASM', timerMin: 20 }
+            ]
+          },
+          status: 'APPROVED_ACTIVE',
+          isDeleted: false
+        },
+        {
+          id: 'sop-spr-bind-002-v2',
+          protocolCode: 'SOP-SPR-BIND-002',
+          title: 'Biacore 8K+ Multi-Cycle Kinetics (Kd / ka / kd) for Anti-HER2 Constructs',
+          versionNumber: 2,
+          domainType: 'ANALYTICAL_QC',
+          biosafetyLevel: 'BSL_1',
+          ghsHazardCodes: ['GHS07'],
+          stepsSchemaJson: {
+            estimatedDurationMin: 120,
+            ppe: ['Nitrile Gloves', 'Lab Coat'],
+            steps: [
+              { stepNo: 1, name: 'Condition Series S Sensor Chip Protein A in HBS-EP+', timerMin: 15 },
+              { stepNo: 2, name: 'Prepare 2-Fold Serial Dilution of Recombinant HER2 ECD', timerMin: 25 },
+              { stepNo: 3, name: 'Run Multi-Cycle Association (180s) & Dissociation (600s)', timerMin: 65 },
+              { stepNo: 4, name: 'Verify Double-Referenced Sensograms & Publish Kd', timerMin: 15 }
+            ]
+          },
+          status: 'APPROVED_ACTIVE',
+          isDeleted: false
+        },
+        {
+          id: 'sop-cho-expr-004-v4',
+          protocolCode: 'SOP-CHO-EXPR-004',
+          title: 'ExpiCHO-S Transient Transfection & MabSelect PrismA Affinity Capture',
+          versionNumber: 4,
+          domainType: 'MOLECULAR_BIO',
+          biosafetyLevel: 'BSL_2',
+          ghsHazardCodes: ['GHS07', 'GHS08'],
+          stepsSchemaJson: {
+            estimatedDurationMin: 240,
+            ppe: ['BSL-2 Biosafety Cabinet', 'Double Nitrile Gloves', 'Lab Coat'],
+            steps: [
+              { stepNo: 1, name: 'Seed ExpiCHO-S Cells at 6.0 x 10^6 viable cells/mL', timerMin: 30 },
+              { stepNo: 2, name: 'Complex Plasmid DNA with ExpiFectamine CHO Reagent', timerMin: 20 },
+              { stepNo: 3, name: 'Harvest Supernatant Day 8 & Clarify via 0.22 um PES Filter', timerMin: 40 },
+              { stepNo: 4, name: 'Elute from MabSelect PrismA & Buffer Exchange', timerMin: 150 }
+            ]
+          },
+          status: 'APPROVED_ACTIVE',
+          isDeleted: false
+        },
+        {
+          id: 'sop-syn-amide-001-v1',
+          protocolCode: 'SOP-SYN-AMIDE-001',
+          title: 'HATU-Mediated Amide Coupling & Flash Chromatography for BTK Inhibitors',
+          versionNumber: 1,
+          domainType: 'SYNTHETIC_CHEM',
+          biosafetyLevel: 'CHEM_FUME_HOOD',
+          ghsHazardCodes: ['GHS02', 'GHS06', 'GHS08'],
+          stepsSchemaJson: {
+            estimatedDurationMin: 310,
+            ppe: ['Certified Chemical Fume Hood', 'Flame-Resistant Lab Coat', 'Viton/Nitrile Gloves'],
+            steps: [
+              { stepNo: 1, name: 'Charge Carboxylic Acid Core & HATU in Anhydrous DMF', timerMin: 30 },
+              { stepNo: 2, name: 'Add DIPEA and Aminopyrimidine Partner Dropwise', timerMin: 180 },
+              { stepNo: 3, name: 'Aqueous EtOAc Workup & CombiFlash Silica Purification', timerMin: 100 }
+            ]
+          },
+          status: 'APPROVED_ACTIVE',
+          isDeleted: false
+        },
+        {
+          id: 'sop-form-plga-002-v2',
+          protocolCode: 'SOP-FORM-PLGA-002',
+          title: 'Double-Emulsion W/O/W PLGA Microsphere Encapsulation & Lyophilization',
+          versionNumber: 2,
+          domainType: 'FORMULATION',
+          biosafetyLevel: 'BSL_1',
+          ghsHazardCodes: ['GHS02', 'GHS07'],
+          stepsSchemaJson: {
+            estimatedDurationMin: 360,
+            ppe: ['Chemical Fume Hood', 'Nitrile Gloves', 'Lab Coat'],
+            steps: [
+              { stepNo: 1, name: 'Dissolve PEG-b-PLGA in Dichloromethane (15% w/v)', timerMin: 45 },
+              { stepNo: 2, name: 'Primary Sonication & High-Shear PVA Secondary Emulsification', timerMin: 90 },
+              { stepNo: 3, name: 'Solvent Evaporation, Tangential Wash & 48h Lyophilization', timerMin: 225 }
+            ]
+          },
+          status: 'DRAFT',
+          isDeleted: false
+        }
+      ];
+
+      const PREVIEW_ENTITIES = [
+        { id: 'reg-plas-0088', registryId: 'REG-PLAS-0088', name: 'pCDNA3.4-HER2-VH-VL-Master', entityClass: 'PLASMID_DNA', isDeleted: false },
+        { id: 'reg-cell-00112', registryId: 'REG-CELL-00112', name: 'CHO-K1-GS-HER2-Clone4B', entityClass: 'CELL_LINE', isDeleted: false },
+        { id: 'reg-prot-00419', registryId: 'REG-PROT-00419', name: 'mAb-HER2-v4 (Lead Humanized IgG1)', entityClass: 'PROTEIN_ANTIBODY', isDeleted: false },
+        { id: 'reg-prot-00420', registryId: 'REG-PROT-00420', name: 'mAb-HER2-v5 (Fc-Silent N297A)', entityClass: 'PROTEIN_ANTIBODY', isDeleted: false },
+        { id: 'reg-prot-00421', registryId: 'REG-PROT-00421', name: 'mAb-HER2-v6 (Affinity-Tuned Y102F)', entityClass: 'PROTEIN_ANTIBODY', isDeleted: false },
+        { id: 'reg-olig-00305', registryId: 'REG-OLIG-00305', name: 'sgRNA-PCSK9-ABE8e-Exon4', entityClass: 'OLIGO_CRISPR', isDeleted: false },
+        { id: 'reg-chem-01908', registryId: 'REG-CHEM-01908', name: 'RPD-4022 (BTK Kinase Inhibitor)', entityClass: 'SMALL_MOLECULE', isDeleted: false },
+        { id: 'reg-poly-00074', registryId: 'REG-POLY-00074', name: 'PEG-b-PLGA-75-25-Triblock', entityClass: 'POLYMER_MATERIAL', isDeleted: false },
+        { id: 'reg-form-00210', registryId: 'REG-FORM-00210', name: 'DepotGel-PLGA-28d Formulation', entityClass: 'FORMULATION_RECIPE', isDeleted: false }
+      ];
+
+      const PREVIEW_SIGNATURES = [
+        {
+          id: 'sig-2026-0001',
+          signatureNumber: 'SIG-2026-0001',
+          signatureRole: 'AUTHOR_SUBMIT',
+          meaningStatement: 'I attest that I conducted this experiment and recorded all raw observations, sample draws, and analytical files contemporaneously.',
+          reasonForChange: null,
+          signedByUserNameSnapshot: 'Dr. Elena Rostova (Senior Analytical Scientist)',
+          signedAt: '2026-12-11T15:20:00Z',
+          entryDigestAtSignSha256: '8f4b2e19c7a05d63e41b8a9c2f07d5e31a6b4c8f92e05d71a3b6c8e4f91d20a7',
+          elnEntryId: 'eln-2026-1104',
+          status: 'VERIFIED_IMMUTABLE',
+          isDeleted: false
+        },
+        {
+          id: 'sig-2026-0002',
+          signatureNumber: 'SIG-2026-0002',
+          signatureRole: 'PEER_IP_WITNESS',
+          meaningStatement: 'I have independently reviewed the experimental procedure, raw SEC-UPLC/SPR files, and conclusions as an impartial technical witness for patent priority.',
+          reasonForChange: null,
+          signedByUserNameSnapshot: 'Dr. Aris Thorne (Principal Scientist)',
+          signedAt: '2026-12-11T16:12:00Z',
+          entryDigestAtSignSha256: '8f4b2e19c7a05d63e41b8a9c2f07d5e31a6b4c8f92e05d71a3b6c8e4f91d20a7',
+          elnEntryId: 'eln-2026-1104',
+          status: 'VERIFIED_IMMUTABLE',
+          isDeleted: false
+        },
+        {
+          id: 'sig-2026-0003',
+          signatureNumber: 'SIG-2026-0003',
+          signatureRole: 'QA_GXP_APPROVER',
+          meaningStatement: 'Approved per FDA 21 CFR Part 11 & GLP guidelines; instrument calibration status (AST-HPLC-02, AST-SPR-01) and SHA-256 raw file integrity verified.',
+          reasonForChange: null,
+          signedByUserNameSnapshot: 'Amira Al-Mansoor (QA / GxP Compliance Officer)',
+          signedAt: '2026-12-11T16:45:00Z',
+          entryDigestAtSignSha256: '8f4b2e19c7a05d63e41b8a9c2f07d5e31a6b4c8f92e05d71a3b6c8e4f91d20a7',
+          elnEntryId: 'eln-2026-1104',
+          status: 'VERIFIED_IMMUTABLE',
+          isDeleted: false
+        },
+        {
+          id: 'sig-2026-0004',
+          signatureNumber: 'SIG-2026-0004',
+          signatureRole: 'ADDENDUM_AUTHOR',
+          meaningStatement: 'Signed post-lock scientific addendum attached to locked record ELN-2026-1104 per 21 CFR 11.10(e).',
+          reasonForChange: 'Appended secondary column lot serial #WTR-88412C per QA pre-IND inspection request.',
+          signedByUserNameSnapshot: 'Dr. Elena Rostova (Senior Analytical Scientist)',
+          signedAt: '2026-12-11T18:22:00Z',
+          entryDigestAtSignSha256: '8f4b2e19c7a05d63e41b8a9c2f07d5e31a6b4c8f92e05d71a3b6c8e4f91d20a7',
+          elnEntryId: 'eln-2026-1104',
+          status: 'VERIFIED_IMMUTABLE',
+          isDeleted: false
+        },
+        {
+          id: 'sig-2026-0005',
+          signatureNumber: 'SIG-2026-0005',
+          signatureRole: 'AUTHOR_SUBMIT',
+          meaningStatement: 'I attest that transient transfection and Protein-A capture results for mAb-HER2-v5 are complete and ready for independent IP witnessing.',
+          reasonForChange: null,
+          signedByUserNameSnapshot: 'Dr. Maya Patel (Protein Engineering Lead)',
+          signedAt: '2026-12-11T15:40:00Z',
+          entryDigestAtSignSha256: 'pending-witness-lock-pre-digest-1105',
+          elnEntryId: 'eln-2026-1105',
+          status: 'AWAITING_COUNTERSIGN',
+          isDeleted: false
+        },
+        {
+          id: 'sig-2026-0006',
+          signatureNumber: 'SIG-2026-0006',
+          signatureRole: 'AUTHOR_SUBMIT',
+          meaningStatement: 'I attest that the PLGA microsphere encapsulation and 28-day dissolution study was executed per SOP-FORM-PLGA-002.',
+          reasonForChange: null,
+          signedByUserNameSnapshot: 'Dr. Sophia Laurent (VP R&D Formulation)',
+          signedAt: '2026-12-03T16:10:00Z',
+          entryDigestAtSignSha256: '4d9a7c2e1f60b853e29a4c7f1b08d6e3a59c2f7b04e18d63a9c5f2b70e14d8a6',
+          elnEntryId: 'eln-2026-1108',
+          status: 'VERIFIED_IMMUTABLE',
+          isDeleted: false
+        },
+        {
+          id: 'sig-2026-0007',
+          signatureNumber: 'SIG-2026-0007',
+          signatureRole: 'PEER_IP_WITNESS',
+          meaningStatement: 'Witnessed and locked for PLM/BOM tech-transfer graduation of DepotGel-PLGA-28d (REG-FORM-00210 -> REV-PLGA-HYD-A).',
+          reasonForChange: null,
+          signedByUserNameSnapshot: 'Dr. Aris Thorne (Principal Scientist)',
+          signedAt: '2026-12-03T17:30:00Z',
+          entryDigestAtSignSha256: '4d9a7c2e1f60b853e29a4c7f1b08d6e3a59c2f7b04e18d63a9c5f2b70e14d8a6',
+          elnEntryId: 'eln-2026-1108',
+          status: 'VERIFIED_IMMUTABLE',
+          isDeleted: false
+        }
+      ];
+
+      const PREVIEW_ENTRIES = [
+        {
+          id: 'eln-2026-1104',
+          entryNumber: 'ELN-2026-1104',
+          title: 'GLP SEC-UPLC Purity & Biacore SPR Kinetics for mAb-HER2-v4 Lead Batch',
+          confidentialityTier: 'STANDARD_RD',
+          regulatedMode: 'GLP_GXP_21CFR11',
+          hypothesisAndNotesMd: 'Verify monomer purity (>= 98.0%) and HER2 ECD binding affinity (Kd < 2.50 nM) of @REG-PROT-00419 using calibrated AST-HPLC-02 & AST-SPR-01. Aliquot @SMP-2026-8801 yielded 99.15% monomer and Kd = 1.85 nM.',
+          stoichiometryTableJson: { actualRecoveryPct: 99.15 },
+          protocolDeviationsJson: { hasDeviations: false, items: [] },
+          referencedEntityIds: ['reg-prot-00419', 'reg-plas-0088'],
+          consumedSampleJson: { draws: [{ barcode: 'SMP-2026-8801', drawnQty: 50, unit: 'UL', freezeThawAfter: 1 }] },
+          contentSha256Digest: '8f4b2e19c7a05d63e41b8a9c2f07d5e31a6b4c8f92e05d71a3b6c8e4f91d20a7',
+          addendaJson: {
+            entries: [
+              {
+                addendumNo: 1,
+                signedAt: '2026-12-11T18:22:00Z',
+                authorName: 'Dr. Elena Rostova',
+                reasonForChange: 'Appended secondary column lot serial #WTR-88412C per QA pre-IND inspection request.',
+                note: 'Waters ACQUITY Premier Protein SEC 250A column serial confirmed as WTR-88412C (injection count 42/500).'
+              }
+            ]
+          },
+          studyProjectId: 'prj-onco-2026',
+          protocolId: 'sop-sec-hplc-003-v3',
+          authorName: 'Dr. Elena Rostova',
+          witnessWorkItemId: 'WI-PART11-1104',
+          status: 'WITNESSED_LOCKED',
+          lockedAt: '2026-12-11T16:45:00Z',
+          version: 4,
+          updatedAt: '2026-12-11T18:22:00Z',
+          isDeleted: false
+        },
+        {
+          id: 'eln-2026-1105',
+          entryNumber: 'ELN-2026-1105',
+          title: 'Transient ExpiCHO Expression & Protein-A Capture of mAb-HER2-v5 Fc-Silent',
+          confidentialityTier: 'STANDARD_RD',
+          regulatedMode: 'PATENT_WITNESSED',
+          hypothesisAndNotesMd: 'Express and purify Fc-silent N297A variant @REG-PROT-00420 from parental plasmid @REG-PLAS-0088 in ExpiCHO-S. Day 8 harvest titer reached 1.64 g/L; Kd = 4.12 nM, monomer purity 97.40%.',
+          stoichiometryTableJson: { actualRecoveryPct: 88.4 },
+          protocolDeviationsJson: {
+            hasDeviations: true,
+            items: [{ stepNo: 3, severity: 'MINOR', description: 'Harvest performed at Day 8.5 (+12h) due to weekend incubator schedule.' }]
+          },
+          referencedEntityIds: ['reg-prot-00420', 'reg-plas-0088', 'reg-cell-00112'],
+          consumedSampleJson: { draws: [{ barcode: 'SMP-2026-8806', drawnQty: 27.5, unit: 'UL', freezeThawAfter: 2 }] },
+          contentSha256Digest: null,
+          addendaJson: { entries: [] },
+          studyProjectId: 'prj-onco-2026',
+          protocolId: 'sop-cho-expr-004-v4',
+          authorName: 'Dr. Maya Patel',
+          witnessWorkItemId: 'WI-PART11-1105',
+          status: 'AWAITING_WITNESS',
+          lockedAt: null,
+          version: 2,
+          updatedAt: '2026-12-11T15:40:00Z',
+          isDeleted: false
+        },
+        {
+          id: 'eln-2026-1106',
+          entryNumber: 'ELN-2026-1106',
+          title: 'HATU Amide Coupling Scale-Up & SAR Profiling of BTK Lead RPD-4022',
+          confidentialityTier: 'STEALTH_RESTRICTED',
+          regulatedMode: 'GLP_GXP_21CFR11',
+          hypothesisAndNotesMd: 'Synthesize 5.0 mmol batch of stealth reversible BTK inhibitor @REG-CHEM-01908 (RPD-4022) via HATU coupling and dispense 10 mM DMSO master plate @PLT-2026-9601. Isolated yield 81.83%, BTK IC50 = 3.20 nM.',
+          stoichiometryTableJson: { actualRecoveryPct: 81.83 },
+          protocolDeviationsJson: { hasDeviations: false, items: [] },
+          referencedEntityIds: ['reg-chem-01908'],
+          consumedSampleJson: { draws: [{ barcode: 'PLT-2026-9601', drawnQty: 24.0, unit: 'UL', freezeThawAfter: 1 }] },
+          contentSha256Digest: null,
+          addendaJson: { entries: [] },
+          studyProjectId: 'prj-kinase-2026',
+          protocolId: 'sop-syn-amide-001-v1',
+          authorName: 'Dr. Noah Kowalski',
+          witnessWorkItemId: 'WI-PART11-1106',
+          status: 'AWAITING_WITNESS',
+          lockedAt: null,
+          version: 2,
+          updatedAt: '2026-12-11T16:10:00Z',
+          isDeleted: false
+        },
+        {
+          id: 'eln-2026-1107',
+          entryNumber: 'ELN-2026-1107',
+          title: 'sgRNA-PCSK9-ABE8e Base-Editing Potency Screen in Primary Hepatocytes',
+          confidentialityTier: 'STEALTH_RESTRICTED',
+          regulatedMode: 'PATENT_WITNESSED',
+          hypothesisAndNotesMd: 'Quantify on-target A->G base-editing efficiency of stealth guide @REG-OLIG-00305 co-formulated with ABE8e mRNA in primary human hepatocytes via QuantStudio 7 Pro qPCR. Consumed @SMP-2026-8808.',
+          stoichiometryTableJson: { actualRecoveryPct: 78.4 },
+          protocolDeviationsJson: { hasDeviations: false, items: [] },
+          referencedEntityIds: ['reg-olig-00305'],
+          consumedSampleJson: { draws: [{ barcode: 'SMP-2026-8808', drawnQty: 45.0, unit: 'UL', freezeThawAfter: 3 }] },
+          contentSha256Digest: null,
+          addendaJson: { entries: [] },
+          studyProjectId: 'prj-crispr-2026',
+          protocolId: 'sop-cho-expr-004-v4',
+          authorName: 'Dr. Maya Patel',
+          witnessWorkItemId: null,
+          status: 'IN_PROGRESS',
+          lockedAt: null,
+          version: 1,
+          updatedAt: '2026-12-12T09:15:00Z',
+          isDeleted: false
+        },
+        {
+          id: 'eln-2026-1108',
+          entryNumber: 'ELN-2026-1108',
+          title: 'Double-Emulsion PLGA Microsphere Encapsulation & 28-Day Release Profile',
+          confidentialityTier: 'STANDARD_RD',
+          regulatedMode: 'GLP_GXP_21CFR11',
+          hypothesisAndNotesMd: 'Validate pilot formulation @REG-FORM-00210 using triblock copolymer @REG-POLY-00074 for 28-day zero-order in-vitro dissolution release prior to PLM graduation (REV-PLGA-HYD-A, BOM-PLGA-HYD-001).',
+          stoichiometryTableJson: { actualRecoveryPct: 94.6 },
+          protocolDeviationsJson: { hasDeviations: false, items: [] },
+          referencedEntityIds: ['reg-form-00210', 'reg-poly-00074'],
+          consumedSampleJson: { draws: [] },
+          contentSha256Digest: '4d9a7c2e1f60b853e29a4c7f1b08d6e3a59c2f7b04e18d63a9c5f2b70e14d8a6',
+          addendaJson: { entries: [] },
+          studyProjectId: 'prj-poly-2026',
+          protocolId: 'sop-form-plga-002-v2',
+          authorName: 'Dr. Sophia Laurent',
+          witnessWorkItemId: 'WI-PART11-1108',
+          status: 'WITNESSED_LOCKED',
+          lockedAt: '2026-12-03T17:30:00Z',
+          version: 3,
+          updatedAt: '2026-12-03T17:30:00Z',
+          isDeleted: false
+        },
+        {
+          id: 'eln-2026-1109',
+          entryNumber: 'ELN-2026-1109',
+          title: 'mAb-HER2-v6 Affinity-Tuned Thermal Stress & SEC Purity Audit',
+          confidentialityTier: 'STANDARD_RD',
+          regulatedMode: 'GLP_GXP_21CFR11',
+          hypothesisAndNotesMd: 'REJECTED FOR REVISION: Source vial @SMP-2026-8805 exceeded maxAllowedFreezeThaw (4/3, EXPIRED_QUARANTINE) causing 8.80% HMW aggregation; assay ASR-2026-0604 queued on uncalibrated AST-HPLC-01.',
+          stoichiometryTableJson: { actualRecoveryPct: 91.2 },
+          protocolDeviationsJson: {
+            hasDeviations: true,
+            items: [{ stepNo: 2, severity: 'CRITICAL', description: 'Used quarantined cryovial SMP-2026-8805 (4/3 FT) and queued on uncalibrated AST-HPLC-01.' }]
+          },
+          referencedEntityIds: ['reg-prot-00421'],
+          consumedSampleJson: { draws: [{ barcode: 'SMP-2026-8805', drawnQty: 60.0, unit: 'UL', freezeThawAfter: 4 }] },
+          contentSha256Digest: null,
+          addendaJson: { entries: [] },
+          studyProjectId: 'prj-onco-2026',
+          protocolId: 'sop-sec-hplc-003-v3',
+          authorName: 'Dr. Elena Rostova',
+          witnessWorkItemId: 'WI-PART11-1109',
+          status: 'REJECTED_NEEDS_REVISION',
+          lockedAt: null,
+          version: 2,
+          updatedAt: '2026-12-11T13:15:00Z',
+          isDeleted: false
+        },
+        {
+          id: 'eln-2026-1110',
+          entryNumber: 'ELN-2026-1110',
+          title: 'Exploratory Formulation Buffer Screen (Histidine vs. Acetate pH 5.5–6.5)',
+          confidentialityTier: 'STANDARD_RD',
+          regulatedMode: 'EXPLORATORY_NON_GXP',
+          hypothesisAndNotesMd: 'Compare thermal unfolding (Tm1) of @REG-PROT-00419 and @REG-PROT-00420 across 6 histidine/acetate buffers containing 240 mM sucrose. Aliquot @SMP-2026-8803 received by Core Analytical (ASR-2026-0608).',
+          stoichiometryTableJson: { actualRecoveryPct: null },
+          protocolDeviationsJson: { hasDeviations: false, items: [] },
+          referencedEntityIds: ['reg-prot-00419', 'reg-prot-00420'],
+          consumedSampleJson: { draws: [{ barcode: 'SMP-2026-8803', drawnQty: 25.0, unit: 'UL', freezeThawAfter: 2 }] },
+          contentSha256Digest: null,
+          addendaJson: { entries: [] },
+          studyProjectId: 'prj-onco-2026',
+          protocolId: 'sop-spr-bind-002-v2',
+          authorName: 'Liam Chen',
+          witnessWorkItemId: null,
+          status: 'IN_PROGRESS',
+          lockedAt: null,
+          version: 1,
+          updatedAt: '2026-12-12T08:45:00Z',
+          isDeleted: false
+        }
+      ];
+
+      /* ---------------- State ---------------- */
+      const state = {
+        entries: [],
+        projects: [],
+        protocols: [],
+        entities: [],
+        signatures: [],
+        isLiveHost: false,
+        viewMode: 'table',
+        stealthAuthorized: true,
+        pendingDeleteId: null,
+        filters: {
+          search: '',
+          status: 'ALL',
+          studyId: 'ALL',
+          regulatedMode: 'ALL',
+          confidentiality: 'ALL',
+          sort: 'UPDATED_DESC'
+        }
+      };
+
+      /* ---------------- Helpers ---------------- */
+      function esc(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function toast(message, type) {
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          window.rapiderApi.showNotification({ type: type || 'info', message });
+          return;
+        }
+        const stack = document.getElementById('toastStack');
+        if (!stack) return;
+        const el = document.createElement('div');
+        el.className = 'toast-item';
+        const dotColor = type === 'success' ? '#2dd49a' : type === 'error' ? '#ff6b7d' : type === 'warning' ? '#f5b041' : '#a799ff';
+        el.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${dotColor};flex-shrink:0;"></span><span>${esc(message)}</span>`;
+        stack.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+      window.toast = toast;
+
+      function clearSwrCache() {
+        try {
+          Object.keys(sessionStorage).forEach((k) => {
+            if (k.startsWith('swr_find_') || k.startsWith('swr_count_')) {
+              sessionStorage.removeItem(k);
+            }
+          });
+        } catch (_) {}
+      }
+
+      function saveFilterState() {
+        try {
+          sessionStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(state.filters));
+        } catch (_) {}
+      }
+
+      function restoreFilterState() {
+        try {
+          const raw = sessionStorage.getItem(FILTER_STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.filters = Object.assign({}, state.filters, parsed);
+          }
+        } catch (_) {}
+      }
+
+      function navigateRoute(route, entityId, querySuffix) {
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          if (entityId) {
+            window.rapiderApi.navigate([route, entityId]);
+          } else {
+            window.rapiderApi.navigate(route);
+          }
+          return;
+        }
+        let hash = '#/' + route;
+        if (entityId) hash += '/' + encodeURIComponent(entityId);
+        if (querySuffix) hash += querySuffix;
+        window.location.hash = hash;
+      }
+
+      function initials(name) {
+        const parts = String(name || 'RS').replace(/^Dr\.\s*/i, '').trim().split(/\s+/);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      function formatDateTime(iso) {
+        if (!iso) return '—';
+        try {
+          const d = new Date(iso);
+          if (Number.isNaN(d.getTime())) return String(iso);
+          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
+            ' · ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) + ' UTC';
+        } catch (_) {
+          return String(iso);
+        }
+      }
+
+      function statusMeta(status) {
+        switch (status) {
+          case 'WITNESSED_LOCKED':
+            return { label: 'Witnessed & Locked', cls: 'tag-success', prio: 4 };
+          case 'AWAITING_WITNESS':
+            return { label: 'Awaiting Witness', cls: 'tag-warning', prio: 2 };
+          case 'REJECTED_NEEDS_REVISION':
+            return { label: 'Rejected · Revision', cls: 'tag-danger', prio: 1 };
+          default:
+            return { label: 'In Progress', cls: 'tag-info', prio: 3 };
+        }
+      }
+
+      function modeMeta(mode) {
+        switch (mode) {
+          case 'GLP_GXP_21CFR11':
+            return { label: '21 CFR Part 11', sub: 'GLP / GxP', cls: 'tag-primary' };
+          case 'PATENT_WITNESSED':
+            return { label: 'Patent Witnessed', sub: 'IP Priority', cls: 'tag-info' };
+          default:
+            return { label: 'Exploratory', sub: 'Non-GxP', cls: 'tag-neutral' };
+        }
+      }
+
+      function getProjectMap() {
+        const m = new Map();
+        state.projects.forEach((p) => m.set(p.id, p));
+        return m;
+      }
+
+      function getProtocolMap() {
+        const m = new Map();
+        state.protocols.forEach((p) => m.set(p.id, p));
+        return m;
+      }
+
+      function getEntityMap() {
+        const m = new Map();
+        state.entities.forEach((e) => m.set(e.id, e));
+        return m;
+      }
+
+      function getVisiblePool() {
+        const active = state.entries.filter((e) => e && e.isDeleted !== true);
+        if (state.stealthAuthorized) return active;
+        return active.filter((e) => e.confidentialityTier !== 'STEALTH_RESTRICTED');
+      }
+
+      function getFilteredEntries() {
+        const projMap = getProjectMap();
+        const protoMap = getProtocolMap();
+        const entMap = getEntityMap();
+        const q = (state.filters.search || '').trim().toLowerCase();
+
+        let list = getVisiblePool().filter((entry) => {
+          if (state.filters.status !== 'ALL' && entry.status !== state.filters.status) return false;
+          if (state.filters.studyId !== 'ALL' && entry.studyProjectId !== state.filters.studyId) return false;
+          if (state.filters.regulatedMode !== 'ALL' && entry.regulatedMode !== state.filters.regulatedMode) return false;
+          if (state.filters.confidentiality !== 'ALL' && entry.confidentialityTier !== state.filters.confidentiality) return false;
+
+          if (q) {
+            const proj = projMap.get(entry.studyProjectId);
+            const proto = protoMap.get(entry.protocolId);
+            const entCodes = (entry.referencedEntityIds || [])
+              .map((eid) => entMap.get(eid))
+              .filter(Boolean)
+              .map((e) => `${e.registryId} ${e.name}`)
+              .join(' ');
+            const sampleCodes = ((entry.consumedSampleJson && entry.consumedSampleJson.draws) || [])
+              .map((d) => d.barcode || '')
+              .join(' ');
+            const hay = [
+              entry.entryNumber,
+              entry.title,
+              entry.authorName,
+              entry.hypothesisAndNotesMd,
+              entry.witnessWorkItemId,
+              proj ? `${proj.projectCode || ''} ${proj.name || ''}` : '',
+              proto ? `${proto.protocolCode || ''} ${proto.title || ''}` : '',
+              entCodes,
+              sampleCodes
+            ].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const sortMode = state.filters.sort || 'UPDATED_DESC';
+        list = list.slice().sort((a, b) => {
+          if (sortMode === 'ENTRY_ASC') return String(a.entryNumber || '').localeCompare(String(b.entryNumber || ''));
+          if (sortMode === 'ENTRY_DESC') return String(b.entryNumber || '').localeCompare(String(a.entryNumber || ''));
+          if (sortMode === 'STATUS_PRIO') {
+            return statusMeta(a.status).prio - statusMeta(b.status).prio;
+          }
+          return new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime();
+        });
+
+        return list;
+      }
+
+      /* ---------------- Data Hydration (SWR Live + Authentic Preview Fallback) ---------------- */
+      async function loadData() {
+        const hasApi = Boolean(window.rapiderApi && typeof window.rapiderApi.findSWR === 'function');
+        if (hasApi) {
+          try {
+            state.isLiveHost = true;
+            const [entries, projects, protocols, entities, signatures] = await Promise.all([
+              window.rapiderApi.findSWR('IndElnEntry', {}),
+              window.rapiderApi.findSWR('ApmProject', {}),
+              window.rapiderApi.findSWR('IndLabProtocol', {}),
+              window.rapiderApi.findSWR('IndResearchEntity', {}),
+              window.rapiderApi.findSWR('IndNotebookSignature', {})
+            ]);
+            state.entries = (Array.isArray(entries) ? entries : []).filter((r) => r && r.isDeleted !== true);
+            state.projects = (Array.isArray(projects) ? projects : []).filter((r) => r && r.isDeleted !== true);
+            state.protocols = (Array.isArray(protocols) ? protocols : []).filter((r) => r && r.isDeleted !== true);
+            state.entities = (Array.isArray(entities) ? entities : []).filter((r) => r && r.isDeleted !== true);
+            state.signatures = (Array.isArray(signatures) ? signatures : []).filter((r) => r && r.isDeleted !== true);
+          } catch (_) {
+            hydratePreview();
+          }
+        } else {
+          hydratePreview();
+        }
+        populateSelectOptions();
+        syncFilterControls();
+        renderAll();
+      }
+
+      function hydratePreview() {
+        state.isLiveHost = false;
+        state.entries = PREVIEW_ENTRIES.map((e) => JSON.parse(JSON.stringify(e)));
+        state.projects = PREVIEW_PROJECTS.map((p) => JSON.parse(JSON.stringify(p)));
+        state.protocols = PREVIEW_PROTOCOLS.map((p) => JSON.parse(JSON.stringify(p)));
+        state.entities = PREVIEW_ENTITIES.map((e) => JSON.parse(JSON.stringify(e)));
+        state.signatures = PREVIEW_SIGNATURES.map((s) => JSON.parse(JSON.stringify(s)));
+      }
+
+      function populateSelectOptions() {
+        const studyFilter = document.getElementById('studyFilter');
+        const expStudy = document.getElementById('expStudy');
+        const expProtocol = document.getElementById('expProtocol');
+        const expEntityChecks = document.getElementById('expEntityChecks');
+
+        studyFilter.innerHTML = '<option value="ALL">All R&amp;D Studies (' + state.projects.length + ')</option>' +
+          state.projects.map((p) => {
+            const label = p.projectCode ? `${p.projectCode} · ${String(p.name || '').replace(/^PRJ-[A-Z0-9-]+:\s*/, '')}` : p.name;
+            return `<option value="${esc(p.id)}">${esc(label)}</option>`;
+          }).join('');
+
+        expStudy.innerHTML = state.projects.map((p) => `<option value="${esc(p.id)}">${esc(p.name || p.projectCode)}</option>`).join('');
+
+        expProtocol.innerHTML = '<option value="">— Blank Structured Notebook (No SOP) —</option>' +
+          state.protocols.map((p) => {
+            const badge = p.status === 'APPROVED_ACTIVE' ? 'ACTIVE' : p.status;
+            return `<option value="${esc(p.id)}">${esc(p.protocolCode)} v${esc(p.versionNumber)} · ${esc(p.title)} [${esc(badge)}]</option>`;
+          }).join('');
+
+        expEntityChecks.innerHTML = state.entities.map((ent) => `
+          <label class="entity-check-pill">
+            <input type="checkbox" name="refEntities" value="${esc(ent.id)}" />
+            <span class="mono" style="font-weight:700;color:var(--primary);">${esc(ent.registryId)}</span>
+            <span style="color:var(--muted);">${esc(ent.name.split('(')[0].trim())}</span>
+          </label>
+        `).join('');
+      }
+
+      function syncFilterControls() {
+        document.getElementById('searchInput').value = state.filters.search || '';
+        document.getElementById('studyFilter').value = state.filters.studyId || 'ALL';
+        document.getElementById('regulatedModeFilter').value = state.filters.regulatedMode || 'ALL';
+        document.getElementById('confidentialityFilter').value = state.filters.confidentiality || 'ALL';
+        document.getElementById('sortSelect').value = state.filters.sort || 'UPDATED_DESC';
+      }
+
+      /* ---------------- Render Sections ---------------- */
+      function renderSummaryBand() {
+        const pool = getVisiblePool();
+        const total = pool.length;
+        const inProg = pool.filter((e) => e.status === 'IN_PROGRESS').length;
+        const awaiting = pool.filter((e) => e.status === 'AWAITING_WITNESS').length;
+        const locked = pool.filter((e) => e.status === 'WITNESSED_LOCKED').length;
+        const rejected = pool.filter((e) => e.status === 'REJECTED_NEEDS_REVISION').length;
+        const stealthCount = state.entries.filter((e) => e.isDeleted !== true && e.confidentialityTier === 'STEALTH_RESTRICTED').length;
+        const addendaTotal = pool.reduce((sum, e) => sum + ((e.addendaJson && Array.isArray(e.addendaJson.entries)) ? e.addendaJson.entries.length : 0), 0);
+
+        const pct = (n) => (total > 0 ? Math.max(n > 0 ? 8 : 0, Math.round((n / total) * 100)) : 0);
+
+        const band = document.getElementById('summaryBand');
+        band.innerHTML = `
+          <article class="hero-summary">
+            <div class="hero-summary-top">
+              <div>
+                <div class="hero-label">Notebook Compliance Ledger</div>
+                <div class="hero-figure-row">
+                  <span class="hero-figure">${total}</span>
+                  <span class="hero-caption">active entries · ${inProg} in progress</span>
+                </div>
+              </div>
+              <span class="hero-badge">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                21 CFR Part 11
+              </span>
+            </div>
+            <div>
+              <div class="lifecycle-bar" role="group" aria-label="Entry lifecycle distribution">
+                <button type="button" class="lifecycle-seg" data-filter-status="WITNESSED_LOCKED" title="Witnessed & Locked: ${locked}" style="width:${pct(locked)}%;background:#20c997;"></button>
+                <button type="button" class="lifecycle-seg" data-filter-status="AWAITING_WITNESS" title="Awaiting Witness: ${awaiting}" style="width:${pct(awaiting)}%;background:#f59f00;"></button>
+                <button type="button" class="lifecycle-seg" data-filter-status="IN_PROGRESS" title="In Progress: ${inProg}" style="width:${pct(inProg)}%;background:#38bdf8;"></button>
+                <button type="button" class="lifecycle-seg" data-filter-status="REJECTED_NEEDS_REVISION" title="Rejected Revision: ${rejected}" style="width:${pct(rejected)}%;background:#f06575;"></button>
+              </div>
+              <div class="lifecycle-legend" style="margin-top:8px;">
+                <button type="button" class="legend-chip" data-filter-status="WITNESSED_LOCKED"><span class="dot" style="background:#20c997;"></span>Locked (${locked})</button>
+                <button type="button" class="legend-chip" data-filter-status="AWAITING_WITNESS"><span class="dot" style="background:#f59f00;"></span>Awaiting (${awaiting})</button>
+                <button type="button" class="legend-chip" data-filter-status="IN_PROGRESS"><span class="dot" style="background:#38bdf8;"></span>In Progress (${inProg})</button>
+                <button type="button" class="legend-chip" data-filter-status="REJECTED_NEEDS_REVISION"><span class="dot" style="background:#f06575;"></span>Rejected (${rejected})</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="kpi-card clickable" data-filter-status="AWAITING_WITNESS">
+            <div class="kpi-head">
+              <span class="kpi-label">Awaiting Peer Witness</span>
+              <span class="kpi-icon" style="background:var(--warning-soft);color:var(--warning);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+              </span>
+            </div>
+            <div class="kpi-value-row">
+              <span class="metric-value warning">${awaiting}</span>
+              <span class="tag tag-warning">Home WorkItems</span>
+            </div>
+            <div class="kpi-foot">
+              <span>Witness ≠ Author enforced</span>
+              <span style="color:var(--primary);font-weight:600;">Filter →</span>
+            </div>
+          </article>
+
+          <article class="kpi-card clickable" data-filter-status="WITNESSED_LOCKED">
+            <div class="kpi-head">
+              <span class="kpi-label">Witnessed &amp; Locked</span>
+              <span class="kpi-icon" style="background:var(--success-soft);color:var(--success);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+              </span>
+            </div>
+            <div class="kpi-value-row">
+              <span class="metric-value success">${locked}</span>
+              <span class="tag tag-success">SHA-256 Sealed</span>
+            </div>
+            <div class="kpi-foot">
+              <span>${addendaTotal} signed post-lock addend${addendaTotal === 1 ? 'um' : 'a'}</span>
+              <span style="color:var(--primary);font-weight:600;">Filter →</span>
+            </div>
+          </article>
+
+          <article class="kpi-card clickable" data-filter-status="REJECTED_NEEDS_REVISION">
+            <div class="kpi-head">
+              <span class="kpi-label">Deviations &amp; Stealth ACL</span>
+              <span class="kpi-icon" style="background:var(--danger-soft);color:var(--danger);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"></path><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path></svg>
+              </span>
+            </div>
+            <div class="kpi-value-row">
+              <span class="metric-value danger">${rejected}</span>
+              <span class="tag tag-primary">${stealthCount} Stealth Pre-Patent</span>
+            </div>
+            <div class="kpi-foot">
+              <span>${rejected > 0 ? 'Revision required before re-sign' : 'Zero rejected notebooks'}</span>
+              <span style="color:var(--primary);font-weight:600;">Inspect →</span>
+            </div>
+          </article>
+        `;
+
+        band.querySelectorAll('[data-filter-status]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const targetStatus = el.getAttribute('data-filter-status');
+            state.filters.status = state.filters.status === targetStatus ? 'ALL' : targetStatus;
+            saveFilterState();
+            renderAll();
+          });
+        });
+      }
+
+      function renderStealthStrip() {
+        const stealthEntries = state.entries.filter((e) => e.isDeleted !== true && e.confidentialityTier === 'STEALTH_RESTRICTED');
+        const strip = document.getElementById('stealthStrip');
+        if (stealthEntries.length === 0) {
+          strip.style.display = 'none';
+          return;
+        }
+        strip.style.display = 'flex';
+        strip.className = 'stealth-strip' + (state.stealthAuthorized ? '' : ' blinded');
+        if (state.stealthAuthorized) {
+          strip.innerHTML = `
+            <div class="stealth-left">
+              <span class="tag tag-primary">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                ELN-020 STEALTH ACL
+              </span>
+              <span class="stealth-title">Pre-Patent Study Roster Active (${stealthEntries.length} restricted entries visible)</span>
+              <span class="stealth-desc">Programs <code class="mono">PRJ-CRISPR-2026</code> &amp; <code class="mono">PRJ-KINASE-2026</code> are encrypted and hidden from non-roster scientists.</span>
+            </div>
+            <button type="button" class="toggle-pill" id="btnToggleStealthAcl">
+              <span>Simulate Non-Roster Blinded View</span>
+            </button>
+          `;
+        } else {
+          strip.innerHTML = `
+            <div class="stealth-left">
+              <span class="tag tag-warning">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                BLINDED ACL ISOLATION
+              </span>
+              <span class="stealth-title">${stealthEntries.length} STEALTH_RESTRICTED entries hidden from search &amp; AI copilot</span>
+              <span class="stealth-desc">Outside named pre-patent study roster — titles, chemical structures, and sequences are masked per ELN-020.</span>
+            </div>
+            <button type="button" class="toggle-pill" id="btnToggleStealthAcl">
+              <span>Restore Authorized Roster View</span>
+            </button>
+          `;
+        }
+
+        const btn = document.getElementById('btnToggleStealthAcl');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            state.stealthAuthorized = !state.stealthAuthorized;
+            if (!state.stealthAuthorized && state.filters.confidentiality === 'STEALTH_RESTRICTED') {
+              state.filters.confidentiality = 'ALL';
+              syncFilterControls();
+            }
+            renderAll();
+            toast(
+              state.stealthAuthorized
+                ? 'Authorized Stealth Roster restored — pre-patent entries visible.'
+                : 'Blinded non-roster mode active — STEALTH_RESTRICTED entries isolated.',
+              'info'
+            );
+          });
+        }
+      }
+
+      function renderStatusChips() {
+        const pool = getVisiblePool();
+        const counts = {
+          ALL: pool.length,
+          IN_PROGRESS: pool.filter((e) => e.status === 'IN_PROGRESS').length,
+          AWAITING_WITNESS: pool.filter((e) => e.status === 'AWAITING_WITNESS').length,
+          REJECTED_NEEDS_REVISION: pool.filter((e) => e.status === 'REJECTED_NEEDS_REVISION').length,
+          WITNESSED_LOCKED: pool.filter((e) => e.status === 'WITNESSED_LOCKED').length
+        };
+
+        const chips = [
+          { key: 'ALL', label: 'All Entries' },
+          { key: 'IN_PROGRESS', label: 'In Progress' },
+          { key: 'AWAITING_WITNESS', label: 'Awaiting Witness' },
+          { key: 'REJECTED_NEEDS_REVISION', label: 'Rejected Revision' },
+          { key: 'WITNESSED_LOCKED', label: 'Witnessed & Locked' }
+        ];
+
+        const bar = document.getElementById('statusChipBar');
+        bar.innerHTML = chips.map((c) => {
+          const active = state.filters.status === c.key;
+          return `
+            <button type="button" class="status-chip ${active ? 'active' : ''}" data-status-chip="${c.key}" role="tab" aria-selected="${active ? 'true' : 'false'}">
+              <span>${c.label}</span>
+              <span class="chip-count">${counts[c.key]}</span>
+            </button>
+          `;
+        }).join('');
+
+        bar.querySelectorAll('[data-status-chip]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.filters.status = btn.getAttribute('data-status-chip');
+            saveFilterState();
+            renderAll();
+          });
+        });
+      }
+
+      function renderActiveFilterTagsBar() {
+        const bar = document.getElementById('activeFilterTagsBar');
+        const projMap = getProjectMap();
+        const chips = [];
+
+        if (state.filters.search && state.filters.search.trim()) {
+          chips.push({ key: 'search', label: 'Search', value: '"' + state.filters.search.trim() + '"' });
+        }
+        if (state.filters.status !== 'ALL') {
+          chips.push({ key: 'status', label: 'Status', value: statusMeta(state.filters.status).label });
+        }
+        if (state.filters.studyId !== 'ALL') {
+          const p = projMap.get(state.filters.studyId);
+          chips.push({ key: 'studyId', label: 'Study', value: p ? (p.projectCode || p.name) : state.filters.studyId });
+        }
+        if (state.filters.regulatedMode !== 'ALL') {
+          chips.push({ key: 'regulatedMode', label: 'Mode', value: modeMeta(state.filters.regulatedMode).label });
+        }
+        if (state.filters.confidentiality !== 'ALL') {
+          chips.push({
+            key: 'confidentiality',
+            label: 'Confidentiality',
+            value: state.filters.confidentiality === 'STEALTH_RESTRICTED' ? 'Stealth Restricted' : 'Standard R&D'
+          });
+        }
+
+        if (chips.length === 0) {
+          bar.classList.remove('visible');
+          bar.innerHTML = '';
+          return;
+        }
+
+        bar.classList.add('visible');
+        bar.innerHTML = `
+          <span class="active-filter-label">Active Filters</span>
+          ${chips.map((c) => `
+            <span class="filter-chip">
+              <span>${esc(c.label)}: <strong>${esc(c.value)}</strong></span>
+              <button type="button" class="filter-chip-remove" data-remove-filter="${esc(c.key)}" aria-label="Remove ${esc(c.label)} filter">&times;</button>
+            </span>
+          `).join('')}
+          <button type="button" class="btn ghost sm" id="btnClearAllFilters">Clear all</button>
+        `;
+
+        bar.querySelectorAll('[data-remove-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const k = btn.getAttribute('data-remove-filter');
+            state.filters[k] = k === 'search' ? '' : 'ALL';
+            saveFilterState();
+            syncFilterControls();
+            renderAll();
+          });
+        });
+
+        const clearBtn = document.getElementById('btnClearAllFilters');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', window.clearAllFilters);
+        }
+      }
+
+      window.clearAllFilters = function clearAllFilters() {
+        state.filters = {
+          search: '',
+          status: 'ALL',
+          studyId: 'ALL',
+          regulatedMode: 'ALL',
+          confidentiality: 'ALL',
+          sort: state.filters.sort || 'UPDATED_DESC'
+        };
+        saveFilterState();
+        syncFilterControls();
+        renderAll();
+      };
+
+      function buildActionButtonsHtml(entry) {
+        const id = esc(entry.id);
+        if (entry.status === 'WITNESSED_LOCKED') {
+          return `
+            <div class="row-actions">
+              <button type="button" class="btn sm soft-success" data-action="add-addendum" data-id="${id}">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"></path></svg>
+                <span>Add Addendum</span>
+              </button>
+              <span class="lock-indicator" title="21 CFR Part 11 Locked — deletion permanently prohibited" aria-label="21 CFR Part 11 Locked">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+              </span>
+            </div>
+          `;
+        }
+        if (entry.status === 'AWAITING_WITNESS') {
+          return `
+            <div class="row-actions">
+              <button type="button" class="btn sm soft-warning" data-action="witness" data-id="${id}">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+                <span>Witness</span>
+              </button>
+              <button type="button" class="btn sm" data-action="edit" data-id="${id}">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+                <span>Edit</span>
+              </button>
+            </div>
+          `;
+        }
+        return `
+          <div class="row-actions">
+            <button type="button" class="btn sm" data-action="edit" data-id="${id}">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+              <span>Edit</span>
+            </button>
+            <button type="button" class="btn icon-only danger-outline" data-action="delete" data-id="${id}" title="Delete" aria-label="Delete">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path></svg>
+            </button>
+          </div>
+        `;
+      }
+
+      function renderLedgerViewport() {
+        const viewport = document.getElementById('ledgerViewport');
+        const filtered = getFilteredEntries();
+        const totalPool = getVisiblePool().length;
+        const projMap = getProjectMap();
+        const protoMap = getProtocolMap();
+        const entMap = getEntityMap();
+
+        document.getElementById('resultCountLabel').textContent =
+          `Showing ${filtered.length} of ${totalPool} notebook entr${totalPool === 1 ? 'y' : 'ies'}`;
+
+        if (totalPool === 0) {
+          viewport.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              </div>
+              <h3 class="empty-title">No Lab Notebook Entries Yet</h3>
+              <p class="empty-sub">Start a regulated 21 CFR Part 11 experiment from an approved SOP protocol or create a blank structured entry linked to an ApmProject study.</p>
+              <div class="empty-actions">
+                <button type="button" class="btn primary" id="btnEmptyCreate" style="color:#ffffff !important;">+ New Experiment</button>
+                <a href="#/protocols" class="btn" data-nav="protocols">Instantiate from Protocol Library</a>
+              </div>
+            </div>
+          `;
+          const emptyBtn = document.getElementById('btnEmptyCreate');
+          if (emptyBtn) emptyBtn.addEventListener('click', () => openExperimentModal(null));
+          return;
+        }
+
+        if (filtered.length === 0) {
+          viewport.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+              </div>
+              <h3 class="empty-title">No notebook entries match your filters</h3>
+              <p class="empty-sub">Adjust your search query, study project, regulated mode, or confidentiality filter to see matching experiments.</p>
+              <div class="empty-actions">
+                <button type="button" class="btn primary" id="btnEmptyReset" style="color:#ffffff !important;">Reset Filters</button>
+              </div>
+            </div>
+          `;
+          const resetBtn = document.getElementById('btnEmptyReset');
+          if (resetBtn) resetBtn.addEventListener('click', window.clearAllFilters);
+          return;
+        }
+
+        if (state.viewMode === 'cards') {
+          viewport.innerHTML = `
+            <div class="cards-grid">
+              ${filtered.map((entry) => {
+                const proj = projMap.get(entry.studyProjectId);
+                const proto = protoMap.get(entry.protocolId);
+                const st = statusMeta(entry.status);
+                const md = modeMeta(entry.regulatedMode);
+                const isStealth = entry.confidentialityTier === 'STEALTH_RESTRICTED';
+                const isRejected = entry.status === 'REJECTED_NEEDS_REVISION';
+                const devs = (entry.protocolDeviationsJson && entry.protocolDeviationsJson.items) || [];
+                const addenda = (entry.addendaJson && entry.addendaJson.entries) || [];
+                const refs = (entry.referencedEntityIds || []).map((eid) => entMap.get(eid)).filter(Boolean);
+                const detailHref = `#/eln-entry-detail/${encodeURIComponent(entry.id)}`;
+
+                return `
+                  <article class="entry-card ${isStealth ? 'stealth' : ''} ${isRejected ? 'rejected' : ''}">
+                    <div class="card-top">
+                      <div class="entry-code-row">
+                        <a href="${detailHref}" class="primary-id-link" data-open-entry="${esc(entry.id)}" data-record-code="${esc(entry.entryNumber)}">${esc(entry.entryNumber)}</a>
+                        ${isStealth ? '<span class="tag tag-primary">STEALTH</span>' : ''}
+                        <span class="tag ${md.cls}">${esc(md.label)}</span>
+                      </div>
+                      <span class="tag ${st.cls}">${esc(st.label)}</span>
+                    </div>
+
+                    <a href="${detailHref}" class="entry-title-link" data-open-entry="${esc(entry.id)}" style="margin-bottom:0;max-width:none;">${esc(entry.title)}</a>
+
+                    <p class="card-excerpt" style="margin:0;">${esc(String(entry.hypothesisAndNotesMd || '').replace(/##?\s*/g, '').replace(/\*\*/g, ''))}</p>
+
+                    <div class="entry-subchips">
+                      ${proj ? `<span class="tag tag-neutral mono">${esc(proj.projectCode || proj.name)}</span>` : ''}
+                      ${proto ? `<a href="#/protocols" class="sop-pill" data-nav="protocols" style="margin-top:0;">${esc(proto.protocolCode)} v${esc(proto.versionNumber)}</a>` : ''}
+                      ${refs.slice(0, 2).map((r) => `<a href="#/entity-detail/${encodeURIComponent(r.id)}" class="entity-ref-pill" data-open-entity="${esc(r.id)}">@${esc(r.registryId)}</a>`).join('')}
+                      ${devs.length > 0 ? `<span class="tag ${devs.some((d) => d.severity === 'CRITICAL') ? 'tag-danger' : 'tag-warning'}">${devs.length} Dev.</span>` : ''}
+                      ${addenda.length > 0 ? `<span class="tag tag-success">${addenda.length} Addendum</span>` : ''}
+                    </div>
+
+                    <div class="card-meta-row">
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="avatar" style="width:24px;height:24px;font-size:10px;">${esc(initials(entry.authorName))}</span>
+                        <span><strong style="color:var(--ink);">${esc(entry.authorName || 'Unassigned')}</strong> · ${esc(formatDateTime(entry.updatedAt))}</span>
+                      </div>
+                      ${buildActionButtonsHtml(entry)}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          viewport.innerHTML = `
+            <div class="table-wrap">
+              <table class="eln-table">
+                <thead>
+                  <tr>
+                    <th>Entry # &amp; Experiment</th>
+                    <th>Study (ApmProject) &amp; SOP</th>
+                    <th>Regulated Mode</th>
+                    <th>Author &amp; Updated</th>
+                    <th>Status &amp; SHA-256 Seal</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtered.map((entry) => {
+                    const proj = projMap.get(entry.studyProjectId);
+                    const proto = protoMap.get(entry.protocolId);
+                    const st = statusMeta(entry.status);
+                    const md = modeMeta(entry.regulatedMode);
+                    const isStealth = entry.confidentialityTier === 'STEALTH_RESTRICTED';
+                    const isRejected = entry.status === 'REJECTED_NEEDS_REVISION';
+                    const devs = (entry.protocolDeviationsJson && entry.protocolDeviationsJson.items) || [];
+                    const addenda = (entry.addendaJson && entry.addendaJson.entries) || [];
+                    const refs = (entry.referencedEntityIds || []).map((eid) => entMap.get(eid)).filter(Boolean);
+                    const recovery = entry.stoichiometryTableJson && entry.stoichiometryTableJson.actualRecoveryPct;
+                    const detailHref = `#/eln-entry-detail/${encodeURIComponent(entry.id)}`;
+                    const digestShort = entry.contentSha256Digest ? entry.contentSha256Digest.slice(0, 10) + '…' : '';
+
+                    return `
+                      <tr class="${isStealth ? 'row-stealth' : ''} ${isRejected ? 'row-rejected' : ''}">
+                        <td>
+                          <div class="entry-code-row">
+                            <a href="${detailHref}" class="primary-id-link" data-open-entry="${esc(entry.id)}" data-record-code="${esc(entry.entryNumber)}">${esc(entry.entryNumber)}</a>
+                            ${isStealth ? `
+                              <span class="tag tag-primary" title="STEALTH_RESTRICTED pre-patent access isolation (ELN-020)">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                                STEALTH
+                              </span>` : ''}
+                            ${devs.length > 0 ? `<span class="tag ${devs.some((d) => d.severity === 'CRITICAL') ? 'tag-danger' : 'tag-warning'}">${devs.some((d) => d.severity === 'CRITICAL') ? 'Critical Dev' : 'Minor Dev'}</span>` : ''}
+                            ${addenda.length > 0 ? `<span class="tag tag-success">${addenda.length} Addendum</span>` : ''}
+                          </div>
+                          <a href="${detailHref}" class="entry-title-link" data-open-entry="${esc(entry.id)}">${esc(entry.title)}</a>
+                          ${refs.length > 0 ? `
+                            <div class="entry-subchips">
+                              ${refs.slice(0, 3).map((r) => `<a href="#/entity-detail/${encodeURIComponent(r.id)}" class="entity-ref-pill" data-open-entity="${esc(r.id)}">@${esc(r.registryId)}</a>`).join('')}
+                            </div>` : ''}
+                        </td>
+
+                        <td>
+                          <div class="study-code">${esc(proj ? (proj.projectCode || 'STUDY') : 'Unassigned Study')}</div>
+                          <div class="study-name" title="${esc(proj ? proj.name : '')}">${esc(proj ? String(proj.name || '').replace(/^PRJ-[A-Z0-9-]+:\s*/, '') : '—')}</div>
+                          ${proto ? `
+                            <a href="#/protocols" class="sop-pill" data-nav="protocols" title="${esc(proto.title)}">
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect></svg>
+                              <span>${esc(proto.protocolCode)} v${esc(proto.versionNumber)}</span>
+                            </a>` : '<span style="font-size:11.5px;color:var(--muted);display:inline-block;margin-top:6px;">Blank Notebook</span>'}
+                        </td>
+
+                        <td>
+                          <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;">
+                            <span class="tag ${md.cls}">${esc(md.label)}</span>
+                            <span style="font-size:11.5px;color:var(--muted);">${esc(md.sub)} · v${esc(entry.version || 1)}</span>
+                          </div>
+                        </td>
+
+                        <td>
+                          <div class="author-cell">
+                            <span class="avatar" aria-hidden="true">${esc(initials(entry.authorName))}</span>
+                            <div>
+                              <div class="author-name">${esc(entry.authorName || 'Unassigned')}</div>
+                              <div class="author-time tabular">${esc(formatDateTime(entry.updatedAt))}</div>
+                              ${recovery !== null && recovery !== undefined ? `<div class="yield-mini">${Number(recovery).toFixed(2)}% rec.</div>` : ''}
+                            </div>
+                          </div>
+                        </td>
+
+                        <td>
+                          <div class="seal-stack">
+                            <span class="tag ${st.cls}">
+                              ${entry.status === 'WITNESSED_LOCKED'
+                                ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>'
+                                : ''}
+                              ${esc(st.label)}
+                            </span>
+                            ${entry.status === 'WITNESSED_LOCKED' && digestShort ? `
+                              <button type="button" class="digest-btn" data-action="inspect-seal" data-id="${esc(entry.id)}" title="Inspect 21 CFR Part 11 SHA-256 seal & signature chain">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+                                <span>SHA-256: ${esc(digestShort)}</span>
+                              </button>` : ''}
+                            ${entry.status === 'AWAITING_WITNESS' && entry.witnessWorkItemId ? `
+                              <span class="workitem-note">WorkItem: ${esc(entry.witnessWorkItemId)}</span>` : ''}
+                            ${entry.status === 'REJECTED_NEEDS_REVISION' ? `
+                              <span class="workitem-note" style="color:var(--danger);">Fix deviation &amp; resubmit</span>` : ''}
+                          </div>
+                        </td>
+
+                        <td>${buildActionButtonsHtml(entry)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        bindViewportEvents(viewport);
+      }
+
+      function bindViewportEvents(root) {
+        root.querySelectorAll('[data-open-entry]').forEach((a) => {
+          a.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            saveFilterState();
+            navigateRoute('eln-entry-detail', a.getAttribute('data-open-entry'));
+          });
+        });
+
+        root.querySelectorAll('[data-open-entity]').forEach((a) => {
+          a.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            saveFilterState();
+            navigateRoute('entity-detail', a.getAttribute('data-open-entity'));
+          });
+        });
+
+        root.querySelectorAll('[data-nav]').forEach((a) => {
+          a.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            navigateRoute(a.getAttribute('data-nav'));
+          });
+        });
+
+        root.querySelectorAll('[data-action="edit"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const entry = state.entries.find((e) => e.id === btn.getAttribute('data-id'));
+            if (entry) openExperimentModal(entry);
+          });
+        });
+
+        root.querySelectorAll('[data-action="delete"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const entry = state.entries.find((e) => e.id === btn.getAttribute('data-id'));
+            if (entry) openDeleteConfirm(entry);
+          });
+        });
+
+        root.querySelectorAll('[data-action="witness"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-id');
+            saveFilterState();
+            if (window.rapiderApi && typeof window.rapiderApi.showPageDrawer === 'function') {
+              window.rapiderApi.showPageDrawer({
+                route: 'witness-sign-drawer',
+                payload: { id },
+                title: 'Sign / Witness Entry (21 CFR Part 11)',
+                placement: 'right',
+                width: '540px'
+              });
+            } else {
+              navigateRoute('witness-sign-drawer', id);
+            }
+          });
+        });
+
+        root.querySelectorAll('[data-action="add-addendum"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const entry = state.entries.find((e) => e.id === btn.getAttribute('data-id'));
+            if (entry) openAddendumModal(entry);
+          });
+        });
+
+        root.querySelectorAll('[data-action="inspect-seal"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const entry = state.entries.find((e) => e.id === btn.getAttribute('data-id'));
+            if (entry) openSealDrawer(entry);
+          });
+        });
+      }
+
+      function renderAll() {
+        renderSummaryBand();
+        renderStealthStrip();
+        renderStatusChips();
+        renderActiveFilterTagsBar();
+        renderLedgerViewport();
+      }
+
+      /* ---------------- Modals & Drawers ---------------- */
+      function updateSopPreview(protocolId) {
+        const box = document.getElementById('sopPreviewContainer');
+        const proto = state.protocols.find((p) => p.id === protocolId);
+        if (!proto) {
+          box.style.display = 'none';
+          box.innerHTML = '';
+          return;
+        }
+        const steps = (proto.stepsSchemaJson && proto.stepsSchemaJson.steps) || [];
+        const dur = (proto.stepsSchemaJson && proto.stepsSchemaJson.estimatedDurationMin) || 60;
+        const hazards = (proto.ghsHazardCodes || []).join(', ') || 'None';
+        box.style.display = 'block';
+        box.innerHTML = `
+          <div class="sop-preview-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+              <strong class="mono" style="color:var(--primary);">${esc(proto.protocolCode)} v${esc(proto.versionNumber)}</strong>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <span class="tag tag-info">${esc(proto.biosafetyLevel || 'BSL_1')}</span>
+                <span class="tag tag-warning">GHS: ${esc(hazards)}</span>
+                <span class="tag tag-neutral">${steps.length} steps · ${dur} min</span>
+              </div>
+            </div>
+            <div style="color:var(--muted);">${steps.map((s) => `${s.stepNo}. ${esc(s.name)}`).join(' → ')}</div>
+          </div>
+        `;
+      }
+
+      function openExperimentModal(entry) {
+        const modal = document.getElementById('experimentModal');
+        const isEdit = Boolean(entry);
+        document.getElementById('expEditId').value = isEdit ? entry.id : '';
+        document.getElementById('expModalTitle').textContent = isEdit
+          ? `Edit Experiment · ${entry.entryNumber}`
+          : 'New Lab Notebook Experiment';
+        document.getElementById('expModalSub').textContent = isEdit
+          ? 'Modify draft or revision-requested observations before peer witnessing.'
+          : 'Instantiate from a versioned IndLabProtocol SOP or start a structured R&D notebook.';
+        document.getElementById('btnSaveExperiment').textContent = isEdit ? 'Save Changes' : 'Create Experiment';
+
+        document.getElementById('expTitle').value = isEdit ? (entry.title || '') : '';
+        document.getElementById('expStudy').value = isEdit
+          ? (entry.studyProjectId || (state.projects[0] && state.projects[0].id) || '')
+          : ((state.projects[0] && state.projects[0].id) || '');
+        document.getElementById('expProtocol').value = isEdit ? (entry.protocolId || '') : '';
+        document.getElementById('expRegulatedMode').value = isEdit ? (entry.regulatedMode || 'GLP_GXP_21CFR11') : 'GLP_GXP_21CFR11';
+        document.getElementById('expConfidentiality').value = isEdit ? (entry.confidentialityTier || 'STANDARD_RD') : 'STANDARD_RD';
+        document.getElementById('expAuthor').value = isEdit ? (entry.authorName || 'Dr. Elena Rostova') : 'Dr. Elena Rostova';
+        document.getElementById('expStatus').value = isEdit && entry.status === 'AWAITING_WITNESS' ? 'AWAITING_WITNESS' : 'IN_PROGRESS';
+        document.getElementById('expNotes').value = isEdit ? (entry.hypothesisAndNotesMd || '') : '';
+
+        const refSet = new Set(isEdit ? (entry.referencedEntityIds || []) : []);
+        document.querySelectorAll('input[name="refEntities"]').forEach((cb) => {
+          cb.checked = refSet.has(cb.value);
+        });
+
+        updateSopPreview(document.getElementById('expProtocol').value);
+        modal.classList.add('open');
+        document.getElementById('expTitle').focus();
+      }
+
+      function closeExperimentModal() {
+        document.getElementById('experimentModal').classList.remove('open');
+      }
+
+      async function handleSaveExperiment(ev) {
+        ev.preventDefault();
+        const saveBtn = document.getElementById('btnSaveExperiment');
+        const originalText = saveBtn.textContent;
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving…';
+
+        try {
+          const editId = document.getElementById('expEditId').value.trim();
+          const title = document.getElementById('expTitle').value.trim();
+          const studyProjectId = document.getElementById('expStudy').value;
+          const protocolId = document.getElementById('expProtocol').value || null;
+          const regulatedMode = document.getElementById('expRegulatedMode').value;
+          const confidentialityTier = document.getElementById('expConfidentiality').value;
+          const authorName = document.getElementById('expAuthor').value.trim() || 'Dr. Elena Rostova';
+          const status = document.getElementById('expStatus').value;
+          const hypothesisAndNotesMd = document.getElementById('expNotes').value.trim();
+          const referencedEntityIds = Array.from(document.querySelectorAll('input[name="refEntities"]:checked')).map((c) => c.value);
+
+          if (!title) {
+            toast('Experiment title is required.', 'warning');
+            return;
+          }
+
+          const nowIso = new Date().toISOString();
+
+          if (editId) {
+            const existing = state.entries.find((e) => e.id === editId);
+            if (!existing) return;
+            if (existing.status === 'WITNESSED_LOCKED') {
+              toast('21 CFR Part 11 violation: WITNESSED_LOCKED entries cannot be edited in place. Use Add Addendum.', 'error');
+              return;
+            }
+            const patch = {
+              title,
+              studyProjectId,
+              protocolId,
+              regulatedMode,
+              confidentialityTier,
+              authorName,
+              status,
+              hypothesisAndNotesMd,
+              referencedEntityIds,
+              version: (existing.version || 1) + 1,
+              updatedAt: nowIso
+            };
+            if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+              await window.rapiderApi.updateById('IndElnEntry', editId, patch);
+            }
+            Object.assign(existing, patch);
+            clearSwrCache();
+            closeExperimentModal();
+            renderAll();
+            toast(`Updated ${existing.entryNumber} successfully.`, 'success');
+          } else {
+            const nextSeq = 1111 + state.entries.length;
+            const entryNumber = `ELN-2026-${nextSeq}`;
+            const payload = {
+              entryNumber,
+              title,
+              studyProjectId,
+              protocolId,
+              regulatedMode,
+              confidentialityTier,
+              authorName,
+              status,
+              hypothesisAndNotesMd: hypothesisAndNotesMd || '## Objective\nStructured experiment initialized from Lab Notebook Entries ledger.',
+              stoichiometryTableJson: { rows: [], theoreticalYieldPct: 100, actualRecoveryPct: null },
+              protocolDeviationsJson: { hasDeviations: false, items: [] },
+              referencedEntityIds,
+              consumedSampleJson: { draws: [] },
+              contentSha256Digest: null,
+              addendaJson: { entries: [] },
+              witnessWorkItemId: status === 'AWAITING_WITNESS' ? `WI-PART11-${nextSeq}` : null,
+              lockedAt: null,
+              version: 1,
+              updatedAt: nowIso,
+              isDeleted: false
+            };
+
+            let created = null;
+            if (window.rapiderApi && typeof window.rapiderApi.create === 'function') {
+              created = await window.rapiderApi.create('IndElnEntry', payload);
+            }
+            const record = Object.assign({ id: (created && created.id) || ('eln-local-' + Date.now()) }, payload, created || {});
+            state.entries.unshift(record);
+            clearSwrCache();
+            closeExperimentModal();
+            renderAll();
+            toast(`Created ${record.entryNumber} (${record.status}).`, 'success');
+          }
+        } catch (err) {
+          toast('Unable to save experiment: ' + (err && err.message ? err.message : 'Unexpected error'), 'error');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = originalText;
+        }
+      }
+
+      /* ---------------- Signed Addendum Modal (21 CFR 11.10(e)) ---------------- */
+      function openAddendumModal(entry) {
+        document.getElementById('addendumEntryId').value = entry.id;
+        document.getElementById('addendumReason').value = '';
+        document.getElementById('addendumNote').value = '';
+        document.getElementById('addendumAttest').checked = false;
+        document.getElementById('addendumLockSummary').innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">
+            <strong class="mono" style="color:var(--primary);">${esc(entry.entryNumber)}</strong>
+            <span class="tag tag-success">WITNESSED_LOCKED</span>
+          </div>
+          <div style="font-weight:600;color:var(--ink);margin-bottom:4px;">${esc(entry.title)}</div>
+          <div class="mono" style="font-size:11px;color:var(--muted);">Locked Digest: ${esc((entry.contentSha256Digest || '').slice(0, 28))}…</div>
+        `;
+        document.getElementById('addendumModal').classList.add('open');
+        document.getElementById('addendumReason').focus();
+      }
+
+      function closeAddendumModal() {
+        document.getElementById('addendumModal').classList.remove('open');
+      }
+
+      async function handleAppendAddendum(ev) {
+        ev.preventDefault();
+        const btn = document.getElementById('btnSubmitAddendum');
+        const orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Signing…';
+
+        try {
+          const entryId = document.getElementById('addendumEntryId').value;
+          const reasonForChange = document.getElementById('addendumReason').value.trim();
+          const note = document.getElementById('addendumNote').value.trim();
+          const authorName = document.getElementById('addendumAuthor').value.trim() || 'Dr. Elena Rostova';
+
+          if (!reasonForChange || !note) {
+            toast('Both Reason for Change and Addendum Note are mandatory per 21 CFR 11.10(e).', 'warning');
+            return;
+          }
+
+          const entry = state.entries.find((e) => e.id === entryId);
+          if (!entry) return;
+
+          const existingAddenda = (entry.addendaJson && Array.isArray(entry.addendaJson.entries))
+            ? entry.addendaJson.entries.slice()
+            : [];
+          const nowIso = new Date().toISOString();
+          const newItem = {
+            addendumNo: existingAddenda.length + 1,
+            signedAt: nowIso,
+            authorName,
+            reasonForChange,
+            note
+          };
+          existingAddenda.push(newItem);
+
+          const patch = {
+            addendaJson: { entries: existingAddenda },
+            version: (entry.version || 1) + 1,
+            updatedAt: nowIso
+          };
+
+          if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+            await window.rapiderApi.updateById('IndElnEntry', entryId, patch);
+          }
+          Object.assign(entry, patch);
+
+          const sigRecord = {
+            id: 'sig-local-' + Date.now(),
+            signatureNumber: `SIG-2026-00${state.signatures.length + 1}`,
+            signatureRole: 'ADDENDUM_AUTHOR',
+            meaningStatement: `Signed post-lock scientific addendum #${newItem.addendumNo} attached to ${entry.entryNumber} per 21 CFR 11.10(e).`,
+            reasonForChange,
+            signedByUserNameSnapshot: authorName,
+            signedAt: nowIso,
+            entryDigestAtSignSha256: entry.contentSha256Digest || 'sha256-locked',
+            elnEntryId: entry.id,
+            status: 'VERIFIED_IMMUTABLE',
+            isDeleted: false
+          };
+          if (window.rapiderApi && typeof window.rapiderApi.create === 'function') {
+            try { await window.rapiderApi.create('IndNotebookSignature', sigRecord); } catch (_) {}
+          }
+          state.signatures.push(sigRecord);
+
+          clearSwrCache();
+          closeAddendumModal();
+          renderAll();
+          toast(`Signed Addendum #${newItem.addendumNo} appended to ${entry.entryNumber}.`, 'success');
+        } catch (err) {
+          toast('Failed to append signed addendum: ' + (err && err.message ? err.message : 'Error'), 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = orig;
+        }
+      }
+
+      /* ---------------- Custom Delete Confirmation Modal ---------------- */
+      function openDeleteConfirm(entry) {
+        if (entry.status === 'WITNESSED_LOCKED') {
+          toast('WITNESSED_LOCKED entries cannot be deleted per 21 CFR Part 11.', 'error');
+          return;
+        }
+        state.pendingDeleteId = entry.id;
+        document.getElementById('confirmMessage').innerHTML =
+          `Are you sure you want to delete <strong class="mono">${esc(entry.entryNumber)}</strong> — "${esc(entry.title)}"?`;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function closeDeleteConfirm() {
+        state.pendingDeleteId = null;
+        document.getElementById('confirmModal').classList.remove('open');
+      }
+
+      async function executeConfirmedDelete() {
+        const id = state.pendingDeleteId;
+        if (!id) return;
+        const okBtn = document.getElementById('rapiderConfirmOkBtn');
+        okBtn.disabled = true;
+        okBtn.textContent = 'Deleting…';
+        try {
+          const entry = state.entries.find((e) => e.id === id);
+          if (window.rapiderApi && typeof window.rapiderApi.deleteById === 'function') {
+            await window.rapiderApi.deleteById('IndElnEntry', id);
+          }
+          state.entries = state.entries.filter((e) => e.id !== id);
+          clearSwrCache();
+          closeDeleteConfirm();
+          renderAll();
+          toast(`Deleted ${entry ? entry.entryNumber : 'entry'} from notebook ledger.`, 'success');
+        } catch (err) {
+          toast('Unable to delete entry: ' + (err && err.message ? err.message : 'Error'), 'error');
+        } finally {
+          okBtn.disabled = false;
+          okBtn.textContent = 'Delete Entry';
+        }
+      }
+
+      /* ---------------- Cryptographic Seal Slide-Over Inspector ---------------- */
+      function openSealDrawer(entry) {
+        const sigs = state.signatures.filter((s) => s.elnEntryId === entry.id);
+        const addenda = (entry.addendaJson && Array.isArray(entry.addendaJson.entries)) ? entry.addendaJson.entries : [];
+
+        document.getElementById('sealDrawerTitle').textContent = `Part 11 Seal · ${entry.entryNumber}`;
+        document.getElementById('sealDrawerSub').textContent = `Locked ${formatDateTime(entry.lockedAt)} · Version ${entry.version || 1}`;
+
+        document.getElementById('sealDrawerBody').innerHTML = `
+          <div class="seal-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:rgba(255,255,255,0.75);">SHA-256 Content Digest</span>
+              <span class="tag tag-success">VERIFIED IMMUTABLE</span>
+            </div>
+            <div class="seal-hash">${esc(entry.contentSha256Digest || 'Pending digest')}</div>
+            <div style="font-size:11.5px;color:rgba(255,255,255,0.75);margin-top:8px;">
+              In-place edits to markdown notes, stoichiometry, and sample draws are cryptographically locked per 21 CFR 11.70.
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:8px;">
+              Signature Manifestation Chain (${sigs.length})
+            </div>
+            <div class="sig-timeline">
+              ${sigs.length > 0 ? sigs.map((s) => `
+                <div class="sig-card">
+                  <div class="sig-top">
+                    <span class="mono" style="font-size:11.5px;font-weight:700;color:var(--primary);">${esc(s.signatureNumber)}</span>
+                    <span class="tag ${s.signatureRole === 'ADDENDUM_AUTHOR' ? 'tag-warning' : 'tag-success'}">${esc(s.signatureRole)}</span>
+                  </div>
+                  <div style="font-size:12.5px;font-weight:650;color:var(--ink);">${esc(s.signedByUserNameSnapshot)}</div>
+                  <div style="font-size:11px;color:var(--muted);">${esc(formatDateTime(s.signedAt))}</div>
+                  <p class="sig-meaning">${esc(s.meaningStatement)}</p>
+                  ${s.reasonForChange ? `<div style="margin-top:6px;padding:6px 8px;border-radius:6px;background:var(--warning-soft);color:var(--warning);font-size:11.5px;"><strong>Reason for change:</strong> ${esc(s.reasonForChange)}</div>` : ''}
+                </div>
+              `).join('') : '<div class="sig-card" style="color:var(--muted);">No signature records returned yet.</div>'}
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:8px;">
+              Signed Post-Lock Addenda (${addenda.length})
+            </div>
+            ${addenda.length > 0 ? addenda.map((a) => `
+              <div class="sig-card">
+                <div class="sig-top">
+                  <strong>Addendum #${esc(a.addendumNo)} · ${esc(a.authorName)}</strong>
+                  <span style="font-size:11px;color:var(--muted);">${esc(formatDateTime(a.signedAt))}</span>
+                </div>
+                <div style="font-size:12px;color:var(--warning);font-weight:600;margin-top:4px;">Reason: ${esc(a.reasonForChange)}</div>
+                <div style="font-size:12px;color:var(--ink);margin-top:4px;">${esc(a.note)}</div>
+              </div>
+            `).join('') : '<div class="sig-card" style="color:var(--muted);">Zero post-lock addenda attached to this record.</div>'}
+          </div>
+        `;
+
+        document.getElementById('sealDrawerFoot').innerHTML = `
+          <button type="button" class="btn" id="btnSealAddAddendum">Add Addendum</button>
+          <button type="button" class="btn primary" id="btnSealOpenWorkspace" style="color:#ffffff !important;">Open Full Workspace →</button>
+        `;
+
+        document.getElementById('btnSealAddAddendum').addEventListener('click', () => {
+          closeSealDrawer();
+          openAddendumModal(entry);
+        });
+        document.getElementById('btnSealOpenWorkspace').addEventListener('click', () => {
+          closeSealDrawer();
+          saveFilterState();
+          navigateRoute('eln-entry-detail', entry.id);
+        });
+
+        document.getElementById('sealDrawer').classList.add('open');
+      }
+
+      function closeSealDrawer() {
+        document.getElementById('sealDrawer').classList.remove('open');
+      }
+
+      /* ---------------- Ask Rapider Grounded Notebook AI Copilot ---------------- */
+      function generateGroundedAiReply(promptText) {
+        const lower = promptText.toLowerCase();
+        const pool = getVisiblePool();
+        const projMap = getProjectMap();
+        const entMap = getEntityMap();
+        const hiddenStealthCount = state.stealthAuthorized
+          ? 0
+          : state.entries.filter((e) => e.isDeleted !== true && e.confidentialityTier === 'STEALTH_RESTRICTED').length;
+
+        const aclNote = hiddenStealthCount > 0
+          ? `<div style="margin-top:8px;padding:6px 8px;border-radius:6px;background:var(--warning-soft);color:var(--warning);font-size:11.5px;"><strong>ELN-020 Stealth ACL Active:</strong> ${hiddenStealthCount} restricted pre-patent entries excluded from this response.</div>`
+          : '';
+
+        if (lower.includes('locked') || lower.includes('sha') || lower.includes('addend')) {
+          const locked = pool.filter((e) => e.status === 'WITNESSED_LOCKED');
+          return `
+            <strong>21 CFR Part 11 Sealed Entries (${locked.length} visible):</strong>
+            <ul style="margin:6px 0 0;padding-left:18px;">
+              ${locked.map((e) => {
+                const addCount = (e.addendaJson && e.addendaJson.entries) ? e.addendaJson.entries.length : 0;
+                return `<li><strong class="mono">${esc(e.entryNumber)}</strong> — ${esc(e.title)} (SHA-256 <code class="mono">${esc((e.contentSha256Digest || '').slice(0, 10))}…</code>, ${addCount} signed addend${addCount === 1 ? 'um' : 'a'}).</li>`;
+              }).join('')}
+            </ul>
+            ${aclNote}
+          `;
+        }
+
+        if (lower.includes('8805') || lower.includes('00419') || lower.includes('quarantin')) {
+          const matches = pool.filter((e) => {
+            const notes = String(e.hypothesisAndNotesMd || '');
+            const refs = (e.referencedEntityIds || []).map((id) => (entMap.get(id) && entMap.get(id).registryId) || '').join(' ');
+            return notes.includes('8805') || notes.includes('00419') || refs.includes('REG-PROT-00419');
+          });
+          return `
+            <strong>Grounded Entity &amp; Sample Citations (${matches.length} entries):</strong>
+            <ul style="margin:6px 0 0;padding-left:18px;">
+              ${matches.map((e) => `<li><strong class="mono">${esc(e.entryNumber)}</strong> [${esc(e.status)}] — ${esc(e.title)} (${esc(e.authorName)}).</li>`).join('')}
+            </ul>
+            ${aclNote}
+          `;
+        }
+
+        const relevant = pool.filter((e) => {
+          if (lower.includes('onco')) {
+            const p = projMap.get(e.studyProjectId);
+            if (!p || !String(p.projectCode || '').includes('ONCO')) return false;
+          }
+          if (lower.includes('glp') || lower.includes('21cfr11')) {
+            if (e.regulatedMode !== 'GLP_GXP_21CFR11') return false;
+          }
+          return true;
+        });
+
+        const awaiting = relevant.filter((e) => e.status === 'AWAITING_WITNESS');
+        const withDevs = relevant.filter((e) => e.protocolDeviationsJson && e.protocolDeviationsJson.hasDeviations);
+        return `
+          <strong>Grounded Ledger Audit (${relevant.length} matching entries):</strong>
+          <ul style="margin:6px 0 0;padding-left:18px;">
+            <li><strong>Awaiting Peer Witness (${awaiting.length}):</strong> ${awaiting.length ? awaiting.map((e) => `<span class="mono">${esc(e.entryNumber)}</span> (${esc(e.authorName)})`).join(', ') : 'None'}.</li>
+            <li><strong>Protocol Deviations Flagged (${withDevs.length}):</strong> ${withDevs.length ? withDevs.map((e) => `<span class="mono">${esc(e.entryNumber)}</span> [${esc(e.status)}]`).join(', ') : 'None'}.</li>
+            <li><strong>Note:</strong> Rapider AI never executes 21 CFR Part 11 signatures on behalf of scientists and strictly enforces <code class="mono">witness != author</code>.</li>
+          </ul>
+          ${aclNote}
+        `;
+      }
+
+      function submitAiPrompt(text) {
+        const clean = String(text || '').trim();
+        if (!clean) return;
+        const thread = document.getElementById('aiThread');
+        const userEl = document.createElement('div');
+        userEl.className = 'ai-msg user';
+        userEl.textContent = clean;
+        thread.appendChild(userEl);
+
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+            appSlug: 'laboratory-research-and-electronic-lab-notebooks',
+            route: 'eln-entries',
+            prompt: clean,
+            stealthAuthorized: state.stealthAuthorized,
+            visibleEntryCount: getVisiblePool().length
+          });
+        }
+
+        const replyEl = document.createElement('div');
+        replyEl.className = 'ai-msg assistant';
+        replyEl.innerHTML = generateGroundedAiReply(clean);
+        thread.appendChild(replyEl);
+        thread.scrollTop = thread.scrollHeight;
+      }
+
+      /* ---------------- Event Wiring ---------------- */
+      function initEvents() {
+        // Sidebar navigation & mobile drawer
+        const sidebar = document.getElementById('appSidebar');
+        const backdrop = document.getElementById('mobileBackdrop');
+        document.getElementById('btnMobileMenu').addEventListener('click', () => {
+          sidebar.classList.add('open');
+          backdrop.classList.add('open');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+        sidebar.querySelectorAll('.nav-link[data-route]').forEach((a) => {
+          a.addEventListener('click', (ev) => {
+            const route = a.getAttribute('data-route');
+            if (route === 'eln-entries') {
+              ev.preventDefault();
+              sidebar.classList.remove('open');
+              backdrop.classList.remove('open');
+              return;
+            }
+            ev.preventDefault();
+            saveFilterState();
+            navigateRoute(route);
+          });
+        });
+
+        // View switcher
+        document.querySelectorAll('[data-view]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.viewMode = btn.getAttribute('data-view');
+            document.querySelectorAll('[data-view]').forEach((b) => {
+              const active = b === btn;
+              b.classList.toggle('active', active);
+              b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            renderLedgerViewport();
+          });
+        });
+
+        // Filter inputs
+        document.getElementById('searchInput').addEventListener('input', (ev) => {
+          state.filters.search = ev.target.value;
+          saveFilterState();
+          renderActiveFilterTagsBar();
+          renderLedgerViewport();
+        });
+        document.getElementById('studyFilter').addEventListener('change', (ev) => {
+          state.filters.studyId = ev.target.value;
+          saveFilterState();
+          renderAll();
+        });
+        document.getElementById('regulatedModeFilter').addEventListener('change', (ev) => {
+          state.filters.regulatedMode = ev.target.value;
+          saveFilterState();
+          renderAll();
+        });
+        document.getElementById('confidentialityFilter').addEventListener('change', (ev) => {
+          state.filters.confidentiality = ev.target.value;
+          saveFilterState();
+          renderAll();
+        });
+        document.getElementById('sortSelect').addEventListener('change', (ev) => {
+          state.filters.sort = ev.target.value;
+          saveFilterState();
+          renderLedgerViewport();
+        });
+
+        // Footer quick links
+        document.querySelectorAll('.ledger-foot-links [data-nav], .rail-meta [data-nav]').forEach((a) => {
+          a.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            saveFilterState();
+            navigateRoute(a.getAttribute('data-nav'));
+          });
+        });
+
+        // Experiment Modal
+        document.getElementById('btnNewExperiment').addEventListener('click', () => openExperimentModal(null));
+        document.getElementById('btnCloseExpModal').addEventListener('click', closeExperimentModal);
+        document.getElementById('btnCancelExpModal').addEventListener('click', closeExperimentModal);
+        document.getElementById('expProtocol').addEventListener('change', (ev) => updateSopPreview(ev.target.value));
+        document.getElementById('experimentForm').addEventListener('submit', handleSaveExperiment);
+        document.getElementById('experimentModal').addEventListener('click', (ev) => {
+          if (ev.target.id === 'experimentModal') closeExperimentModal();
+        });
+
+        // Addendum Modal
+        document.getElementById('btnCloseAddendumModal').addEventListener('click', closeAddendumModal);
+        document.getElementById('btnCancelAddendum').addEventListener('click', closeAddendumModal);
+        document.getElementById('addendumForm').addEventListener('submit', handleAppendAddendum);
+        document.getElementById('btnOpenFullSignDrawer').addEventListener('click', () => {
+          const entryId = document.getElementById('addendumEntryId').value;
+          closeAddendumModal();
+          saveFilterState();
+          navigateRoute('witness-sign-drawer', entryId, '?mode=addendum');
+        });
+        document.getElementById('addendumModal').addEventListener('click', (ev) => {
+          if (ev.target.id === 'addendumModal') closeAddendumModal();
+        });
+
+        // Delete Confirm Modal
+        document.getElementById('btnCloseConfirmModal').addEventListener('click', closeDeleteConfirm);
+        document.getElementById('btnCancelConfirm').addEventListener('click', closeDeleteConfirm);
+        document.getElementById('rapiderConfirmOkBtn').addEventListener('click', executeConfirmedDelete);
+        document.getElementById('confirmModal').addEventListener('click', (ev) => {
+          if (ev.target.id === 'confirmModal') closeDeleteConfirm();
+        });
+
+        // Seal Drawer
+        document.getElementById('btnCloseSealDrawer').addEventListener('click', closeSealDrawer);
+        document.getElementById('sealDrawer').addEventListener('click', (ev) => {
+          if (ev.target.id === 'sealDrawer') closeSealDrawer();
+        });
+
+        // AI Drawer
+        document.getElementById('btnAskRapider').addEventListener('click', () => {
+          document.getElementById('aiDrawer').classList.add('open');
+          document.getElementById('aiPromptInput').focus();
+        });
+        document.getElementById('btnCloseAiDrawer').addEventListener('click', () => {
+          document.getElementById('aiDrawer').classList.remove('open');
+        });
+        document.getElementById('aiDrawer').addEventListener('click', (ev) => {
+          if (ev.target.id === 'aiDrawer') document.getElementById('aiDrawer').classList.remove('open');
+        });
+        document.querySelectorAll('.ai-starter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => submitAiPrompt(btn.getAttribute('data-prompt')));
+        });
+        document.getElementById('aiForm').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const input = document.getElementById('aiPromptInput');
+          submitAiPrompt(input.value);
+          input.value = '';
+        });
+
+        // Escape key closes open overlays
+        document.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape') {
+            closeExperimentModal();
+            closeAddendumModal();
+            closeDeleteConfirm();
+            closeSealDrawer();
+            document.getElementById('aiDrawer').classList.remove('open');
+          }
+        });
+      }
+
+      restoreFilterState();
+      initEvents();
+      loadData();
+    })();
+  </script>
+</body>
+</html>
