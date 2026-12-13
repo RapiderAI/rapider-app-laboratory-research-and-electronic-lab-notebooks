@@ -1,0 +1,4384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register Scientific Entity — Rapider Laboratory Research &amp; Electronic Lab Notebooks</title>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5642ce;
+      --primary-soft: #f1effd;
+      --primary-border: #d9d2fa;
+      --hero-bg: #252840;
+      --hero-surface: #2f3350;
+      --hero-border: rgba(255, 255, 255, 0.12);
+      --canvas: #f5f6fa;
+      --card: #ffffff;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d8deec;
+      --success: #0e9368;
+      --success-soft: #e8f7f1;
+      --success-border: #b8e6d3;
+      --warning: #c47614;
+      --warning-soft: #fef4e6;
+      --warning-border: #f3d7ad;
+      --danger: #d63649;
+      --danger-soft: #fdecef;
+      --danger-border: #f3c8ce;
+      --info: #0b7ea4;
+      --info-soft: #e8f5fa;
+      --info-border: #bce2ef;
+      --teal: #0d9488;
+      --teal-soft: #e6f7f5;
+      --teal-border: #b5e6e0;
+      --stealth: #6d28d9;
+      --stealth-soft: #f3eeff;
+      --stealth-border: #d8c8fb;
+      --neutral: #4f5b72;
+      --neutral-soft: #eff1f7;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Canonical 2-Column Shell & 3x3 Sidebar */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-meta {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-suite {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .nav-group {
+      margin-bottom: 14px;
+    }
+
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      color: var(--muted);
+      padding: 4px 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-link:hover {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-link.active svg {
+      opacity: 1;
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 12px 10px 4px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .compliance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-size: 11px;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.45);
+      z-index: 25;
+    }
+
+    /* Main Workspace Canvas */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .page {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 20px 28px 48px;
+      max-width: 1540px;
+      margin: 0 auto;
+    }
+
+    /* Top Studio Bar */
+    .studio-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .breadcrumb-sep {
+      color: var(--border-strong);
+      font-size: 13px;
+    }
+
+    .breadcrumb-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .mode-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      height: 28px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .edit-picker-wrap {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0 8px 0 10px;
+      height: 34px;
+    }
+
+    .edit-picker-wrap.visible {
+      display: inline-flex;
+    }
+
+    .edit-picker-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .edit-picker {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+      max-width: 240px;
+      cursor: pointer;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Editorial Page Header */
+    .studio-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.75px;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 760;
+      letter-spacing: -0.75px;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 680px;
+    }
+
+    .quick-scenarios {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scenario-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.14s ease;
+    }
+
+    .scenario-chip:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .scenario-chip.danger-test:hover {
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--canvas);
+      border-color: #c5cde0;
+    }
+
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff !important;
+    }
+
+    .btn.danger:hover:not(:disabled) {
+      background: #be2b3d;
+      border-color: #be2b3d;
+    }
+
+    .btn.sm {
+      height: 31px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn.xs {
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--primary);
+    }
+
+    .btn.ghost:hover {
+      background: var(--primary-soft);
+    }
+
+    /* Semantic Tags (5px radius, crisp, non-wrapping) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tag-primary { background: var(--primary-soft); color: var(--primary); }
+    .tag-success { background: var(--success-soft); color: var(--success); }
+    .tag-warning { background: var(--warning-soft); color: var(--warning); }
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+    .tag-info { background: var(--info-soft); color: var(--info); }
+    .tag-teal { background: var(--teal-soft); color: var(--teal); }
+    .tag-stealth { background: var(--stealth-soft); color: var(--stealth); }
+    .tag-neutral { background: var(--neutral-soft); color: var(--neutral); }
+
+    /* Post-Save Handoff Banner */
+    .success-handoff-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: #0b6b4c;
+      margin-bottom: 16px;
+    }
+
+    .success-handoff-banner.visible {
+      display: flex;
+    }
+
+    .handoff-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .handoff-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--success);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .handoff-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Pre-Patent Stealth Banner (ELN-020) */
+    .stealth-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 15px;
+      border-radius: 11px;
+      background: var(--stealth-soft);
+      border: 1px solid var(--stealth-border);
+      color: #4c1d95;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+    }
+
+    .stealth-banner.visible {
+      display: flex;
+    }
+
+    .stealth-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .stealth-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--stealth);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Main Split-Pane Registration Studio Grid (Archetype 5) */
+    .form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) 390px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .composer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .sticky-rail {
+      position: sticky;
+      top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Cards / Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px 13px;
+      border-bottom: 1px solid var(--border);
+      background: #fcfcfe;
+    }
+
+    .step-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 750;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+    }
+
+    .panel-sub {
+      margin: 2px 0 0 31px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    /* Step 1: 7-Modality Visual Selector Cards */
+    .modality-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .modality-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .modality-card:hover {
+      border-color: var(--primary-border);
+      background: #faf9ff;
+    }
+
+    .modality-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .modality-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .modality-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--canvas);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modality-card.selected .modality-icon {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .modality-prefix {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--neutral-soft);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .modality-card.selected .modality-prefix {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .modality-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .modality-hint {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    /* Form Controls */
+    .form-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .req-star {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .field-helper {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13.5px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      outline: none;
+    }
+
+    .input, .select {
+      height: 38px;
+      padding: 0 11px;
+    }
+
+    .textarea {
+      padding: 11px 12px;
+      min-height: 118px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.12);
+    }
+
+    .input.error, .textarea.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(214, 54, 73, 0.1);
+    }
+
+    .input-unit-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-unit-wrap .input {
+      padding-right: 72px;
+    }
+
+    .unit-suffix {
+      position: absolute;
+      right: 10px;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* Segmented Tier Selector (STANDARD_RD vs STEALTH_RESTRICTED) */
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tier-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .tier-option:hover {
+      border-color: var(--primary-border);
+    }
+
+    .tier-option.active-std {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .tier-option.active-stealth {
+      border-color: var(--stealth);
+      background: var(--stealth-soft);
+    }
+
+    .tier-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--neutral-soft);
+      color: var(--neutral);
+    }
+
+    .tier-option.active-std .tier-dot {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .tier-option.active-stealth .tier-dot {
+      background: var(--stealth);
+      color: #ffffff;
+    }
+
+    .tier-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .tier-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    /* Step 2: Canonical Sequence / SMILES Studio & SHA-256 Guardrail */
+    .seq-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .seq-stats-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .seq-textarea {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      letter-spacing: 0.25px;
+      background: #fafbfe;
+      min-height: 126px;
+    }
+
+    .hash-strip {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #f8f9fd;
+    }
+
+    .hash-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hash-digest {
+      font-size: 11.5px;
+      color: var(--ink);
+      word-break: break-all;
+      line-height: 1.35;
+    }
+
+    /* Duplicate Blocker Alert (ELN-006) */
+    .duplicate-alert {
+      display: none;
+      margin-top: 12px;
+      padding: 13px 15px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #8f1d2c;
+    }
+
+    .duplicate-alert.visible {
+      display: block;
+    }
+
+    .dup-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .dup-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--danger);
+    }
+
+    .dup-detail {
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .dup-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Color-Coded Sequence / Structure Preview Strip */
+    .visual-blueprint-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .blueprint-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--muted);
+    }
+
+    .seq-ribbon {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.7;
+      word-break: break-all;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+
+    .nt-A { color: #0e9368; font-weight: 600; }
+    .nt-T, .nt-U { color: #d63649; font-weight: 600; }
+    .nt-G { color: #c47614; font-weight: 600; }
+    .nt-C { color: #0b7ea4; font-weight: 600; }
+    .aa-hydro { color: #334155; }
+    .aa-pos { color: #0b7ea4; font-weight: 650; }
+    .aa-neg { color: #d63649; font-weight: 650; }
+    .aa-arom { color: #6854df; font-weight: 650; }
+    .aa-cys { color: #c47614; font-weight: 700; background: var(--warning-soft); border-radius: 2px; padding: 0 1px; }
+
+    /* Step 3: Biophysical & Parent Lineage Picker */
+    .lineage-picker-box {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: #fafbfe;
+      overflow: hidden;
+    }
+
+    .lineage-search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .lineage-search-input {
+      border: 0;
+      background: transparent;
+      width: 100%;
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .selected-parents-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      min-height: 38px;
+    }
+
+    .parent-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 650;
+    }
+
+    .parent-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      padding: 0;
+      font-size: 13px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .lineage-candidates {
+      max-height: 186px;
+      overflow-y: auto;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .lineage-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      text-align: left;
+      transition: all 0.13s ease;
+    }
+
+    .lineage-option:hover {
+      border-color: var(--primary-border);
+    }
+
+    .lineage-option.picked {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .lineage-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--card);
+      color: #ffffff;
+    }
+
+    .lineage-option.picked .lineage-check {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .lineage-opt-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lineage-opt-code {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .lineage-opt-name {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Step 4: Biosafety Level & GHS Hazard Diamonds (ELN-008) */
+    .bsl-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .bsl-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .bsl-btn:hover {
+      border-color: var(--primary-border);
+    }
+
+    .bsl-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .bsl-btn.selected.high-risk {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      box-shadow: inset 0 0 0 1px var(--danger);
+    }
+
+    .bsl-code {
+      font-size: 12px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    .bsl-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    .ghs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .ghs-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .ghs-card:hover {
+      border-color: var(--warning-border);
+    }
+
+    .ghs-card.selected {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      box-shadow: inset 0 0 0 1px var(--danger);
+    }
+
+    .ghs-diamond-svg {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .ghs-meta {
+      min-width: 0;
+    }
+
+    .ghs-code {
+      font-size: 11.5px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    .ghs-label {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    /* Controlled Substance Toggle Row */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f9fafd;
+    }
+
+    .switch-row.active-dea {
+      background: var(--warning-soft);
+      border-color: var(--warning-border);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: background 0.16s ease;
+      cursor: pointer;
+    }
+
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.16s ease;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--warning);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(18px);
+    }
+
+    /* Sticky Form Action Bar */
+    .form-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .footer-hint {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    /* RIGHT STICKY RAIL: Dark Live Certificate Preview */
+    .live-hero-card {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hero-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .reg-id-preview {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .entity-name-preview {
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 12px;
+      min-height: 20px;
+      word-break: break-word;
+    }
+
+    .uniqueness-gate-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 650;
+      margin-bottom: 12px;
+    }
+
+    .uniqueness-gate-pill.idle {
+      background: rgba(255, 255, 255, 0.09);
+      color: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .uniqueness-gate-pill.unique {
+      background: rgba(14, 147, 104, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+    }
+
+    .uniqueness-gate-pill.duplicate {
+      background: rgba(214, 54, 73, 0.25);
+      color: #fda4af;
+      border: 1px solid rgba(253, 164, 175, 0.4);
+    }
+
+    .hero-mini-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hero-stat {
+      background: var(--hero-surface);
+      border: 1px solid var(--hero-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .hero-stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .hero-stat-val {
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .hero-sha-box {
+      background: rgba(15, 18, 34, 0.52);
+      border: 1px solid var(--hero-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .hero-sha-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(255, 255, 255, 0.52);
+      margin-bottom: 3px;
+    }
+
+    /* Readiness Checklist Card */
+    .checklist-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+    }
+
+    .rail-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rail-card-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .progress-bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--neutral-soft);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .gate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .gate-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .gate-item.passed {
+      color: var(--ink);
+    }
+
+    .gate-item.blocked {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .gate-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      background: var(--neutral-soft);
+      color: var(--muted);
+    }
+
+    .gate-item.passed .gate-icon {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .gate-item.blocked .gate-icon {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Live Lineage Mini-DAG Preview Card */
+    .dag-preview-wrap {
+      background: #f9fafd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      min-height: 134px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Ask Rapider Inline Drawer / Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.5);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 540px;
+      overflow: hidden;
+      box-shadow: 0 22px 48px rgba(23, 33, 55, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: #fafbfe;
+    }
+
+    .ai-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .ai-bubble {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .ai-bubble.user {
+      background: var(--primary-soft);
+      color: var(--ink);
+      align-self: flex-end;
+      max-width: 90%;
+      font-weight: 500;
+    }
+
+    .ai-bubble.assistant {
+      background: #f8f9fd;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .ai-prompts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .ai-prompt-btn {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+    }
+
+    .ai-prompt-btn:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Toast Stack */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 22px;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      background: var(--hero-bg);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 550;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 26px rgba(23, 33, 55, 0.24);
+      max-width: 420px;
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1240px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .sticky-rail {
+        position: static;
+      }
+      .modality-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 920px) {
+      .shell {
+        grid-template-columns: 1fr !important;
+      }
+      .sidebar {
+        position: fixed;
+        left: -250px;
+        top: 0;
+        bottom: 0;
+        width: 236px;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .mobile-backdrop.open {
+        display: block;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .page {
+        padding: 16px 16px 36px;
+      }
+      .bsl-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ghs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .lineage-candidates {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .modality-grid,
+      .form-fields,
+      .tier-grid,
+      .ghs-grid {
+        grid-template-columns: 1fr;
+      }
+      .page-title {
+        font-size: 22px;
+      }
+    }
+  </style>
+  <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <!-- Canonical 3x3 Suite Sidebar -->
+    <aside class="sidebar" id="suiteSidebar" aria-label="Laboratory Research Navigation">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.2L4.6 18.4A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.6L14 9.2V3"></path>
+            <path d="M7.5 15h9"></path>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title">Rapider Lab ELN</div>
+          <div class="brand-suite">IND Suite · #192</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/dashboard" data-route="dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+              <span>R&amp;D Lab Hub</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/eln-entries" data-route="eln-entries">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><path d="M8 7h8M8 11h6"></path></svg>
+              <span>Lab Notebook Entries</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/protocols" data-route="protocols">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12h6M9 16h4"></path></svg>
+              <span>Protocols &amp; SOP Library</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Registry &amp; Sample Lineage</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link active" href="#/entity-registry" data-route="entity-registry" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
+              <span>Molecular &amp; Entity Registry</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/sample-containers" data-route="sample-containers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5V2"></path><path d="M8.5 2h7"></path><path d="M14.5 11h-5"></path></svg>
+              <span>Samples, Vials &amp; Plates</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/freezer-storage" data-route="freezer-storage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M4 10h16"></path><path d="M8 6h2"></path><path d="M8 14h2"></path></svg>
+              <span>Freezers, Racks &amp; Boxes</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Assays, Compliance &amp; Transfer</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#/assay-runs-board" data-route="assay-runs-board">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="11" rx="1"></rect><rect x="17" y="4" width="4" height="14" rx="1"></rect></svg>
+              <span>Assay Queue &amp; Results</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/part11-signatures" data-route="part11-signatures">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+              <span>21 CFR Part 11 Witnessing</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#/sar-tech-transfer" data-route="sar-tech-transfer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><circle cx="9" cy="14" r="2"></circle><circle cx="15" cy="9" r="2.5"></circle><circle cx="19" cy="13" r="1.5"></circle></svg>
+              <span>SAR Matrix &amp; PLM Transfer</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="compliance-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+          <span>SHA-256 Registry Guard</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Studio Top Navigation Bar -->
+        <nav class="studio-topbar" aria-label="Entity registration studio navigation">
+          <div class="topbar-left">
+            <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Open navigation">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"></path></svg>
+            </button>
+            <button type="button" class="btn sm" id="btnCloseDrawer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
+              <span>Back to Registry</span>
+            </button>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span class="breadcrumb-label" id="breadcrumbModeLabel">Register Scientific Entity</span>
+
+            <div class="mode-switcher" role="tablist" aria-label="Registration studio mode">
+              <button type="button" class="mode-btn active" id="btnModeCreate" role="tab" aria-selected="true">New Entity</button>
+              <button type="button" class="mode-btn" id="btnModeEdit" role="tab" aria-selected="false">Edit Existing</button>
+            </div>
+
+            <div class="edit-picker-wrap" id="editPickerWrap">
+              <span class="edit-picker-label">Record</span>
+              <select id="editEntitySelect" class="edit-picker" aria-label="Select existing entity to edit"></select>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button type="button" class="btn sm" id="btnAskRapider" data-action="ai">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+              <span>Ask Rapider</span>
+            </button>
+            <button type="button" class="btn sm" id="btnResetStudio">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+              <span>Reset Form</span>
+            </button>
+          </div>
+        </nav>
+
+        <!-- Editorial Header + Quick Scenario Launchers -->
+        <header class="studio-header">
+          <div>
+            <div class="eyebrow">
+              <span>IND REGISTRY GOVERNANCE</span>
+              <span>·</span>
+              <span id="registryCountEyebrow">9 Active Corporate Entities</span>
+            </div>
+            <h1 class="page-title" id="studioPageTitle">Register Scientific Entity</h1>
+            <p class="subtitle" id="studioPageSubtitle">Validate canonical nucleotide, amino-acid, or SMILES uniqueness via SHA-256 before minting a collision-free corporate REG-* identifier, parent lineage, and biosafety profile.</p>
+          </div>
+
+          <div class="quick-scenarios" aria-label="Quick validation presets">
+            <button type="button" class="scenario-chip" id="btnPresetVariant">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"></path></svg>
+              <span>Load Novel HER2 Variant</span>
+            </button>
+            <button type="button" class="scenario-chip" id="btnPresetSmallMol">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"></polygon></svg>
+              <span>Load Stealth BTK Analog</span>
+            </button>
+            <button type="button" class="scenario-chip danger-test" id="btnPresetDuplicate">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><path d="M15 9l-6 6M9 9l6 6"></path></svg>
+              <span>Test Duplicate Guardrail</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Post-Registration Confirmation & Journey 1 Aliquot Handoff Banner -->
+        <div class="success-handoff-banner" id="successHandoffBanner" role="status" aria-live="polite">
+          <div class="handoff-left">
+            <div class="handoff-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"></path></svg>
+            </div>
+            <div>
+              <strong id="handoffTitle">Registered REG-PROT-00422</strong>
+              <div style="font-size:12.5px;" id="handoffSubtitle">Canonical SHA-256 seal verified and persisted to corporate IndResearchEntity registry.</div>
+            </div>
+          </div>
+          <div class="handoff-actions">
+            <button type="button" class="btn sm" id="btnHandoffDossier">Open Entity 360</button>
+            <button type="button" class="btn sm" id="btnHandoffAliquots">Create Cryovial Aliquots</button>
+            <button type="button" class="btn sm primary" id="btnHandoffAnother" style="color:#ffffff !important;">Register Another</button>
+          </div>
+        </div>
+
+        <!-- Conditional Pre-Patent Stealth Isolation Banner (ELN-020) -->
+        <div class="stealth-banner" id="stealthBanner" role="status">
+          <div class="stealth-left">
+            <div class="stealth-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </div>
+            <div>
+              <strong>STEALTH_RESTRICTED Pre-Patent Isolation Active (ELN-020):</strong>
+              <span>Entity name, canonical sequence/SMILES, and SHA-256 fingerprint will be isolated to named study roster members and hidden from general corporate search.</span>
+            </div>
+          </div>
+          <span class="tag tag-stealth">Roster ACL Enforced</span>
+        </div>
+
+        <!-- Split-Pane Guided Registration Studio -->
+        <form id="entityRegistrationForm" novalidate>
+          <div class="form-grid">
+            <!-- LEFT PRIMARY COMPOSER WORKSPACE -->
+            <div class="composer-col">
+              <!-- Section 1: Entity Class, Identity & Confidentiality -->
+              <section class="panel" aria-labelledby="sec1Title">
+                <div class="panel-head">
+                  <div>
+                    <div class="step-badge-row">
+                      <span class="step-num">1</span>
+                      <h2 class="panel-title" id="sec1Title">Modality Class, Identity &amp; Confidentiality</h2>
+                    </div>
+                    <p class="panel-sub">Select the scientific modality to enforce sequence/SMILES normalization and auto-mint the corporate REG-* prefix.</p>
+                  </div>
+                  <span class="tag tag-primary mono" id="sec1PrefixTag">REG-PROT-00422</span>
+                </div>
+                <div class="panel-body">
+                  <div class="modality-grid" id="modalityGrid" role="radiogroup" aria-label="Scientific Entity Class"></div>
+
+                  <div class="form-fields">
+                    <div class="field">
+                      <label for="entityNameInput">
+                        <span>Entity Name / Construct Designation<span class="req-star">*</span></span>
+                      </label>
+                      <input type="text" id="entityNameInput" class="input" placeholder="e.g., mAb-HER2-v7 (Fc-Extended YTE Variant)" autocomplete="off" required />
+                      <p class="field-helper">Human-readable biological construct, compound code, or formulation name.</p>
+                    </div>
+
+                    <div class="field">
+                      <label for="lifecycleStageSelect">
+                        <span>Lifecycle Stage</span>
+                        <span class="tag tag-neutral" style="font-size:10px;">IndResearchEntity</span>
+                      </label>
+                      <select id="lifecycleStageSelect" class="select">
+                        <option value="DISCOVERY">DISCOVERY — Early Screening</option>
+                        <option value="LEAD_OPTIMIZATION">LEAD_OPTIMIZATION — SAR / Affinity Maturation</option>
+                        <option value="PRECLINICAL_PILOT">PRECLINICAL_PILOT — GLP / IND-Enabling</option>
+                        <option value="GRADUATED_TO_PLM">GRADUATED_TO_PLM — Tech-Transferred</option>
+                        <option value="ARCHIVED">ARCHIVED — Retired Construct</option>
+                      </select>
+                      <p class="field-helper">Controls downstream visibility in SAR Matrix &amp; PLM Tech Transfer.</p>
+                    </div>
+
+                    <div class="field full">
+                      <label>
+                        <span>Confidentiality &amp; Pre-Patent Access Tier (ELN-020)</span>
+                      </label>
+                      <div class="tier-grid" role="radiogroup" aria-label="Confidentiality Tier">
+                        <button type="button" class="tier-option active-std" id="btnTierStandard" data-tier="STANDARD_RD" aria-checked="true">
+                          <div class="tier-dot" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                          </div>
+                          <div>
+                            <div class="tier-title">STANDARD_RD · Organization R&amp;D</div>
+                            <div class="tier-desc">Discoverable across R&amp;D ELN mentions, core-facility assays, and freezer racks.</div>
+                          </div>
+                        </button>
+                        <button type="button" class="tier-option" id="btnTierStealth" data-tier="STEALTH_RESTRICTED" aria-checked="false">
+                          <div class="tier-dot" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                          </div>
+                          <div>
+                            <div class="tier-title">STEALTH_RESTRICTED · Pre-Patent Isolation</div>
+                            <div class="tier-desc">Masks sequence/SMILES &amp; trade-secret metadata outside named study roster.</div>
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Section 2: Canonical Sequence / SMILES & Live SHA-256 Uniqueness Engine -->
+              <section class="panel" aria-labelledby="sec2Title">
+                <div class="panel-head">
+                  <div>
+                    <div class="step-badge-row">
+                      <span class="step-num">2</span>
+                      <h2 class="panel-title" id="sec2Title">Canonical Sequence / SMILES &amp; SHA-256 Uniqueness Engine</h2>
+                    </div>
+                    <p class="panel-sub" id="sec2Subtitle">Real-time WebCrypto SHA-256 canonicalization blocks duplicate registration within the same entity class (ELN-006).</p>
+                  </div>
+                  <span class="tag tag-neutral" id="sec2StatusTag">Awaiting Input</span>
+                </div>
+                <div class="panel-body">
+                  <div class="seq-toolbar">
+                    <div class="seq-stats-pills" id="seqStatsPills">
+                      <span class="tag tag-neutral mono">0 chars</span>
+                      <span class="tag tag-info" id="seqFormatHint">1-letter Amino Acid (FASTA / Raw)</span>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button type="button" class="btn xs" id="btnNormalizeSeq">Canonicalize</button>
+                      <button type="button" class="btn xs" id="btnAutoCalcBiophys">Auto-Estimate MW &amp; &epsilon;</button>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="canonicalSeqInput" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Canonical Sequence or SMILES</label>
+                    <textarea id="canonicalSeqInput" class="textarea seq-textarea" placeholder="Paste canonical 5'->3' DNA, 1-letter amino acid sequence, or canonical SMILES to verify corporate registry uniqueness..." spellcheck="false" required></textarea>
+                  </div>
+
+                  <!-- Live Computed SHA-256 Digest Strip -->
+                  <div class="hash-strip" id="hashStrip">
+                    <div class="hash-left">
+                      <span class="tag tag-neutral mono" id="hashAlgoTag">SHA-256</span>
+                      <div class="hash-digest mono" id="hashDigestDisplay">Enter a canonical sequence, SMILES, or formulation recipe to compute uniqueness digest…</div>
+                    </div>
+                    <button type="button" class="btn xs" id="btnCopyHash" disabled>Copy Hash</button>
+                  </div>
+
+                  <!-- Deterministic Duplicate Registration Blocker Card (ELN-006) -->
+                  <div class="duplicate-alert" id="duplicateAlertBox" role="alert">
+                    <div class="dup-head">
+                      <div class="dup-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"></circle><path d="M15 9l-6 6M9 9l6 6"></path></svg>
+                        <span id="dupAlertHeadline">Duplicate Canonical Structure Blocked (ELN-006)</span>
+                      </div>
+                      <span class="tag tag-danger mono" id="dupMatchCodeTag">REG-PROT-00419</span>
+                    </div>
+                    <div class="dup-detail" id="dupAlertDetail"></div>
+                    <div class="dup-actions">
+                      <button type="button" class="btn sm danger" id="btnOpenDuplicateDossier" style="color:#ffffff !important;">Open Existing Dossier</button>
+                      <button type="button" class="btn sm" id="btnCreateLotInstead">Register New Lot / Aliquot Instead</button>
+                    </div>
+                  </div>
+
+                  <!-- Live Annotated Sequence / Topology Preview -->
+                  <div class="visual-blueprint-box" id="visualBlueprintBox">
+                    <div class="blueprint-head">
+                      <span id="blueprintBoxTitle">Annotated Canonical Blueprint Preview</span>
+                      <span class="mono" id="blueprintBoxMetric">Ready for canonical check</span>
+                    </div>
+                    <div id="blueprintPreviewContent">
+                      <div style="font-size:12.5px;color:var(--muted);">Paste canonical 5'-&gt;3' DNA, 1-letter amino acid sequence, or canonical SMILES to inspect color-coded residues, molecular topology, and duplicate uniqueness against all active registry records.</div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Section 3: Biophysical Properties, Parent Lineage & Origin ELN -->
+              <section class="panel" aria-labelledby="sec3Title">
+                <div class="panel-head">
+                  <div>
+                    <div class="step-badge-row">
+                      <span class="step-num">3</span>
+                      <h2 class="panel-title" id="sec3Title">Biophysical Properties, Parent Lineage &amp; Provenance</h2>
+                    </div>
+                    <p class="panel-sub">Record Decimal128 molecular constants and link genetic/synthetic parent entities for unbroken lineage (ELN-007).</p>
+                  </div>
+                  <span class="tag tag-teal mono" id="sec3LineageCountTag">0 Parents Linked</span>
+                </div>
+                <div class="panel-body">
+                  <div class="form-fields" style="margin-bottom:16px;">
+                    <div class="field">
+                      <label for="mwInput">
+                        <span>Molecular Weight (Decimal128)</span>
+                        <span class="tag tag-neutral mono" style="font-size:10px;">optional</span>
+                      </label>
+                      <div class="input-unit-wrap">
+                        <input type="number" step="0.01" min="0" id="mwInput" class="input mono" placeholder="e.g., 148210.45" />
+                        <span class="unit-suffix mono">Da</span>
+                      </div>
+                      <p class="field-helper" id="mwHelper">Exact average molecular mass in Daltons (Da).</p>
+                    </div>
+
+                    <div class="field">
+                      <label for="extCoeffInput">
+                        <span>Molar Extinction Coefficient (&epsilon;<sub>280</sub> / &epsilon;<sub>260</sub>)</span>
+                        <span class="tag tag-neutral mono" style="font-size:10px;">optional</span>
+                      </label>
+                      <div class="input-unit-wrap">
+                        <input type="number" step="1" min="0" id="extCoeffInput" class="input mono" placeholder="e.g., 214500" />
+                        <span class="unit-suffix mono">M⁻¹cm⁻¹</span>
+                      </div>
+                      <p class="field-helper" id="a280Readout">Used for Beer-Lambert A280 / UV concentration verification.</p>
+                    </div>
+
+                    <div class="field full">
+                      <label for="originElnSelect">
+                        <span>Originating ELN Experiment (`originElnEntryId`)</span>
+                        <span class="tag tag-info" style="font-size:10px;">IndElnEntry</span>
+                      </label>
+                      <select id="originElnSelect" class="select">
+                        <option value="">— None (Standalone Corporate Registration) —</option>
+                      </select>
+                      <p class="field-helper">Links this construct or compound back to its discovery synthesis or cloning notebook record.</p>
+                    </div>
+                  </div>
+
+                  <!-- Multi-Select Parent Entity Lineage Picker -->
+                  <div class="field">
+                    <label>
+                      <span>Parent Entities (`parentEntityIds` — Genetic / Synthetic Ancestry)</span>
+                      <button type="button" class="btn xs ghost" id="btnClearParents">Clear Parents</button>
+                    </label>
+                    <div class="lineage-picker-box">
+                      <div class="lineage-search-row">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6e798f" stroke-width="2.1" style="flex-shrink:0;"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+                        <input type="search" id="parentSearchInput" class="lineage-search-input" placeholder="Search registered entities by REG-* code, name, or modality (e.g., REG-PLAS-0088)..." />
+                      </div>
+                      <div class="selected-parents-chips" id="selectedParentsChips"></div>
+                      <div class="lineage-candidates" id="lineageCandidatesList"></div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Section 4: Biosafety Level, GHS Hazards & Controlled Substance Flags -->
+              <section class="panel" aria-labelledby="sec4Title">
+                <div class="panel-head">
+                  <div>
+                    <div class="step-badge-row">
+                      <span class="step-num">4</span>
+                      <h2 class="panel-title" id="sec4Title">Biosafety Level (BSL), GHS Pictograms &amp; Safety Flags</h2>
+                    </div>
+                    <p class="panel-sub">Enforces lab containment banners, PPE checklists, and DEA precursor tracking on downstream ELN runs (ELN-008).</p>
+                  </div>
+                  <span class="tag tag-info mono" id="sec4SafetyTag">BSL_1 · 0 GHS</span>
+                </div>
+                <div class="panel-body">
+                  <div class="field" style="margin-bottom:14px;">
+                    <label><span>Biosafety &amp; Containment Level (`biosafetyLevel`)<span class="req-star">*</span></span></label>
+                    <div class="bsl-grid" id="bslGrid" role="radiogroup" aria-label="Biosafety Level"></div>
+                  </div>
+
+                  <div class="field" style="margin-bottom:14px;">
+                    <label>
+                      <span>GHS Chemical &amp; Biological Hazard Pictograms (`ghsHazardCodes`)</span>
+                      <button type="button" class="btn xs ghost" id="btnClearGhs">Clear GHS</button>
+                    </label>
+                    <div class="ghs-grid" id="ghsGrid" role="group" aria-label="GHS Hazard Codes"></div>
+                  </div>
+
+                  <div class="switch-row" id="controlledSubstanceRow">
+                    <div>
+                      <div style="font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:7px;">
+                        <span>DEA / Controlled Substance or Select Agent Flag</span>
+                        <span class="tag tag-warning" id="deaBadge" style="display:none;">Dual-Custody Audit Required</span>
+                      </div>
+                      <div style="font-size:12px;color:var(--muted);margin-top:2px;">Enables mandatory witnessed drawdown ledger and EHS clearance checks on every vial aliquot.</div>
+                    </div>
+                    <label class="toggle-switch" aria-label="Controlled substance or precursor flag">
+                      <input type="checkbox" id="controlledSubstanceToggle" />
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Form Submit & Optimistic Lifecycle Footer -->
+              <div class="form-footer-bar">
+                <div class="footer-hint" id="footerValidationHint">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+                  <span>Complete entity name and unique canonical sequence/SMILES to enable registration.</span>
+                </div>
+                <div class="footer-actions">
+                  <button type="button" class="btn" id="btnCancelForm">Cancel</button>
+                  <button type="submit" class="btn primary" id="btnSubmitEntity" style="color:#ffffff !important;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"></path><path d="M9 12l2 2 4-4"></path></svg>
+                    <span id="btnSubmitLabel">Register Scientific Entity</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT STICKY LIVE PREVIEW & GOVERNANCE RAIL -->
+            <aside class="sticky-rail" aria-label="Live registration preview and compliance gates">
+              <!-- Dark Live Registry Certificate Card -->
+              <div class="live-hero-card">
+                <div class="hero-top-row">
+                  <span class="hero-eyebrow" id="heroModeEyebrow">LIVE REGISTRY MINT PREVIEW</span>
+                  <span class="tag tag-primary" id="heroClassBadge">PROTEIN_ANTIBODY</span>
+                </div>
+
+                <div class="reg-id-preview" id="heroRegIdPreview">REG-PROT-00422</div>
+                <div class="entity-name-preview" id="heroNamePreview">Untitled Scientific Entity</div>
+
+                <div class="uniqueness-gate-pill idle" id="heroUniquenessPill">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4M12 16h.01"></path></svg>
+                  <span id="heroUniquenessText">Awaiting canonical structure</span>
+                </div>
+
+                <div class="hero-mini-metrics">
+                  <div class="hero-stat">
+                    <div class="hero-stat-label">Molecular Weight</div>
+                    <div class="hero-stat-val mono" id="heroMwVal">—</div>
+                  </div>
+                  <div class="hero-stat">
+                    <div class="hero-stat-label">Extinction &epsilon;</div>
+                    <div class="hero-stat-val mono" id="heroExtVal">—</div>
+                  </div>
+                  <div class="hero-stat">
+                    <div class="hero-stat-label">Confidentiality</div>
+                    <div class="hero-stat-val" id="heroTierVal">STANDARD_RD</div>
+                  </div>
+                  <div class="hero-stat">
+                    <div class="hero-stat-label">Containment</div>
+                    <div class="hero-stat-val mono" id="heroBslVal">BSL_1</div>
+                  </div>
+                </div>
+
+                <div class="hero-sha-box">
+                  <div class="hero-sha-label">
+                    <span>Canonical SHA-256 Fingerprint</span>
+                    <span id="heroSeqLenLabel">0 nt/aa</span>
+                  </div>
+                  <div class="mono" id="heroShaShort" style="word-break:break-all;font-size:10.5px;">Not yet computed</div>
+                </div>
+              </div>
+
+              <!-- 4-Gate Pre-Registration Compliance Checklist -->
+              <div class="checklist-card">
+                <div class="rail-card-head">
+                  <h3 class="rail-card-title">Registration Readiness Gates</h3>
+                  <span class="tag tag-primary mono" id="gateProgressBadge">1 / 4</span>
+                </div>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill" id="gateProgressFill" style="width:25%;"></div>
+                </div>
+                <div class="gate-list" id="gateChecklist"></div>
+              </div>
+
+              <!-- Live Inline SVG Parent-Child Lineage Graph Preview (ELN-007) -->
+              <div class="checklist-card">
+                <div class="rail-card-head">
+                  <h3 class="rail-card-title">Live Genetic / Synthetic Lineage</h3>
+                  <span class="tag tag-teal mono" id="dagNodeCountTag">1 node</span>
+                </div>
+                <div class="dag-preview-wrap" id="lineageDagContainer"></div>
+                <p class="field-helper" style="margin-top:8px;" id="dagHelperText">Select one or more parent entities in Step 3 to preview multi-generation lineage before minting.</p>
+              </div>
+
+              <!-- Active Safety & PPE Summary Card -->
+              <div class="checklist-card">
+                <div class="rail-card-head">
+                  <h3 class="rail-card-title">Lab Safety &amp; PPE Clearance</h3>
+                  <span class="tag tag-info mono" id="safetySummaryBslTag">BSL_1</span>
+                </div>
+                <div id="safetySummaryBody" style="font-size:12.5px;color:var(--muted);"></div>
+              </div>
+            </aside>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- Custom Non-Native Confirmation Modal (#rapiderConfirmOkBtn) -->
+  <div class="modal-overlay" id="confirmModalOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="confirmModalTitle">Confirm Action</h3>
+        <button type="button" class="btn xs" id="btnCloseConfirmModal" aria-label="Close confirmation">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.55;"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn sm" id="btnCancelConfirmModal">Cancel</button>
+        <button type="button" class="btn sm danger" id="rapiderConfirmOkBtn" style="color:#ffffff !important;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contextual Ask Rapider Scientific Copilot Modal -->
+  <div class="modal-overlay" id="aiModalOverlay" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6854df" stroke-width="2.1"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+          <h3 class="modal-title" id="aiModalTitle">Scientific Registry Registration Copilot</h3>
+        </div>
+        <button type="button" class="btn xs" id="btnCloseAiModal" aria-label="Close copilot">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="ai-prompts">
+          <button type="button" class="ai-prompt-btn" data-ai-preset="Check if my current sequence duplicates any existing corporate IndResearchEntity">Check Sequence Uniqueness</button>
+          <button type="button" class="ai-prompt-btn" data-ai-preset="Suggest molecular weight, extinction coefficient, and BSL classification for my current modality">Suggest MW &amp; BSL</button>
+          <button type="button" class="ai-prompt-btn" data-ai-preset="Recommend parent lineage entities for humanized anti-HER2 antibody variants">Recommend HER2 Lineage</button>
+        </div>
+        <div class="ai-thread" id="aiThread"></div>
+        <form id="aiCopilotForm" style="display:flex;gap:8px;">
+          <input type="text" id="aiPromptInput" class="input" placeholder="Ask about sequence collisions, MW calculation, BSL/GHS safety, or parent lineage..." />
+          <button type="submit" class="btn primary" style="color:#ffffff !important;">Ask</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. AUTHENTIC DOMAIN REFERENCE DATA (Synchronized with sample-data.json)
+         ===================================================================== */
+      const PREVIEW_ENTITIES = [
+        {
+          id: 'ent-plas-0088',
+          registryId: 'REG-PLAS-0088',
+          name: 'pCDNA3.4-HER2-VH-VL-Master',
+          entityClass: 'PLASMID_DNA',
+          canonicalSequenceOrSmiles: "5'-ATGGAGACAGACACACTCCTGCTATGGGTACTGCTGCTCTGGGTTCCAGGTTCCACTGGTGAGGTGCAGCTGGTGGAGTCTGGGGGAGGCTTGGTCCAGCCTGGGGGGTCCCTGAGACTCTCCTGTGCAGCCTCTGGATTCAACATTAAAGACACCTATATACACTGGGTGCGCCAGGCTCCAGGGAAGGGGCTGGAGTGGGTCGCACGTATTTATCCTACGAATGGTTATACTAGATATGCCGATAGCGTCAAGGGCCGATTCACCATCTCCGCAGACACTTCCAAGAACACGGCCTACCTGCAAATGAACAGCCTGAGAGCCGAGGACACGGCCGTGTATTACTGTAGCCGCTGGGGAGGGGACGGCTTCTATGCTATGGACTACTGGGGCCAAGGAACCCTGGTCACCGTCTCCTCAG-3'",
+          structureHashSha256: 'a4f91e72c8b031d65f44a29e1d87c013f6e49b22d10a8c57e39f14a2b7c86d09',
+          molecularWeightDa: 4215840.25,
+          extinctionCoefficient: 124500000,
+          biosafetyLevel: 'BSL_1',
+          ghsHazardCodes: [],
+          controlledSubstanceFlag: false,
+          confidentialityTier: 'STANDARD_RD',
+          lifecycleStage: 'LEAD_OPTIMIZATION',
+          parentEntityIds: [],
+          originElnEntryId: 'eln-1105',
+          version: 2,
+          status: 'LEAD_OPTIMIZATION',
+          isDeleted: false
+        },
+        {
+          id: 'ent-cell-00112',
+          registryId: 'REG-CELL-00112',
+          name: 'CHO-K1-GS-HER2-Clone4B',
+          entityClass: 'CELL_LINE',
+          canonicalSequenceOrSmiles: 'HOST:Cricetulus_griseus_CHO-K1-GS-KO|INSERT:REG-PLAS-0088|COPY_NUM:4.2|TITER_G_L:2.85|DOUBLING_HR:17.4',
+          structureHashSha256: 'b92c47d10e6f83a51c29d04b77f8e1a36c94d2058b11e74f6a03c8d29e41b6f2',
+          molecularWeightDa: null,
+          extinctionCoefficient: null,
+          biosafetyLevel: 'BSL_2',
+          ghsHazardCodes: ['GHS08'],
+          controlledSubstanceFlag: false,
+          confidentialityTier: 'STANDARD_RD',
+          lifecycleStage: 'PRECLINICAL_PILOT',
+          parentEntityIds: ['ent-plas-0088'],
+          originElnEntryId: 'eln-1105',
+          version: 3,
+          status: 'PRECLINICAL_PILOT',
+          isDeleted: false
+        },
+        {
+          id: 'ent-prot-00419',
+          registryId: 'REG-PROT-00419',
+          name: 'mAb-HER2-v4 (Lead Humanized IgG1)',
+          entityClass: 'PROTEIN_ANTIBODY',
+          canonicalSequenceOrSmiles: 'EVQLVESGGGLVQPGGSLRLSCAASGFNIKDTYIHWVRQAPGKGLEWVARIYPTNGYTRYADSVKGRFTISADTSKNTAYLQMNSLRAEDTAVYYCSRWGGDGFYAMDYWGQGTLVTVSSASTKGPSVFPLAPSSKSTSGGTAALGCLVKDYFPEPVTVSWNSGALTSGVHTFPAVLQSSGLYSLSSVVTVPSSSLGTQTYICNVNHKPSNTKVDKKVEPKSCDKTHTCPPCPAPELLGGPSVFLFPPKPKDTLMISRTPEVTCVVVDVSHEDPEVKFNWYVDGVEVHNAKTKPREEQYNSTYRVVSVLTVLHQDWLNGKEYKCKVSNKALPAPIEKTISKAKGQPREPQVYTLPPSREEMTKNQVSLTCLVKGFYPSDIAVEWESNGQPENNYKTTPPVLDSDGSFFLYSKLTVDKSRWQQGNVFSCSVMHEALHNHYTQKSLSLSPGK',
+          structureHashSha256: 'c7e310a9f54d82b16e07f4c9a3d582e10b76c4a8d2f95e13b08a6c74f1e29d5b',
+          molecularWeightDa: 148210.45,
+          extinctionCoefficient: 214500,
+          biosafetyLevel: 'BSL_1',
+          ghsHazardCodes: [],
+          controlledSubstanceFlag: false,
+          confidentialityTier: 'STANDARD_RD',
+          lifecycleStage: 'PRECLINICAL_PILOT',
+          parentEntityIds: ['ent-plas-0088', 'ent-cell-00112'],
+          originElnEntryId: 'eln-1104',
+          version: 4,
+          status: 'PRECLINICAL_PILOT',
+          isDeleted: false
+        },
+        {
+          id: 'ent-prot-00420',
+          registryId: 'REG-PROT-00420',
+          name: 'mAb-HER2-v5 (Fc-Silent N297A Variant)',
+          entityClass: 'PROTEIN_ANTIBODY',
+          canonicalSequenceOrSmiles: 'EVQLVESGGGLVQPGGSLRLSCAASGFNIKDTYIHWVRQAPGKGLEWVARIYPTNGYTRYADSVKGRFTISADTSKNTAYLQMNSLRAEDTAVYYCSRWGGDGFYAMDYWGQGTLVTVSSASTKGPSVFPLAPSSKSTSGGTAALGCLVKDYFPEPVTVSWNSGALTSGVHTFPAVLQSSGLYSLSSVVTVPSSSLGTQTYICNVNHKPSNTKVDKKVEPKSCDKTHTCPPCPAPELLGGPSVFLFPPKPKDTLMISRTPEVTCVVVDVSHEDPEVKFNWYVDGVEVHNAKTKPREEQYASTYRVVSVLTVLHQDWLNGKEYKCKVSNKALPAPIEKTISKAKGQPREPQVYTLPPSREEMTKNQVSLTCLVKGFYPSDIAVEWESNGQPENNYKTTPPVLDSDGSFFLYSKLTVDKSRWQQGNVFSCSVMHEALHNHYTQKSLSLSPGK',
+          structureHashSha256: 'd8a14f6c2e93b7054a81c6f29e04d7b35c19a8e6f04b2d71c5e83a96f1d40c82',
+          molecularWeightDa: 148124.3,
+          extinctionCoefficient: 214500,
+          biosafetyLevel: 'BSL_1',
+          ghsHazardCodes: [],
+          controlledSubstanceFlag: false,
+          confidentialityTier: 'STANDARD_RD',
+          lifecycleStage: 'LEAD_OPTIMIZATION',
+          parentEntityIds: ['ent-plas-0088', 'ent-cell-00112'],
+          originElnEntryId: 'eln-1105',
+          version: 2,
+          status: 'LEAD_OPTIMIZATION',
+          isDeleted: false
+        },
+        {
+          id: 'ent-prot-00421',
+          registryId: 'REG-PROT-00421',
+          name: 'mAb-HER2-v6 (Affinity-Tuned Y102F)',
+          entityClass: 'PROTEIN_ANTIBODY',
+          canonicalSequenceOrSmiles: 'EVQLVESGGGLVQPGGSLRLSCAASGFNIKDTYIHWVRQAPGKGLEWVARIYPTNGYTRYADSVKGRFTISADTSKNTAYLQMNSLRAEDTAVYYCSRWGGDGFFAMDYWGQGTLVTVSSASTKGPSVFPLAPSSKSTSGGTAALGCLVKDYFPEPVTVSWNSGALTSGVHTFPAVLQSSGLYSLSSVVTVPSSSLGTQTYICNVNHKPSNTKVDKKVEPKSCDKTHTCPPCPAPELLGGPSVFLFPPKPKDTLMISRTPEVTCVVVDVSHEDPEVKFNWYVDGVEVHNAKTKPREEQYNSTYRVVSVLTVLHQDWLNGKEYKCKVSNKALPAPIEKTISKAKGQPREPQVYTLPPSREEMTKNQVSLTCLVKGFYPSDIAVEWESNGQPENNYKTTPPVLDSDGSFFLYSKLTVDKSRWQQGNVFSCSVMHEALHNHYTQKSLSLSPGK',
+          structureHashSha256: 'e2f59c80a17b46d39f2c8e15b40a6d97e31c5b84a09f2d61c7e48b53a90f1e64',
+          molecularWeightDa: 148178.42,
+          extinctionCoefficient: 211520,
+          biosafetyLevel: 'BSL_1',
+          ghsHazardCodes: [],
+          controlledSubstanceFlag: false,
+          confidentialityTier: 'STANDARD_RD',
+          lifecycleStage: 'DISCOVERY',
+          parentEntityIds: ['ent-plas-0088'],
+          originElnEntryId: 'eln-1109',
+          version: 1,
+          status: 'DISCOVERY',
+          isDeleted: false
+        },
+        {
+          id: 'ent-olig-00305',
+          registryId: 'REG-OLIG-00305',
+          name: 'sgRNA-PCSK9-ABE8e-Exon4',
+          entityClass: 'OLIGO_CRISPR',
+          canonicalSequenceOrSmiles: "5'-mG*mC*mC*CUGGCUCUGCUGGCCUUGUUUUAGAGCUAGAAAUAGCAAGUUAAAAUAAGGCUAGUCCGUUAUCAACUUGAAAAAGUGGCACCGAGUCGGUGCmU*mU*mU*U-3'",
+          structureHashSha256: 'f04b72e8d91c5a638e04f1b9c27d5a83e61f04c9b82a5d73e91f6c40b2a85d17',
+          molecularWeightDa: 32418.9,
+          extinctionCoefficient: 962400,
+          biosafetyLevel: 'BSL_2',
+          ghsHazardCodes: ['GHS07'],
+          controlledSubstanceFlag: false,
+          confidentialityTier: 'STEALTH_RESTRICTED',
+          lifecycleStage: 'LEAD_OPTIMIZATION',
+          parentEntityIds: [],
+          originElnEntryId: 'eln-1107',
+          version: 2,
+          status: 'LEAD_OPTIMIZATION',
+          isDeleted: false
+        },
+        {
+          id: 'ent-chem-01908',
+          registryId: 'REG-CHEM-01908',
+          name: 'RPD-4022 (Reversible BTK Kinase Inhibitor)',
+          entityClass: 'SMALL_MOLECULE',
+          canonicalSequenceOrSmiles: 'CC1=CC(=C(C=C1NC(=O)C2=CN=C(N=C2N)NC3=CC=C(C=C3)N4CCN(CC4)C)F)C(=O)NC5=CC=CC(C(F)(F)F)=C5',
+          structureHashSha256: '91c6e4b208f5a73d1e94c82b6f05a3d7c1e89b46f20a5d83c71e4b90a6f28d35',
+          molecularWeightDa: 564.58,
+          extinctionCoefficient: 28400,
+          biosafetyLevel: 'CHEM_FUME_HOOD',
+          ghsHazardCodes: ['GHS06', 'GHS08'],
+          controlledSubstanceFlag: false,
+          confidentialityTier: 'STEALTH_RESTRICTED',
+          lifecycleStage: 'LEAD_OPTIMIZATION',
+          parentEntityIds: [],
+          originElnEntryId: 'eln-1106',
+          version: 3,
+          status: 'LEAD_OPTIMIZATION',
+          isDeleted: false
+        },
+        {
+          id: 'ent-poly-00074',
+          registryId: 'REG-POLY-00074',
+          name: 'PEG-b-PLGA-75-25-Triblock (45 kDa)',
+          entityClass: 'POLYMER_MATERIAL',
+          canonicalSequenceOrSmiles: 'CO[CH2CH2O]114-[C(=O)CH(CH3)O]375-[C(=O)CH2O]125-H',
+          structureHashSha256: '74e9a1c5b82f06d34c91e7a2b58f04d6c3e19a7b82f50d64c1e9a3b78f25d041',
+          molecularWeightDa: 45200.0,
+          extinctionCoefficient: null,
+          biosafetyLevel: 'BSL_1',
+          ghsHazardCodes: ['GHS02'],
+          controlledSubstanceFlag: false,
+          confidentialityTier: 'STANDARD_RD',
+          lifecycleStage: 'PRECLINICAL_PILOT',
+          parentEntityIds: [],
+          originElnEntryId: 'eln-1108',
+          version: 2,
+          status: 'PRECLINICAL_PILOT',
+          isDeleted: false
+        },
+        {
+          id: 'ent-form-00210',
+          registryId: 'REG-FORM-00210',
+          name: 'DepotGel-PLGA-28d Sustained Release Formulation',
+          entityClass: 'FORMULATION_RECIPE',
+          canonicalSequenceOrSmiles: 'RECIPE:REG-POLY-00074(15.0%w/v)+TREHALOSE(4.5%w/v)+POLYSORBATE20(0.05%w/v)+HISTIDINE_20mM_pH6.0',
+          structureHashSha256: '63b8d2f4a91e07c53b82d6f1a49e05c7b2d8a6f39e14c075b8d2f6a91e4c0358',
+          molecularWeightDa: null,
+          extinctionCoefficient: null,
+          biosafetyLevel: 'BSL_1',
+          ghsHazardCodes: [],
+          controlledSubstanceFlag: false,
+          confidentialityTier: 'STANDARD_RD',
+          lifecycleStage: 'GRADUATED_TO_PLM',
+          parentEntityIds: ['ent-poly-00074'],
+          originElnEntryId: 'eln-1108',
+          version: 5,
+          status: 'GRADUATED_TO_PLM',
+          isDeleted: false
+        }
+      ];
+
+      const PREVIEW_ELN_ENTRIES = [
+        { id: 'eln-1104', entryNumber: 'ELN-2026-1104', title: 'GLP SEC-UPLC Purity & Biacore SPR Kinetics for mAb-HER2-v4 Lead Batch', status: 'WITNESSED_LOCKED', regulatedMode: 'GLP_GXP_21CFR11', isDeleted: false },
+        { id: 'eln-1105', entryNumber: 'ELN-2026-1105', title: 'Transient ExpiCHO Expression & Protein-A Capture of mAb-HER2-v5 Fc-Silent', status: 'AWAITING_WITNESS', regulatedMode: 'PATENT_WITNESSED', isDeleted: false },
+        { id: 'eln-1106', entryNumber: 'ELN-2026-1106', title: 'HATU Amide Coupling Scale-Up & SAR Profiling of BTK Lead RPD-4022', status: 'AWAITING_WITNESS', regulatedMode: 'GLP_GXP_21CFR11', isDeleted: false },
+        { id: 'eln-1107', entryNumber: 'ELN-2026-1107', title: 'sgRNA-PCSK9-ABE8e Base-Editing Potency Screen in Primary Hepatocytes', status: 'IN_PROGRESS', regulatedMode: 'PATENT_WITNESSED', isDeleted: false },
+        { id: 'eln-1108', entryNumber: 'ELN-2026-1108', title: 'Double-Emulsion PLGA Microsphere Encapsulation & 28-Day Release Profile', status: 'WITNESSED_LOCKED', regulatedMode: 'GLP_GXP_21CFR11', isDeleted: false },
+        { id: 'eln-1109', entryNumber: 'ELN-2026-1109', title: 'mAb-HER2-v6 Affinity-Tuned Thermal Stress & SEC Purity Audit', status: 'REJECTED_NEEDS_REVISION', regulatedMode: 'GLP_GXP_21CFR11', isDeleted: false },
+        { id: 'eln-1110', entryNumber: 'ELN-2026-1110', title: 'Exploratory Formulation Buffer Screen (Histidine vs. Acetate pH 5.5–6.5)', status: 'IN_PROGRESS', regulatedMode: 'EXPLORATORY_NON_GXP', isDeleted: false }
+      ];
+
+      const MODALITIES = [
+        {
+          key: 'PROTEIN_ANTIBODY',
+          label: 'Protein / mAb',
+          prefix: 'REG-PROT',
+          hint: '1-letter AA sequence',
+          formatHint: '1-letter Amino Acid (FASTA / Raw)',
+          placeholder: 'EVQLVESGGGLVQPGGSLRLSCAASGFNIKDTYIHWVRQAPGKGLEWVARIYPTNGYTRY...',
+          defaultBsl: 'BSL_1',
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 20v-7M12 13L5 5M12 13l7-8M8 5l-3 3M16 5l3 3"></path></svg>'
+        },
+        {
+          key: 'PLASMID_DNA',
+          label: 'Plasmid DNA',
+          prefix: 'REG-PLAS',
+          hint: "5'->3' dsDNA bp",
+          formatHint: "5'->3' Nucleotide Sequence (A/T/G/C)",
+          placeholder: "5'-ATGGAGACAGACACACTCCTGCTATGGGTACTGCTGCTCTGGGTTCCAGGTTCCACTGGTGAG...-3'",
+          defaultBsl: 'BSL_1',
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 6.9 4"></path><path d="M16 12h4"></path></svg>'
+        },
+        {
+          key: 'OLIGO_CRISPR',
+          label: 'Oligo / CRISPR',
+          prefix: 'REG-OLIG',
+          hint: 'sgRNA / ASO strand',
+          formatHint: 'RNA / Modified Oligo (5\'-3\' + * / m)',
+          placeholder: "5'-mG*mC*mC*CUGGCUCUGCUGGCCUUGUUUUAGAGCUAGAAAUAGCAAGUUAAAAU...-3'",
+          defaultBsl: 'BSL_2',
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 6c4 0 4 12 8 12s4-12 8-12"></path><path d="M4 18c4 0 4-12 8-12s4 12 8 12"></path></svg>'
+        },
+        {
+          key: 'CELL_LINE',
+          label: 'Cell Line',
+          prefix: 'REG-CELL',
+          hint: 'Host + Insert spec',
+          formatHint: 'Canonical Host / Insert / Copy Descriptor',
+          placeholder: 'HOST:Cricetulus_griseus_CHO-K1-GS-KO|INSERT:REG-PLAS-0088|COPY_NUM:4.5|TITER_G_L:3.10',
+          defaultBsl: 'BSL_2',
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"></circle><circle cx="10.5" cy="11" r="3"></circle><circle cx="15.5" cy="14.5" r="1.2" fill="currentColor"></circle></svg>'
+        },
+        {
+          key: 'SMALL_MOLECULE',
+          label: 'Small Molecule',
+          prefix: 'REG-CHEM',
+          hint: 'Canonical SMILES',
+          formatHint: 'Canonical Isomeric SMILES (Case-Sensitive)',
+          placeholder: 'CC1=CC(=C(C=C1NC(=O)C2=CN=C(N=C2N)NC3=CC=CC=C3)F)C(=O)NC4=CC=CC(F)=C4',
+          defaultBsl: 'CHEM_FUME_HOOD',
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"></polygon><path d="M12 6l5 3v6"></path></svg>'
+        },
+        {
+          key: 'POLYMER_MATERIAL',
+          label: 'Polymer / Material',
+          prefix: 'REG-POLY',
+          hint: 'Block repeat notation',
+          formatHint: 'BigSMILES / Block Copolymer Notation',
+          placeholder: 'CO[CH2CH2O]114-[C(=O)CH(CH3)O]375-[C(=O)CH2O]125-H',
+          defaultBsl: 'BSL_1',
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="5" cy="12" r="2.5"></circle><circle cx="12" cy="7" r="2.5"></circle><circle cx="19" cy="12" r="2.5"></circle><path d="M7.2 10.6l2.8-2.1M14 8.5l2.8 2.1"></path></svg>'
+        },
+        {
+          key: 'FORMULATION_RECIPE',
+          label: 'Formulation Recipe',
+          prefix: 'REG-FORM',
+          hint: 'Excipient composition',
+          formatHint: 'Canonical Recipe Composition String',
+          placeholder: 'RECIPE:REG-PROT-00419(20.0mg/mL)+HISTIDINE(20mM,pH6.0)+SUCROSE(240mM)+PS80(0.02%)',
+          defaultBsl: 'BSL_1',
+          icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 3h6"></path><path d="M10 3v6.2L4.6 18.4A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.6L14 9.2V3"></path></svg>'
+        }
+      ];
+
+      const BSL_LEVELS = [
+        { key: 'BSL_1', label: 'BSL-1', sub: 'Standard bench & gloves', ppe: ['Nitrile Gloves', 'Lab Coat', 'Safety Glasses'], risk: false },
+        { key: 'BSL_2', label: 'BSL-2', sub: 'Certified BSC Class II', ppe: ['BSL-2 Biosafety Cabinet', 'Double Nitrile Gloves', 'Dedicated Lab Coat', 'Autoclave Waste'], risk: false },
+        { key: 'BSL_3', label: 'BSL-3', sub: 'Negative pressure + PAPR', ppe: ['Negative-Pressure Suite', 'PAPR / N95 Respirator', 'Wrap-Front Gown', 'EHS Escort'], risk: true },
+        { key: 'BSL_4', label: 'BSL-4', sub: 'Max containment suit', ppe: ['Positive-Pressure Encapsulated Suit', 'Airlock Shower', 'Dual-Person Protocol'], risk: true },
+        { key: 'CHEM_FUME_HOOD', label: 'Fume Hood', sub: 'Certified chemical sash', ppe: ['Certified Chemical Fume Hood', 'Flame-Resistant Coat', 'Viton/Nitrile Gloves', 'Splash Goggles'], risk: false }
+      ];
+
+      const GHS_CODES = [
+        {
+          code: 'GHS02',
+          name: 'Flammable',
+          desc: 'Solvents, pyrophorics',
+          svg: '<svg class="ghs-diamond-svg" viewBox="0 0 40 40"><rect x="7" y="7" width="26" height="26" rx="2" transform="rotate(45 20 20)" fill="#ffffff" stroke="#d63649" stroke-width="2.6"></rect><path d="M20 11c2.5 3.3 4.2 5.4 4.2 8.2a4.2 4.2 0 0 1-8.4 0c0-1.6.7-3.1 1.7-4.5.3 1.4 1.1 2 1.8 2-.4-2.1-.1-3.9.7-5.7z" fill="#172137"></path><path d="M14 26h12" stroke="#172137" stroke-width="1.8" stroke-linecap="round"></path></svg>'
+        },
+        {
+          code: 'GHS06',
+          name: 'Acute Toxicity',
+          desc: 'Fatal / toxic on exposure',
+          svg: '<svg class="ghs-diamond-svg" viewBox="0 0 40 40"><rect x="7" y="7" width="26" height="26" rx="2" transform="rotate(45 20 20)" fill="#ffffff" stroke="#d63649" stroke-width="2.6"></rect><circle cx="20" cy="17.5" r="4.3" fill="#172137"></circle><circle cx="18.4" cy="17" r="1" fill="#ffffff"></circle><circle cx="21.6" cy="17" r="1" fill="#ffffff"></circle><path d="M14.5 25l11-4M25.5 25l-11-4" stroke="#172137" stroke-width="1.9" stroke-linecap="round"></path></svg>'
+        },
+        {
+          code: 'GHS07',
+          name: 'Irritant / Harmful',
+          desc: 'Skin/eye sensitization',
+          svg: '<svg class="ghs-diamond-svg" viewBox="0 0 40 40"><rect x="7" y="7" width="26" height="26" rx="2" transform="rotate(45 20 20)" fill="#ffffff" stroke="#d63649" stroke-width="2.6"></rect><path d="M20 12.5v9.5" stroke="#172137" stroke-width="3" stroke-linecap="round"></path><circle cx="20" cy="26.2" r="1.7" fill="#172137"></circle></svg>'
+        },
+        {
+          code: 'GHS08',
+          name: 'Health Hazard',
+          desc: 'CMR / target organ toxicity',
+          svg: '<svg class="ghs-diamond-svg" viewBox="0 0 40 40"><rect x="7" y="7" width="26" height="26" rx="2" transform="rotate(45 20 20)" fill="#ffffff" stroke="#d63649" stroke-width="2.6"></rect><circle cx="20" cy="14" r="2.3" fill="#172137"></circle><path d="M14.5 26c.5-4.2 2.5-6.8 5.5-6.8s5 2.6 5.5 6.8" fill="#172137"></path><path d="M20 19.5l1.1 2.2 2.4.3-1.7 1.6.4 2.4-2.2-1.1-2.2 1.1.4-2.4-1.7-1.6 2.4-.3z" fill="#ffffff"></path></svg>'
+        },
+        {
+          code: 'GHS05',
+          name: 'Corrosive',
+          desc: 'Strong acids / bases',
+          svg: '<svg class="ghs-diamond-svg" viewBox="0 0 40 40"><rect x="7" y="7" width="26" height="26" rx="2" transform="rotate(45 20 20)" fill="#ffffff" stroke="#d63649" stroke-width="2.6"></rect><path d="M13 15l5 3M27 15l-5 3" stroke="#172137" stroke-width="2.2" stroke-linecap="round"></path><path d="M13 25h6M21 25h6" stroke="#172137" stroke-width="2.2" stroke-linecap="round"></path><circle cx="17" cy="21.5" r="1.2" fill="#172137"></circle><circle cx="23" cy="21.5" r="1.2" fill="#172137"></circle></svg>'
+        },
+        {
+          code: 'GHS09',
+          name: 'Environmental',
+          desc: 'Aquatic hazard disposal',
+          svg: '<svg class="ghs-diamond-svg" viewBox="0 0 40 40"><rect x="7" y="7" width="26" height="26" rx="2" transform="rotate(45 20 20)" fill="#ffffff" stroke="#d63649" stroke-width="2.6"></rect><path d="M16 25v-8M16 19l-3-2M16 21l3-2" stroke="#172137" stroke-width="1.8" stroke-linecap="round"></path><ellipse cx="23.5" cy="23.5" rx="3.4" ry="1.8" fill="#172137"></ellipse></svg>'
+        }
+      ];
+
+      /* =====================================================================
+         2. APPLICATION STATE
+         ===================================================================== */
+      const state = {
+        mode: 'create', // 'create' | 'edit'
+        editingId: null,
+        entities: [],
+        elnEntries: [],
+        form: {
+          entityClass: 'PROTEIN_ANTIBODY',
+          name: '',
+          lifecycleStage: 'DISCOVERY',
+          confidentialityTier: 'STANDARD_RD',
+          canonicalSequenceOrSmiles: '',
+          molecularWeightDa: '',
+          extinctionCoefficient: '',
+          originElnEntryId: '',
+          parentEntityIds: [],
+          biosafetyLevel: 'BSL_1',
+          ghsHazardCodes: [],
+          controlledSubstanceFlag: false
+        },
+        parentSearch: '',
+        computedHash: '',
+        normalizedSeq: '',
+        duplicateMatch: null,
+        isSubmitting: false,
+        dirty: false,
+        lastSavedEntity: null,
+        confirmCallback: null,
+        aiMessages: []
+      };
+
+      /* =====================================================================
+         3. UTILITIES (Escape, Crypto SHA-256, Biophysical Estimator, SWR Cache)
+         ===================================================================== */
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function showToast(message, type) {
+        const tone = type || 'info';
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          try { window.rapiderApi.showNotification({ type: tone, message: message }); } catch (_) {}
+        }
+        const stack = document.getElementById('toastStack');
+        if (!stack) return;
+        const dotColor = tone === 'success' ? '#10b981' : tone === 'error' ? '#f43f5e' : tone === 'warning' ? '#f59e0b' : '#818cf8';
+        const el = document.createElement('div');
+        el.className = 'toast-item';
+        el.innerHTML = '<span class="toast-dot" style="background:' + dotColor + ';"></span><span>' + esc(message) + '</span>';
+        stack.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(function () { el.remove(); }, 260);
+        }, 3600);
+      }
+      window.toast = showToast;
+
+      function clearSwrCache() {
+        try {
+          const keysToRemove = [];
+          for (let i = 0; i < sessionStorage.length; i++) {
+            const k = sessionStorage.key(i);
+            if (k && (k.indexOf('swr_find_') === 0 || k.indexOf('swr_count_') === 0)) {
+              keysToRemove.push(k);
+            }
+          }
+          keysToRemove.forEach(function (k) { sessionStorage.removeItem(k); });
+        } catch (_) {}
+      }
+
+      function normalizeSequence(raw, entityClass) {
+        if (!raw) return '';
+        let cleaned = String(raw).trim();
+        // Strip FASTA header lines starting with >
+        cleaned = cleaned
+          .split(/\r?\n/)
+          .filter(function (line) { return !line.trim().startsWith('>'); })
+          .join('');
+        // Remove whitespace inside sequence/SMILES
+        cleaned = cleaned.replace(/\s+/g, '');
+        if (entityClass === 'PROTEIN_ANTIBODY' || entityClass === 'PLASMID_DNA') {
+          cleaned = cleaned.toUpperCase();
+        }
+        return cleaned;
+      }
+
+      // Deterministic JS SHA-256 fallback if crypto.subtle is unavailable (e.g., file:// preview)
+      function sha256Fallback(ascii) {
+        function rightRotate(value, amount) {
+          return (value >>> amount) | (value << (32 - amount));
+        }
+        const mathPow = Math.pow;
+        const maxWord = mathPow(2, 32);
+        let result = '';
+        const words = [];
+        const asciiBitLength = ascii.length * 8;
+        let hash = sha256Fallback.h = sha256Fallback.h || [];
+        const k = sha256Fallback.k = sha256Fallback.k || [];
+        let primeCounter = k.length;
+        const isComposite = {};
+        for (let candidate = 2; primeCounter < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+            hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+          }
+        }
+        ascii += '\x80';
+        while ((ascii.length % 64) - 56) ascii += '\x00';
+        for (let i = 0; i < ascii.length; i++) {
+          const j = ascii.charCodeAt(i);
+          words[i >> 2] |= j << ((3 - i) % 4) * 8;
+        }
+        words[words.length] = (asciiBitLength / maxWord) | 0;
+        words[words.length] = asciiBitLength;
+        const h = hash.slice(0, 8);
+        for (let j = 0; j < words.length;) {
+          const w = words.slice(j, j += 16);
+          const oldHash = h.slice(0);
+          for (let i = 0; i < 64; i++) {
+            const w15 = w[i - 15], w2 = w[i - 2];
+            const a = h[0], e = h[4];
+            const temp1 = h[7]
+              + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+              + ((e & h[5]) ^ ((~e) & h[6]))
+              + k[i]
+              + (w[i] = i < 16 ? w[i] : (
+                w[i - 16]
+                + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                + w[i - 7]
+                + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+              ) | 0);
+            const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+              + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+            h.unshift((temp1 + temp2) | 0);
+            h[4] = (h[4] + temp1) | 0;
+            h.pop();
+          }
+          for (let i = 0; i < 8; i++) h[i] = (h[i] + oldHash[i]) | 0;
+        }
+        for (let i = 0; i < 8; i++) {
+          for (let j = 3; j + 1; j--) {
+            const b = (h[i] >> (j * 8)) & 255;
+            result += (b < 16 ? '0' : '') + b.toString(16);
+          }
+        }
+        return result;
+      }
+
+      async function computeSha256(text) {
+        if (!text) return '';
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const data = new TextEncoder().encode(text);
+            const hashBuf = await window.crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuf))
+              .map(function (b) { return b.toString(16).padStart(2, '0'); })
+              .join('');
+          }
+        } catch (_) {}
+        return sha256Fallback(unescape(encodeURIComponent(text)));
+      }
+
+      function computeNextRegistryId(entityClass) {
+        if (state.mode === 'edit' && state.editingId) {
+          const existing = state.entities.find(function (e) { return e.id === state.editingId; });
+          if (existing && existing.registryId) return existing.registryId;
+        }
+        const mod = MODALITIES.find(function (m) { return m.key === entityClass; }) || MODALITIES[0];
+        const prefix = mod.prefix;
+        let maxNum = 0;
+        let padLen = 5;
+        state.entities.forEach(function (e) {
+          if (!e.registryId) return;
+          if (e.registryId.indexOf(prefix + '-') === 0) {
+            const suffix = e.registryId.slice(prefix.length + 1);
+            const num = parseInt(suffix, 10);
+            if (!isNaN(num)) {
+              if (num > maxNum) maxNum = num;
+              padLen = Math.max(padLen, suffix.length);
+            }
+          }
+        });
+        if (prefix === 'REG-PLAS') padLen = 4;
+        const nextNum = maxNum > 0 ? maxNum + 1 : 1;
+        return prefix + '-' + String(nextNum).padStart(padLen, '0');
+      }
+
+      function estimateBiophysicalProperties(seq, entityClass) {
+        const clean = normalizeSequence(seq, entityClass);
+        if (!clean) return null;
+        if (entityClass === 'PROTEIN_ANTIBODY') {
+          const aaWeights = {
+            A: 89.09, R: 174.20, N: 132.12, D: 133.10, C: 121.16,
+            E: 147.13, Q: 146.15, G: 75.07, H: 155.16, I: 131.17,
+            L: 131.17, K: 146.19, M: 149.21, F: 165.19, P: 115.13,
+            S: 105.09, T: 119.12, W: 204.23, Y: 181.19, V: 117.15
+          };
+          let sum = 18.015;
+          let countW = 0, countY = 0, countC = 0, validCount = 0;
+          for (let i = 0; i < clean.length; i++) {
+            const ch = clean[i];
+            if (aaWeights[ch]) {
+              sum += aaWeights[ch] - 18.015;
+              validCount++;
+              if (ch === 'W') countW++;
+              if (ch === 'Y') countY++;
+              if (ch === 'C') countC++;
+            }
+          }
+          if (!validCount) return null;
+          // If heavy chain IgG1 (~445 aa), scale estimate cleanly to intact IgG1 (~2x HC + 2x LC or single-chain)
+          const singleChainDa = Math.round(sum * 100) / 100;
+          const isIgGHeavy = validCount >= 400 && validCount <= 480 && clean.indexOf('CPPCP') >= 0;
+          const mw = isIgGHeavy ? Math.round((singleChainDa * 3.01) * 100) / 100 : singleChainDa;
+          const epsSingle = countW * 5500 + countY * 1490 + Math.floor(countC / 2) * 125;
+          const eps = isIgGHeavy ? Math.round(epsSingle * 2.95) : epsSingle;
+          return { mw: mw, eps: eps, note: isIgGHeavy ? 'Estimated intact IgG1 tetramer (2H2L) from HC sequence' : 'ProtParam single-chain AA mass & oxidized ε280' };
+        }
+        if (entityClass === 'PLASMID_DNA') {
+          const bases = clean.replace(/[^ATGC]/g, '');
+          if (!bases.length) return null;
+          const mw = Math.round((bases.length * 650.0 + 157.9) * 100) / 100;
+          const eps = Math.round(bases.length * 13200);
+          return { mw: mw, eps: eps, note: 'dsDNA fragment estimate (' + bases.length + ' bp)' };
+        }
+        if (entityClass === 'OLIGO_CRISPR') {
+          const bases = clean.replace(/[^AUGCT]/gi, '');
+          if (!bases.length) return null;
+          const mw = Math.round((bases.length * 321.4 + 159.0) * 100) / 100;
+          const eps = Math.round(bases.length * 9600);
+          return { mw: mw, eps: eps, note: 'Modified RNA oligo estimate (' + bases.length + ' nt)' };
+        }
+        if (entityClass === 'SMALL_MOLECULE') {
+          // Rough heavy-atom SMILES mass estimate (C/c=12, N/n=14, O/o=16, F=19, S/s=32, Cl=35.5, Br=80)
+          const tokens = clean.match(/Cl|Br|[CNOSFPcnos]/g) || [];
+          if (!tokens.length) return null;
+          const weights = { C: 13.02, c: 12.8, N: 14.5, n: 14.0, O: 16.5, o: 16.0, F: 19.0, S: 32.1, s: 32.1, P: 31.0, Cl: 35.45, Br: 79.9 };
+          let mw = 0;
+          tokens.forEach(function (t) { mw += weights[t] || 12; });
+          return { mw: Math.round(mw * 100) / 100, eps: 24500, note: 'SMILES heavy-atom MW estimate (' + tokens.length + ' heavy atoms)' };
+        }
+        return null;
+      }
+
+      function navigateToRoute(routeKey, entityId) {
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          try {
+            if (entityId) {
+              window.rapiderApi.navigate([routeKey, entityId]);
+            } else {
+              window.rapiderApi.navigate([routeKey]);
+            }
+            return;
+          } catch (_) {}
+        }
+        window.location.hash = entityId
+          ? '#/' + routeKey + '/' + encodeURIComponent(entityId)
+          : '#/' + routeKey;
+      }
+
+      function closeStudioDrawerOrBack() {
+        if (window.rapiderApi && typeof window.rapiderApi.closePageDrawer === 'function') {
+          try {
+            window.rapiderApi.closePageDrawer();
+            return;
+          } catch (_) {}
+        }
+        navigateToRoute('entity-registry');
+      }
+
+      function resolveIncomingParams() {
+        let id = null;
+        let parentId = null;
+        try {
+          if (window.rapiderApi && typeof window.rapiderApi.getRouteParam === 'function') {
+            id = window.rapiderApi.getRouteParam('id') || null;
+            parentId = window.rapiderApi.getRouteParam('parentId') || null;
+          }
+        } catch (_) {}
+        if (!id) {
+          const hash = window.location.hash || '';
+          const match = hash.match(/#\/entity-drawer\/([^/?#]+)/);
+          if (match && match[1]) id = decodeURIComponent(match[1]);
+        }
+        try {
+          const hashQuery = (window.location.hash || '').split('?')[1] || '';
+          const searchStr = window.location.search ? window.location.search.slice(1) : hashQuery;
+          const sp = new URLSearchParams(searchStr);
+          if (!id && sp.get('id')) id = sp.get('id');
+          if (!parentId && sp.get('parentId')) parentId = sp.get('parentId');
+        } catch (_) {}
+        return { id: id, parentId: parentId };
+      }
+
+      /* =====================================================================
+         4. LIVE SWR DATA HYDRATION + PREVIEW FALLBACK
+         ===================================================================== */
+      async function loadRegistryData() {
+        let fetchedEntities = [];
+        let fetchedElns = [];
+
+        if (window.rapiderApi && typeof window.rapiderApi.findSWR === 'function') {
+          try {
+            const results = await Promise.all([
+              window.rapiderApi.findSWR('IndResearchEntity', {}),
+              window.rapiderApi.findSWR('IndElnEntry', {})
+            ]);
+            if (Array.isArray(results[0])) {
+              fetchedEntities = results[0].filter(function (r) { return r && r.isDeleted !== true; });
+            }
+            if (Array.isArray(results[1])) {
+              fetchedElns = results[1].filter(function (r) { return r && r.isDeleted !== true; });
+            }
+          } catch (err) {
+            console.warn('SWR hydration fallback triggered:', err);
+          }
+        }
+
+        // Hydrate with authentic domain preview data if standalone or empty preview sandbox
+        state.entities = fetchedEntities.length ? fetchedEntities : PREVIEW_ENTITIES.slice();
+        state.elnEntries = fetchedElns.length ? fetchedElns : PREVIEW_ELN_ENTRIES.slice();
+
+        // Populate edit dropdown & origin ELN picker
+        populateEditPicker();
+        populateOriginElnPicker();
+
+        const eyebrowCount = document.getElementById('registryCountEyebrow');
+        if (eyebrowCount) {
+          eyebrowCount.textContent = state.entities.length + ' Active Corporate Entities';
+        }
+
+        // Check incoming route params (edit mode or pre-linked parent)
+        const params = resolveIncomingParams();
+        if (params.id) {
+          const target = state.entities.find(function (e) {
+            return e.id === params.id || e.registryId === params.id;
+          });
+          if (target) {
+            enterEditMode(target.id);
+            return;
+          }
+        }
+        if (params.parentId) {
+          const pTarget = state.entities.find(function (e) {
+            return e.id === params.parentId || e.registryId === params.parentId;
+          });
+          if (pTarget) {
+            state.form.parentEntityIds = [pTarget.id];
+          }
+        }
+
+        renderAll();
+      }
+
+      function populateEditPicker() {
+        const sel = document.getElementById('editEntitySelect');
+        if (!sel) return;
+        sel.innerHTML = state.entities.map(function (ent) {
+          return '<option value="' + esc(ent.id) + '">' + esc(ent.registryId) + ' — ' + esc(ent.name) + '</option>';
+        }).join('');
+      }
+
+      function populateOriginElnPicker() {
+        const sel = document.getElementById('originElnSelect');
+        if (!sel) return;
+        const opts = ['<option value="">— None (Standalone Corporate Registration) —</option>'];
+        state.elnEntries.forEach(function (eln) {
+          const label = eln.entryNumber + ' · ' + eln.title + ' [' + eln.status + ']';
+          opts.push('<option value="' + esc(eln.id) + '">' + esc(label) + '</option>');
+        });
+        sel.innerHTML = opts.join('');
+        sel.value = state.form.originElnEntryId || '';
+      }
+
+      /* =====================================================================
+         5. LIVE SHA-256 DEDUPLICATION ENGINE (ELN-006)
+         ===================================================================== */
+      let hashReqSeq = 0;
+
+      async function evaluateSequenceUniqueness() {
+        const reqId = ++hashReqSeq;
+        const raw = state.form.canonicalSequenceOrSmiles;
+        const entityClass = state.form.entityClass;
+        const normalized = normalizeSequence(raw, entityClass);
+        state.normalizedSeq = normalized;
+
+        if (!normalized) {
+          state.computedHash = '';
+          state.duplicateMatch = null;
+          renderUniquenessUI();
+          renderRightRail();
+          return;
+        }
+
+        const digest = await computeSha256(normalized);
+        if (reqId !== hashReqSeq) return; // stale async race guard
+
+        state.computedHash = digest;
+
+        // Check duplicate within same entityClass (by normalized canonical string OR structureHashSha256)
+        const collision = state.entities.find(function (ent) {
+          if (ent.isDeleted === true) return false;
+          if (state.mode === 'edit' && ent.id === state.editingId) return false;
+          if (ent.entityClass !== entityClass) return false;
+          const existingNorm = normalizeSequence(ent.canonicalSequenceOrSmiles || '', ent.entityClass);
+          if (existingNorm && existingNorm === normalized) return true;
+          if (ent.structureHashSha256 && ent.structureHashSha256.toLowerCase() === digest.toLowerCase()) return true;
+          return false;
+        }) || null;
+
+        state.duplicateMatch = collision;
+        renderUniquenessUI();
+        renderRightRail();
+      }
+
+      /* =====================================================================
+         6. RENDERING FUNCTIONS
+         ===================================================================== */
+      function renderAll() {
+        renderModalityCards();
+        renderFormControlsFromState();
+        renderBslGrid();
+        renderGhsGrid();
+        renderParentLineagePicker();
+        evaluateSequenceUniqueness();
+        renderRightRail();
+      }
+
+      function renderModalityCards() {
+        const grid = document.getElementById('modalityGrid');
+        if (!grid) return;
+        grid.innerHTML = MODALITIES.map(function (mod) {
+          const isSel = state.form.entityClass === mod.key;
+          return (
+            '<button type="button" class="modality-card' + (isSel ? ' selected' : '') + '" data-modality="' + esc(mod.key) + '" role="radio" aria-checked="' + isSel + '">' +
+              '<div class="modality-card-top">' +
+                '<div class="modality-icon">' + mod.icon + '</div>' +
+                '<span class="modality-prefix mono">' + esc(mod.prefix) + '</span>' +
+              '</div>' +
+              '<div class="modality-name">' + esc(mod.label) + '</div>' +
+              '<div class="modality-hint">' + esc(mod.hint) + '</div>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function renderFormControlsFromState() {
+        const mod = MODALITIES.find(function (m) { return m.key === state.form.entityClass; }) || MODALITIES[0];
+        const nextRegId = computeNextRegistryId(state.form.entityClass);
+
+        document.getElementById('sec1PrefixTag').textContent = nextRegId;
+        document.getElementById('seqFormatHint').textContent = mod.formatHint;
+
+        const nameInput = document.getElementById('entityNameInput');
+        if (nameInput.value !== state.form.name) nameInput.value = state.form.name;
+
+        const stageSel = document.getElementById('lifecycleStageSelect');
+        if (stageSel.value !== state.form.lifecycleStage) stageSel.value = state.form.lifecycleStage;
+
+        const seqEl = document.getElementById('canonicalSeqInput');
+        seqEl.placeholder = mod.placeholder;
+        if (seqEl.value !== state.form.canonicalSequenceOrSmiles) seqEl.value = state.form.canonicalSequenceOrSmiles;
+
+        const mwEl = document.getElementById('mwInput');
+        const mwStr = state.form.molecularWeightDa === null || state.form.molecularWeightDa === undefined ? '' : String(state.form.molecularWeightDa);
+        if (mwEl.value !== mwStr) mwEl.value = mwStr;
+
+        const extEl = document.getElementById('extCoeffInput');
+        const extStr = state.form.extinctionCoefficient === null || state.form.extinctionCoefficient === undefined ? '' : String(state.form.extinctionCoefficient);
+        if (extEl.value !== extStr) extEl.value = extStr;
+
+        const elnSel = document.getElementById('originElnSelect');
+        if (elnSel && elnSel.value !== (state.form.originElnEntryId || '')) {
+          elnSel.value = state.form.originElnEntryId || '';
+        }
+
+        // Confidentiality Tier Buttons & Stealth Banner (ELN-020)
+        const isStealth = state.form.confidentialityTier === 'STEALTH_RESTRICTED';
+        const btnStd = document.getElementById('btnTierStandard');
+        const btnStealth = document.getElementById('btnTierStealth');
+        btnStd.classList.toggle('active-std', !isStealth);
+        btnStd.setAttribute('aria-checked', String(!isStealth));
+        btnStealth.classList.toggle('active-stealth', isStealth);
+        btnStealth.setAttribute('aria-checked', String(isStealth));
+        document.getElementById('stealthBanner').classList.toggle('visible', isStealth);
+
+        // Controlled Substance Switch
+        const deaToggle = document.getElementById('controlledSubstanceToggle');
+        deaToggle.checked = !!state.form.controlledSubstanceFlag;
+        document.getElementById('controlledSubstanceRow').classList.toggle('active-dea', !!state.form.controlledSubstanceFlag);
+        document.getElementById('deaBadge').style.display = state.form.controlledSubstanceFlag ? 'inline-flex' : 'none';
+
+        // Mode labels
+        const isEdit = state.mode === 'edit';
+        document.getElementById('btnModeCreate').classList.toggle('active', !isEdit);
+        document.getElementById('btnModeEdit').classList.toggle('active', isEdit);
+        document.getElementById('editPickerWrap').classList.toggle('visible', isEdit);
+        document.getElementById('breadcrumbModeLabel').textContent = isEdit ? 'Edit Registered Entity' : 'Register Scientific Entity';
+        document.getElementById('studioPageTitle').textContent = isEdit ? 'Edit Registered Entity (' + nextRegId + ')' : 'Register Scientific Entity';
+        document.getElementById('btnSubmitLabel').textContent = isEdit ? 'Save Entity Updates' : 'Register Scientific Entity';
+        document.getElementById('heroModeEyebrow').textContent = isEdit ? 'LIVE EDIT PREVIEW' : 'LIVE REGISTRY MINT PREVIEW';
+
+        updateA280Readout();
+      }
+
+      function updateA280Readout() {
+        const mw = parseFloat(state.form.molecularWeightDa);
+        const eps = parseFloat(state.form.extinctionCoefficient);
+        const el = document.getElementById('a280Readout');
+        if (!el) return;
+        if (mw > 0 && eps > 0) {
+          const abs01 = (eps / mw).toFixed(3);
+          el.textContent = 'Computed A280 (0.1% / 1 mg/mL): ' + abs01 + ' AU·cm⁻¹ (Beer-Lambert verified)';
+        } else {
+          el.textContent = 'Used for Beer-Lambert A280 / UV concentration verification.';
+        }
+      }
+
+      function renderUniquenessUI() {
+        const norm = state.normalizedSeq;
+        const hash = state.computedHash;
+        const dup = state.duplicateMatch;
+        const entityClass = state.form.entityClass;
+
+        const seqEl = document.getElementById('canonicalSeqInput');
+        const statusTag = document.getElementById('sec2StatusTag');
+        const hashDisplay = document.getElementById('hashDigestDisplay');
+        const copyBtn = document.getElementById('btnCopyHash');
+        const dupBox = document.getElementById('duplicateAlertBox');
+        const statsPills = document.getElementById('seqStatsPills');
+        const mod = MODALITIES.find(function (m) { return m.key === entityClass; }) || MODALITIES[0];
+
+        const unitLabel = entityClass === 'PROTEIN_ANTIBODY' ? 'aa' : (entityClass === 'PLASMID_DNA' ? 'bp' : (entityClass === 'OLIGO_CRISPR' ? 'nt' : 'chars'));
+        const countDisplay = norm.length + ' ' + unitLabel;
+
+        statsPills.innerHTML =
+          '<span class="tag tag-neutral mono">' + esc(countDisplay) + '</span>' +
+          '<span class="tag tag-info">' + esc(mod.formatHint) + '</span>';
+
+        if (!norm) {
+          seqEl.classList.remove('error');
+          statusTag.className = 'tag tag-neutral';
+          statusTag.textContent = 'Awaiting Input';
+          hashDisplay.textContent = 'Enter a canonical sequence, SMILES, or formulation recipe to compute uniqueness digest…';
+          copyBtn.disabled = true;
+          dupBox.classList.remove('visible');
+        } else if (dup) {
+          seqEl.classList.add('error');
+          statusTag.className = 'tag tag-danger';
+          statusTag.textContent = 'Duplicate Blocked';
+          hashDisplay.textContent = hash;
+          copyBtn.disabled = false;
+          dupBox.classList.add('visible');
+          document.getElementById('dupMatchCodeTag').textContent = dup.registryId;
+          document.getElementById('dupAlertDetail').innerHTML =
+            'Canonical structure matches active corporate record <strong class="mono">' + esc(dup.registryId) + '</strong> (' + esc(dup.name) + ', stage <strong>' + esc(dup.lifecycleStage) + '</strong>). Per <strong>ELN-006</strong>, duplicate corporate IDs cannot be minted for identical sequences/SMILES within <code>' + esc(entityClass) + '</code>. Inspect the existing dossier or register a new lot/aliquot under it.';
+        } else {
+          seqEl.classList.remove('error');
+          statusTag.className = 'tag tag-success';
+          statusTag.textContent = 'Unique SHA-256 Verified';
+          hashDisplay.textContent = hash;
+          copyBtn.disabled = false;
+          dupBox.classList.remove('visible');
+        }
+
+        renderBlueprintPreview(norm, entityClass);
+      }
+
+      function renderBlueprintPreview(norm, entityClass) {
+        const titleEl = document.getElementById('blueprintBoxTitle');
+        const metricEl = document.getElementById('blueprintBoxMetric');
+        const bodyEl = document.getElementById('blueprintPreviewContent');
+
+        if (!norm) {
+          titleEl.textContent = 'Annotated Canonical Blueprint Preview';
+          metricEl.textContent = 'Ready for canonical check';
+          bodyEl.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">Paste canonical 5\'-&gt;3\' DNA, 1-letter amino acid sequence, or canonical SMILES to inspect color-coded residues, molecular topology, and duplicate uniqueness against all active registry records.</div>';
+          return;
+        }
+
+        if (entityClass === 'PLASMID_DNA' || entityClass === 'OLIGO_CRISPR') {
+          const bases = norm.replace(/[^ATGCU]/gi, '');
+          const gc = bases.replace(/[^GC]/gi, '').length;
+          const gcPct = bases.length ? ((gc / bases.length) * 100).toFixed(1) : '0.0';
+          titleEl.textContent = entityClass === 'PLASMID_DNA' ? 'Color-Coded 5\'→3\' Nucleotide Ribbon' : 'Modified sgRNA / Oligo Strand Preview';
+          metricEl.textContent = bases.length + ' bases · GC ' + gcPct + '%';
+          const html = norm.slice(0, 480).split('').map(function (ch) {
+            const u = ch.toUpperCase();
+            if (u === 'A' || u === 'T' || u === 'G' || u === 'C' || u === 'U') {
+              return '<span class="nt-' + u + '">' + esc(ch) + '</span>';
+            }
+            return '<span>' + esc(ch) + '</span>';
+          }).join('');
+          bodyEl.innerHTML = '<div class="seq-ribbon">' + html + (norm.length > 480 ? ' <span style="color:var(--muted);">… (+' + (norm.length - 480) + ' chars)</span>' : '') + '</div>';
+          return;
+        }
+
+        if (entityClass === 'PROTEIN_ANTIBODY') {
+          const cysCount = (norm.match(/C/g) || []).length;
+          const trpCount = (norm.match(/W/g) || []).length;
+          const tyrCount = (norm.match(/Y/g) || []).length;
+          titleEl.textContent = 'Annotated Amino-Acid Residue Ribbon';
+          metricEl.textContent = norm.length + ' aa · ' + cysCount + ' Cys · ' + trpCount + ' Trp · ' + tyrCount + ' Tyr';
+          const html = norm.slice(0, 480).split('').map(function (ch) {
+            if (ch === 'C') return '<span class="aa-cys">' + esc(ch) + '</span>';
+            if ('KRH'.indexOf(ch) >= 0) return '<span class="aa-pos">' + esc(ch) + '</span>';
+            if ('DE'.indexOf(ch) >= 0) return '<span class="aa-neg">' + esc(ch) + '</span>';
+            if ('FWY'.indexOf(ch) >= 0) return '<span class="aa-arom">' + esc(ch) + '</span>';
+            return '<span class="aa-hydro">' + esc(ch) + '</span>';
+          }).join('');
+          bodyEl.innerHTML = '<div class="seq-ribbon">' + html + (norm.length > 480 ? ' <span style="color:var(--muted);">… (+' + (norm.length - 480) + ' aa)</span>' : '') + '</div>';
+          return;
+        }
+
+        if (entityClass === 'SMALL_MOLECULE') {
+          const rings = (norm.match(/[1-9]/g) || []).length / 2;
+          const fCount = (norm.match(/F/g) || []).length;
+          const nCount = (norm.match(/N|n/g) || []).length;
+          const oCount = (norm.match(/O|o/g) || []).length;
+          titleEl.textContent = 'Canonical SMILES Chemical Fingerprint';
+          metricEl.textContent = Math.max(1, Math.round(rings)) + ' rings · ' + nCount + ' N · ' + oCount + ' O · ' + fCount + ' F';
+          bodyEl.innerHTML =
+            '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">' +
+              '<svg width="118" height="62" viewBox="0 0 120 64" fill="none" aria-label="Canonical chemical scaffold diagram" style="flex-shrink:0;background:#f8f9fd;border-radius:8px;border:1px solid #e9ecf3;">' +
+                '<polygon points="28,14 42,22 42,38 28,46 14,38 14,22" stroke="#6854df" stroke-width="2" fill="#f1effd"></polygon>' +
+                '<line x1="42" y1="22" x2="58" y2="16" stroke="#172137" stroke-width="1.8"></line>' +
+                '<polygon points="72,14 86,22 86,38 72,46 58,38 58,22" stroke="#0d9488" stroke-width="2" fill="#e6f7f5"></polygon>' +
+                '<line x1="86" y1="22" x2="104" y2="16" stroke="#172137" stroke-width="1.8"></line>' +
+                '<circle cx="106" cy="15" r="4" fill="#d63649"></circle>' +
+                '<circle cx="58" cy="16" r="3" fill="#0b7ea4"></circle>' +
+              '</svg>' +
+              '<div class="mono" style="font-size:11.5px;word-break:break-all;flex:1;color:var(--ink);">' + esc(norm) + '</div>' +
+            '</div>';
+          return;
+        }
+
+        // Cell line, Polymer, Formulation Recipe structured parser
+        const parts = norm.split(/[|+]/).filter(Boolean);
+        titleEl.textContent = 'Structured Canonical Specification';
+        metricEl.textContent = parts.length + ' canonical tokens';
+        bodyEl.innerHTML =
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            parts.map(function (p) {
+              return '<span class="tag tag-neutral mono" style="font-size:11px;">' + esc(p) + '</span>';
+            }).join('') +
+          '</div>';
+      }
+
+      function renderParentLineagePicker() {
+        const chipsEl = document.getElementById('selectedParentsChips');
+        const listEl = document.getElementById('lineageCandidatesList');
+        const countTag = document.getElementById('sec3LineageCountTag');
+        const q = (state.parentSearch || '').trim().toLowerCase();
+
+        countTag.textContent = state.form.parentEntityIds.length + (state.form.parentEntityIds.length === 1 ? ' Parent Linked' : ' Parents Linked');
+
+        if (!state.form.parentEntityIds.length) {
+          chipsEl.innerHTML = '<span style="font-size:12px;color:var(--muted);">No parent entities linked yet (root construct / de-novo synthesis).</span>';
+        } else {
+          chipsEl.innerHTML = state.form.parentEntityIds.map(function (pid) {
+            const ent = state.entities.find(function (e) { return e.id === pid; });
+            const label = ent ? ent.registryId + ' · ' + ent.name : pid;
+            return (
+              '<span class="parent-chip">' +
+                '<span class="mono">' + esc(ent ? ent.registryId : pid) + '</span>' +
+                '<span style="font-weight:500;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(ent ? ent.name : '') + '</span>' +
+                '<button type="button" data-remove-parent="' + esc(pid) + '" aria-label="Remove parent ' + esc(label) + '">×</button>' +
+              '</span>'
+            );
+          }).join('');
+        }
+
+        const candidates = state.entities.filter(function (ent) {
+          if (state.mode === 'edit' && ent.id === state.editingId) return false;
+          if (!q) return true;
+          return (
+            (ent.registryId || '').toLowerCase().indexOf(q) >= 0 ||
+            (ent.name || '').toLowerCase().indexOf(q) >= 0 ||
+            (ent.entityClass || '').toLowerCase().indexOf(q) >= 0
+          );
+        });
+
+        if (!candidates.length) {
+          listEl.innerHTML = '<div style="grid-column:1/-1;padding:12px;text-align:center;font-size:12px;color:var(--muted);">No registered entities match "' + esc(state.parentSearch) + '".</div>';
+          return;
+        }
+
+        listEl.innerHTML = candidates.map(function (ent) {
+          const picked = state.form.parentEntityIds.indexOf(ent.id) >= 0;
+          return (
+            '<button type="button" class="lineage-option' + (picked ? ' picked' : '') + '" data-toggle-parent="' + esc(ent.id) + '">' +
+              '<span class="lineage-check" aria-hidden="true">' + (picked ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M20 6L9 17l-5-5"></path></svg>' : '') + '</span>' +
+              '<div class="lineage-opt-meta">' +
+                '<div class="lineage-opt-code mono">' + esc(ent.registryId) + ' <span style="font-weight:500;color:var(--muted);">· ' + esc(ent.entityClass.replace(/_/g, ' ')) + '</span></div>' +
+                '<div class="lineage-opt-name">' + esc(ent.name) + '</div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function renderBslGrid() {
+        const grid = document.getElementById('bslGrid');
+        if (!grid) return;
+        grid.innerHTML = BSL_LEVELS.map(function (b) {
+          const sel = state.form.biosafetyLevel === b.key;
+          return (
+            '<button type="button" class="bsl-btn' + (sel ? ' selected' : '') + (b.risk ? ' high-risk' : '') + '" data-bsl="' + esc(b.key) + '" role="radio" aria-checked="' + sel + '">' +
+              '<span class="bsl-code mono">' + esc(b.label) + '</span>' +
+              '<span class="bsl-sub">' + esc(b.sub) + '</span>' +
+            '</button>'
+          );
+        }).join('');
+        updateSafetyHeaderTag();
+      }
+
+      function renderGhsGrid() {
+        const grid = document.getElementById('ghsGrid');
+        if (!grid) return;
+        grid.innerHTML = GHS_CODES.map(function (g) {
+          const sel = state.form.ghsHazardCodes.indexOf(g.code) >= 0;
+          return (
+            '<button type="button" class="ghs-card' + (sel ? ' selected' : '') + '" data-ghs="' + esc(g.code) + '" aria-pressed="' + sel + '">' +
+              g.svg +
+              '<div class="ghs-meta">' +
+                '<div class="ghs-code mono">' + esc(g.code) + ' · ' + esc(g.name) + '</div>' +
+                '<div class="ghs-label">' + esc(g.desc) + '</div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+        updateSafetyHeaderTag();
+      }
+
+      function updateSafetyHeaderTag() {
+        const tag = document.getElementById('sec4SafetyTag');
+        if (tag) {
+          const gCount = state.form.ghsHazardCodes.length;
+          tag.textContent = state.form.biosafetyLevel + ' · ' + gCount + ' GHS' + (state.form.controlledSubstanceFlag ? ' · DEA' : '');
+        }
+      }
+
+      function renderRightRail() {
+        const nextRegId = computeNextRegistryId(state.form.entityClass);
+        const nameText = state.form.name.trim() || 'Untitled Scientific Entity';
+        const mw = parseFloat(state.form.molecularWeightDa);
+        const eps = parseFloat(state.form.extinctionCoefficient);
+
+        // Hero Preview Card
+        document.getElementById('heroClassBadge').textContent = state.form.entityClass;
+        document.getElementById('heroRegIdPreview').textContent = nextRegId;
+        document.getElementById('heroNamePreview').textContent = nameText;
+        document.getElementById('heroMwVal').textContent = mw > 0 ? mw.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Da' : '—';
+        document.getElementById('heroExtVal').textContent = eps > 0 ? eps.toLocaleString('en-US') + ' M⁻¹cm⁻¹' : '—';
+        document.getElementById('heroTierVal').textContent = state.form.confidentialityTier;
+        document.getElementById('heroBslVal').textContent = state.form.biosafetyLevel;
+
+        const norm = state.normalizedSeq;
+        document.getElementById('heroSeqLenLabel').textContent = norm ? (norm.length + ' chars') : '0 chars';
+        document.getElementById('heroShaShort').textContent = state.computedHash || 'Not yet computed';
+
+        // Uniqueness Pill
+        const uPill = document.getElementById('heroUniquenessPill');
+        const uText = document.getElementById('heroUniquenessText');
+        if (!norm) {
+          uPill.className = 'uniqueness-gate-pill idle';
+          uText.textContent = 'Awaiting canonical structure';
+        } else if (state.duplicateMatch) {
+          uPill.className = 'uniqueness-gate-pill duplicate';
+          uText.textContent = 'Duplicate Match: ' + state.duplicateMatch.registryId;
+        } else {
+          uPill.className = 'uniqueness-gate-pill unique';
+          uText.textContent = 'Unique Canonical Structure Verified';
+        }
+
+        // 4-Gate Readiness Checklist
+        const hasName = state.form.name.trim().length >= 2;
+        const hasSeq = norm.length >= 4;
+        const isUnique = hasSeq && !state.duplicateMatch;
+        const hasSafety = !!state.form.biosafetyLevel;
+        const hasProvenance = state.form.parentEntityIds.length > 0 || !!state.form.originElnEntryId;
+
+        const gates = [
+          {
+            label: 'Entity Class & Designation Named',
+            passed: hasName,
+            blocked: false,
+            sub: hasName ? nextRegId + ' · ' + state.form.name.trim() : 'Enter construct or compound name'
+          },
+          {
+            label: 'Canonical SHA-256 Uniqueness Gate',
+            passed: isUnique,
+            blocked: !!state.duplicateMatch,
+            sub: state.duplicateMatch
+              ? 'Blocked: Matches ' + state.duplicateMatch.registryId
+              : (isUnique ? 'Verified unique in ' + state.form.entityClass : 'Paste canonical sequence or SMILES')
+          },
+          {
+            label: 'Biosafety & GHS Safety Tagged',
+            passed: hasSafety,
+            blocked: false,
+            sub: state.form.biosafetyLevel + (state.form.ghsHazardCodes.length ? ' · ' + state.form.ghsHazardCodes.join(', ') : ' · No GHS hazards')
+          },
+          {
+            label: 'Lineage / Origin ELN Linked (Recommended)',
+            passed: hasProvenance,
+            blocked: false,
+            sub: hasProvenance
+              ? (state.form.parentEntityIds.length + ' parent(s)' + (state.form.originElnEntryId ? ' + Origin ELN' : ''))
+              : 'Optional root entity or link parent'
+          }
+        ];
+
+        const passedCount = gates.filter(function (g) { return g.passed; }).length;
+        document.getElementById('gateProgressBadge').textContent = passedCount + ' / 4';
+        const fill = document.getElementById('gateProgressFill');
+        fill.style.width = (passedCount * 25) + '%';
+        fill.style.background = state.duplicateMatch ? 'var(--danger)' : (passedCount >= 3 ? 'var(--success)' : 'var(--primary)');
+
+        document.getElementById('gateChecklist').innerHTML = gates.map(function (g) {
+          const cls = g.blocked ? ' blocked' : (g.passed ? ' passed' : '');
+          const icon = g.blocked
+            ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M18 6L6 18M6 6l12 12"></path></svg>'
+            : (g.passed
+              ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"></path></svg>'
+              : '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="4"></circle></svg>');
+          return (
+            '<div class="gate-item' + cls + '">' +
+              '<span class="gate-icon" aria-hidden="true">' + icon + '</span>' +
+              '<div style="min-width:0;">' +
+                '<div style="font-weight:650;line-height:1.3;">' + esc(g.label) + '</div>' +
+                '<div style="font-size:11.5px;opacity:0.85;margin-top:1px;">' + esc(g.sub) + '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        // Submit Button & Footer Validation Hint
+        const submitBtn = document.getElementById('btnSubmitEntity');
+        const footerHint = document.getElementById('footerValidationHint');
+        const canSubmit = hasName && isUnique && hasSafety && !state.isSubmitting;
+        submitBtn.disabled = !canSubmit;
+
+        if (state.duplicateMatch) {
+          footerHint.innerHTML = '<span class="tag tag-danger">Blocked</span><span>Duplicate sequence matches <strong>' + esc(state.duplicateMatch.registryId) + '</strong>. Registration disabled per ELN-006.</span>';
+        } else if (!hasName || !hasSeq) {
+          footerHint.innerHTML = '<span class="tag tag-neutral">Draft</span><span>Provide entity name and canonical sequence/SMILES to enable registration.</span>';
+        } else {
+          footerHint.innerHTML = '<span class="tag tag-success">Ready</span><span>SHA-256 unique check passed. Ready to mint <strong class="mono">' + esc(nextRegId) + '</strong>.</span>';
+        }
+
+        renderLiveLineageDag(nextRegId);
+        renderSafetySummaryRail();
+      }
+
+      function renderLiveLineageDag(nextRegId) {
+        const container = document.getElementById('lineageDagContainer');
+        const nodeCountTag = document.getElementById('dagNodeCountTag');
+        const helper = document.getElementById('dagHelperText');
+        const parents = state.form.parentEntityIds
+          .map(function (pid) { return state.entities.find(function (e) { return e.id === pid; }); })
+          .filter(Boolean);
+
+        // Also resolve grandparents of selected parents for 2-tier ancestry depth!
+        const grandparentIds = [];
+        parents.forEach(function (p) {
+          (p.parentEntityIds || []).forEach(function (gpId) {
+            if (grandparentIds.indexOf(gpId) < 0 && state.form.parentEntityIds.indexOf(gpId) < 0) {
+              grandparentIds.push(gpId);
+            }
+          });
+        });
+        const grandparents = grandparentIds
+          .map(function (gid) { return state.entities.find(function (e) { return e.id === gid; }); })
+          .filter(Boolean);
+
+        const totalNodes = 1 + parents.length + grandparents.length;
+        nodeCountTag.textContent = totalNodes + (totalNodes === 1 ? ' node' : ' nodes');
+
+        if (!parents.length) {
+          helper.textContent = 'Root entity (no parent constructs selected). Pick parent plasmid, cell line, or intermediate in Step 3.';
+          container.innerHTML =
+            '<svg width="100%" height="110" viewBox="0 0 340 110" aria-label="Root entity lineage diagram">' +
+              '<rect x="82" y="28" width="176" height="54" rx="10" fill="#252840" stroke="#6854df" stroke-width="2"></rect>' +
+              '<text x="170" y="51" text-anchor="middle" fill="#ffffff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">' + esc(nextRegId) + '</text>' +
+              '<text x="170" y="68" text-anchor="middle" fill="#c4b5fd" font-family="sans-serif" font-size="10.5">Root Corporate Entity</text>' +
+            '</svg>';
+          return;
+        }
+
+        helper.textContent = 'Unbroken ' + (grandparents.length ? '3-tier' : '2-tier') + ' genealogy linking ' + parents.map(function (p) { return p.registryId; }).join(' + ') + ' → ' + nextRegId + '.';
+
+        const svgH = Math.max(150, Math.max(parents.length, grandparents.length) * 52 + 44);
+        const targetX = grandparents.length ? 228 : 196;
+        const targetY = Math.round(svgH / 2) - 22;
+        const parentX = grandparents.length ? 116 : 16;
+        const gpX = 8;
+        const nodeW = grandparents.length ? 98 : 132;
+        const targetW = grandparents.length ? 104 : 134;
+
+        let edges = '';
+        let nodes = '';
+
+        // Grandparents
+        const gpStep = svgH / (grandparents.length + 1);
+        const gpCoords = {};
+        grandparents.forEach(function (gp, idx) {
+          const cy = Math.round(gpStep * (idx + 1));
+          gpCoords[gp.id] = { x: gpX + nodeW, y: cy };
+          nodes +=
+            '<rect x="' + gpX + '" y="' + (cy - 18) + '" width="' + nodeW + '" height="36" rx="7" fill="#ffffff" stroke="#d8deec" stroke-width="1.4"></rect>' +
+            '<text x="' + (gpX + nodeW / 2) + '" y="' + (cy - 2) + '" text-anchor="middle" fill="#172137" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">' + esc(gp.registryId) + '</text>' +
+            '<text x="' + (gpX + nodeW / 2) + '" y="' + (cy + 11) + '" text-anchor="middle" fill="#6e798f" font-family="sans-serif" font-size="8.5">' + esc(gp.entityClass.split('_')[0]) + '</text>';
+        });
+
+        // Parents
+        const pStep = svgH / (parents.length + 1);
+        parents.forEach(function (p, idx) {
+          const cy = Math.round(pStep * (idx + 1));
+          // Edge from grandparent to parent
+          (p.parentEntityIds || []).forEach(function (gpId) {
+            if (gpCoords[gpId]) {
+              const s = gpCoords[gpId];
+              const mx = Math.round((s.x + parentX) / 2);
+              edges += '<path d="M' + s.x + ',' + s.y + ' C' + mx + ',' + s.y + ' ' + mx + ',' + cy + ' ' + parentX + ',' + cy + '" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"></path>';
+            }
+          });
+          // Edge from parent to new entity
+          const pRight = parentX + nodeW;
+          const tMidY = targetY + 22;
+          const mx2 = Math.round((pRight + targetX) / 2);
+          edges += '<path d="M' + pRight + ',' + cy + ' C' + mx2 + ',' + cy + ' ' + mx2 + ',' + tMidY + ' ' + targetX + ',' + tMidY + '" fill="none" stroke="#6854df" stroke-width="2"></path>';
+
+          nodes +=
+            '<rect x="' + parentX + '" y="' + (cy - 19) + '" width="' + nodeW + '" height="38" rx="8" fill="#f1effd" stroke="#6854df" stroke-width="1.5"></rect>' +
+            '<text x="' + (parentX + nodeW / 2) + '" y="' + (cy - 2) + '" text-anchor="middle" fill="#4632b8" font-family="ui-monospace,monospace" font-size="9.8" font-weight="700">' + esc(p.registryId) + '</text>' +
+            '<text x="' + (parentX + nodeW / 2) + '" y="' + (cy + 11) + '" text-anchor="middle" fill="#6e798f" font-family="sans-serif" font-size="8.5">' + esc(p.entityClass.split('_')[0]) + '</text>';
+        });
+
+        // New entity node
+        nodes +=
+          '<rect x="' + targetX + '" y="' + targetY + '" width="' + targetW + '" height="44" rx="9" fill="#252840" stroke="#0d9488" stroke-width="2"></rect>' +
+          '<text x="' + (targetX + targetW / 2) + '" y="' + (targetY + 19) + '" text-anchor="middle" fill="#ffffff" font-family="ui-monospace,monospace" font-size="10.2" font-weight="700">' + esc(nextRegId) + '</text>' +
+          '<text x="' + (targetX + targetW / 2) + '" y="' + (targetY + 33) + '" text-anchor="middle" fill="#5eead4" font-family="sans-serif" font-size="8.8">' + esc(state.mode === 'edit' ? 'Updating Entity' : 'New Mint') + '</text>';
+
+        container.innerHTML = '<svg width="100%" height="' + svgH + '" viewBox="0 0 340 ' + svgH + '" aria-label="Interactive parent-child genetic lineage preview">' + edges + nodes + '</svg>';
+      }
+
+      function renderSafetySummaryRail() {
+        const bslInfo = BSL_LEVELS.find(function (b) { return b.key === state.form.biosafetyLevel; }) || BSL_LEVELS[0];
+        const bslTag = document.getElementById('safetySummaryBslTag');
+        bslTag.textContent = bslInfo.key;
+        bslTag.className = 'tag mono ' + (bslInfo.risk ? 'tag-danger' : (bslInfo.key === 'BSL_2' || bslInfo.key === 'CHEM_FUME_HOOD' ? 'tag-warning' : 'tag-info'));
+
+        const ghsPills = state.form.ghsHazardCodes.length
+          ? state.form.ghsHazardCodes.map(function (c) { return '<span class="tag tag-danger mono">' + esc(c) + '</span>'; }).join(' ')
+          : '<span class="tag tag-success">Zero GHS Hazards</span>';
+
+        const ppeHtml = bslInfo.ppe.map(function (item) {
+          return '<span class="tag tag-neutral">' + esc(item) + '</span>';
+        }).join(' ');
+
+        const deaHtml = state.form.controlledSubstanceFlag
+          ? '<div style="margin-top:9px;padding:7px 9px;border-radius:7px;background:var(--warning-soft);border:1px solid var(--warning-border);color:var(--warning);font-size:11.5px;font-weight:600;">DEA / Controlled Precursor Dual-Custody Enabled</div>'
+          : '';
+
+        document.getElementById('safetySummaryBody').innerHTML =
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;">' + ghsPills + '</div>' +
+          '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--muted);margin-bottom:5px;">Required Bench PPE</div>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;">' + ppeHtml + '</div>' +
+          deaHtml;
+      }
+
+      /* =====================================================================
+         7. MODE SWITCHING, PRESETS & FORM MUTATION LIFECYCLE
+         ===================================================================== */
+      function enterCreateMode() {
+        state.mode = 'create';
+        state.editingId = null;
+        state.form = {
+          entityClass: 'PROTEIN_ANTIBODY',
+          name: '',
+          lifecycleStage: 'DISCOVERY',
+          confidentialityTier: 'STANDARD_RD',
+          canonicalSequenceOrSmiles: '',
+          molecularWeightDa: '',
+          extinctionCoefficient: '',
+          originElnEntryId: '',
+          parentEntityIds: [],
+          biosafetyLevel: 'BSL_1',
+          ghsHazardCodes: [],
+          controlledSubstanceFlag: false
+        };
+        state.dirty = false;
+        document.getElementById('successHandoffBanner').classList.remove('visible');
+        renderAll();
+      }
+
+      function enterEditMode(entityId) {
+        const target = state.entities.find(function (e) { return e.id === entityId; }) || state.entities[0];
+        if (!target) return;
+        state.mode = 'edit';
+        state.editingId = target.id;
+        state.form = {
+          entityClass: target.entityClass || 'PROTEIN_ANTIBODY',
+          name: target.name || '',
+          lifecycleStage: target.lifecycleStage || 'DISCOVERY',
+          confidentialityTier: target.confidentialityTier || 'STANDARD_RD',
+          canonicalSequenceOrSmiles: target.canonicalSequenceOrSmiles || '',
+          molecularWeightDa: target.molecularWeightDa != null ? String(target.molecularWeightDa) : '',
+          extinctionCoefficient: target.extinctionCoefficient != null ? String(target.extinctionCoefficient) : '',
+          originElnEntryId: target.originElnEntryId || '',
+          parentEntityIds: Array.isArray(target.parentEntityIds) ? target.parentEntityIds.slice() : [],
+          biosafetyLevel: target.biosafetyLevel || 'BSL_1',
+          ghsHazardCodes: Array.isArray(target.ghsHazardCodes) ? target.ghsHazardCodes.slice() : [],
+          controlledSubstanceFlag: !!target.controlledSubstanceFlag
+        };
+        const picker = document.getElementById('editEntitySelect');
+        if (picker) picker.value = target.id;
+        state.dirty = false;
+        document.getElementById('successHandoffBanner').classList.remove('visible');
+        renderAll();
+      }
+
+      function loadPresetNovelVariant() {
+        const plasmid = state.entities.find(function (e) { return e.registryId === 'REG-PLAS-0088'; });
+        const cellLine = state.entities.find(function (e) { return e.registryId === 'REG-CELL-00112'; });
+        const originEln = state.elnEntries.find(function (e) { return e.entryNumber === 'ELN-2026-1110'; });
+
+        state.mode = 'create';
+        state.editingId = null;
+        state.form = {
+          entityClass: 'PROTEIN_ANTIBODY',
+          name: 'mAb-HER2-v7 (FcRn Half-Life Extended YTE)',
+          lifecycleStage: 'LEAD_OPTIMIZATION',
+          confidentialityTier: 'STANDARD_RD',
+          // Novel YTE mutation (M252Y/S254T/T256E) — guaranteed unique vs REG-PROT-00419..00421!
+          canonicalSequenceOrSmiles: 'EVQLVESGGGLVQPGGSLRLSCAASGFNIKDTYIHWVRQAPGKGLEWVARIYPTNGYTRYADSVKGRFTISADTSKNTAYLQMNSLRAEDTAVYYCSRWGGDGFYAMDYWGQGTLVTVSSASTKGPSVFPLAPSSKSTSGGTAALGCLVKDYFPEPVTVSWNSGALTSGVHTFPAVLQSSGLYSLSSVVTVPSSSLGTQTYICNVNHKPSNTKVDKKVEPKSCDKTHTCPPCPAPELLGGPSVFLFPPKPKDTLYITREPEVTCVVVDVSHEDPEVKFNWYVDGVEVHNAKTKPREEQYNSTYRVVSVLTVLHQDWLNGKEYKCKVSNKALPAPIEKTISKAKGQPREPQVYTLPPSREEMTKNQVSLTCLVKGFYPSDIAVEWESNGQPENNYKTTPPVLDSDGSFFLYSKLTVDKSRWQQGNVFSCSVMHEALHNHYTQKSLSLSPGK',
+          molecularWeightDa: '148286.62',
+          extinctionCoefficient: '215990',
+          originElnEntryId: originEln ? originEln.id : '',
+          parentEntityIds: [plasmid && plasmid.id, cellLine && cellLine.id].filter(Boolean),
+          biosafetyLevel: 'BSL_1',
+          ghsHazardCodes: [],
+          controlledSubstanceFlag: false
+        };
+        state.dirty = true;
+        document.getElementById('successHandoffBanner').classList.remove('visible');
+        renderAll();
+        showToast('Loaded novel YTE variant mAb-HER2-v7 with parent lineage REG-PLAS-0088 + REG-CELL-00112.', 'info');
+      }
+
+      function loadPresetStealthSmallMol() {
+        const originEln = state.elnEntries.find(function (e) { return e.entryNumber === 'ELN-2026-1106'; });
+        state.mode = 'create';
+        state.editingId = null;
+        state.form = {
+          entityClass: 'SMALL_MOLECULE',
+          name: 'RPD-4031 (Deuterated BTK C481S Analog)',
+          lifecycleStage: 'LEAD_OPTIMIZATION',
+          confidentialityTier: 'STEALTH_RESTRICTED',
+          canonicalSequenceOrSmiles: 'CC1=CC(=C(C=C1NC(=O)C2=CN=C(N=C2N)NC3=CC=C(C=C3)N4CCN(CC4)CC)F)C(=O)NC5=CC=CC(C(F)(F)F)=C5',
+          molecularWeightDa: '578.61',
+          extinctionCoefficient: '28650',
+          originElnEntryId: originEln ? originEln.id : '',
+          parentEntityIds: [],
+          biosafetyLevel: 'CHEM_FUME_HOOD',
+          ghsHazardCodes: ['GHS06', 'GHS08'],
+          controlledSubstanceFlag: false
+        };
+        state.dirty = true;
+        document.getElementById('successHandoffBanner').classList.remove('visible');
+        renderAll();
+        showToast('Loaded STEALTH_RESTRICTED small-molecule analog RPD-4031 with GHS06/GHS08 containment.', 'info');
+      }
+
+      function loadPresetDuplicateTest() {
+        const lead = state.entities.find(function (e) { return e.registryId === 'REG-PROT-00419'; }) || state.entities[0];
+        if (!lead) return;
+        state.mode = 'create';
+        state.editingId = null;
+        state.form = {
+          entityClass: lead.entityClass,
+          name: 'mAb-HER2-Duplicate-Test-Attempt',
+          lifecycleStage: 'DISCOVERY',
+          confidentialityTier: 'STANDARD_RD',
+          canonicalSequenceOrSmiles: lead.canonicalSequenceOrSmiles,
+          molecularWeightDa: lead.molecularWeightDa != null ? String(lead.molecularWeightDa) : '',
+          extinctionCoefficient: lead.extinctionCoefficient != null ? String(lead.extinctionCoefficient) : '',
+          originElnEntryId: '',
+          parentEntityIds: Array.isArray(lead.parentEntityIds) ? lead.parentEntityIds.slice() : [],
+          biosafetyLevel: lead.biosafetyLevel || 'BSL_1',
+          ghsHazardCodes: Array.isArray(lead.ghsHazardCodes) ? lead.ghsHazardCodes.slice() : [],
+          controlledSubstanceFlag: false
+        };
+        state.dirty = true;
+        document.getElementById('successHandoffBanner').classList.remove('visible');
+        renderAll();
+        showToast('Duplicate SHA-256 guardrail triggered against ' + lead.registryId + ' (ELN-006).', 'warning');
+      }
+
+      async function handleFormSubmit(evt) {
+        evt.preventDefault();
+        if (state.isSubmitting) return;
+
+        const name = state.form.name.trim();
+        if (name.length < 2) {
+          showToast('Please enter a valid scientific entity name.', 'error');
+          document.getElementById('entityNameInput').focus();
+          return;
+        }
+        if (!state.normalizedSeq || state.normalizedSeq.length < 4) {
+          showToast('Please provide a canonical sequence, SMILES, or formulation specification.', 'error');
+          document.getElementById('canonicalSeqInput').focus();
+          return;
+        }
+        if (state.duplicateMatch) {
+          showToast('Registration blocked: Canonical structure already registered as ' + state.duplicateMatch.registryId + '.', 'error');
+          return;
+        }
+
+        const submitBtn = document.getElementById('btnSubmitEntity');
+        const submitLabel = document.getElementById('btnSubmitLabel');
+        const originalLabel = submitLabel.textContent;
+
+        state.isSubmitting = true;
+        submitBtn.disabled = true;
+        submitLabel.textContent = state.mode === 'edit' ? 'Saving Updates…' : 'Minting REG-* Entity…';
+
+        const mwVal = state.form.molecularWeightDa !== '' ? Number(state.form.molecularWeightDa) : null;
+        const extVal = state.form.extinctionCoefficient !== '' ? Number(state.form.extinctionCoefficient) : null;
+        const mintedRegId = computeNextRegistryId(state.form.entityClass);
+
+        const existingRec = state.mode === 'edit'
+          ? state.entities.find(function (e) { return e.id === state.editingId; })
+          : null;
+
+        const payload = {
+          registryId: mintedRegId,
+          name: name,
+          entityClass: state.form.entityClass,
+          canonicalSequenceOrSmiles: state.normalizedSeq,
+          structureHashSha256: state.computedHash,
+          molecularWeightDa: isNaN(mwVal) ? null : mwVal,
+          extinctionCoefficient: isNaN(extVal) ? null : extVal,
+          biosafetyLevel: state.form.biosafetyLevel,
+          ghsHazardCodes: state.form.ghsHazardCodes.slice(),
+          controlledSubstanceFlag: !!state.form.controlledSubstanceFlag,
+          confidentialityTier: state.form.confidentialityTier,
+          lifecycleStage: state.form.lifecycleStage,
+          parentEntityIds: state.form.parentEntityIds.slice(),
+          originElnEntryId: state.form.originElnEntryId || null,
+          status: state.form.lifecycleStage,
+          version: existingRec ? (Number(existingRec.version || 1) + 1) : 1
+        };
+
+        try {
+          let savedRecord = null;
+          if (state.mode === 'edit' && state.editingId) {
+            if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+              savedRecord = await window.rapiderApi.updateById('IndResearchEntity', state.editingId, payload);
+            }
+            savedRecord = Object.assign({}, existingRec || {}, payload, savedRecord || {}, { id: state.editingId });
+            state.entities = state.entities.map(function (e) { return e.id === state.editingId ? savedRecord : e; });
+          } else {
+            if (window.rapiderApi && typeof window.rapiderApi.create === 'function') {
+              savedRecord = await window.rapiderApi.create('IndResearchEntity', payload);
+            }
+            const generatedId = (savedRecord && savedRecord.id) || ('ent-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7));
+            savedRecord = Object.assign({}, payload, savedRecord || {}, {
+              id: generatedId,
+              isDeleted: false,
+              updatedAt: new Date().toISOString()
+            });
+            state.entities.unshift(savedRecord);
+          }
+
+          // Clear SWR cache & notify parent registry via Event Bus
+          clearSwrCache();
+          if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+            try {
+              window.rapiderApi.broadcast('IND_RESEARCH_ENTITY_SAVED', {
+                action: state.mode,
+                entity: savedRecord
+              });
+            } catch (_) {}
+          }
+
+          state.lastSavedEntity = savedRecord;
+          state.dirty = false;
+          populateEditPicker();
+          document.getElementById('registryCountEyebrow').textContent = state.entities.length + ' Active Corporate Entities';
+
+          showToast(
+            (state.mode === 'edit' ? 'Updated ' : 'Registered ') + savedRecord.registryId + ' (' + savedRecord.name + ') with SHA-256 uniqueness seal.',
+            'success'
+          );
+
+          // Show post-registration handoff banner in standalone view
+          document.getElementById('handoffTitle').textContent = (state.mode === 'edit' ? 'Updated ' : 'Registered ') + savedRecord.registryId + ' — ' + savedRecord.name;
+          document.getElementById('handoffSubtitle').textContent = 'SHA-256 digest ' + String(savedRecord.structureHashSha256 || '').slice(0, 16) + '… verified and persisted to IndResearchEntity.';
+          document.getElementById('successHandoffBanner').classList.add('visible');
+
+          // Mandatory drawer close when hosted inside Rapider drawer overlay
+          if (window.rapiderApi && typeof window.rapiderApi.closePageDrawer === 'function') {
+            try {
+              window.rapiderApi.closePageDrawer();
+            } catch (_) {}
+          }
+        } catch (err) {
+          console.error('Entity registration error:', err);
+          showToast('Failed to save entity: ' + (err && err.message ? err.message : 'Unexpected validation error'), 'error');
+        } finally {
+          // Strictly reset submit loading state inside finally
+          state.isSubmitting = false;
+          submitLabel.textContent = originalLabel;
+          renderRightRail();
+        }
+      }
+
+      /* =====================================================================
+         8. NON-NATIVE CONFIRMATION MODAL & CONTEXTUAL AI COPILOT
+         ===================================================================== */
+      function openConfirmModal(opts) {
+        document.getElementById('confirmModalTitle').textContent = opts.title || 'Confirm Action';
+        document.getElementById('confirmModalMessage').textContent = opts.message || '';
+        const okBtn = document.getElementById('rapiderConfirmOkBtn');
+        okBtn.textContent = opts.okText || 'Confirm';
+        state.confirmCallback = opts.onConfirm || null;
+        document.getElementById('confirmModalOverlay').classList.add('open');
+      }
+
+      function closeConfirmModal() {
+        document.getElementById('confirmModalOverlay').classList.remove('open');
+        state.confirmCallback = null;
+      }
+
+      function buildGroundedAiReply(question) {
+        const q = question.toLowerCase();
+        const mod = state.form.entityClass;
+        const nextRegId = computeNextRegistryId(mod);
+        const est = estimateBiophysicalProperties(state.form.canonicalSequenceOrSmiles, mod);
+
+        if (state.duplicateMatch && (q.indexOf('duplic') >= 0 || q.indexOf('unique') >= 0 || q.indexOf('check') >= 0)) {
+          return 'Uniqueness Audit (ELN-006): Your current canonical sequence collides with active corporate entity ' + state.duplicateMatch.registryId + ' (' + state.duplicateMatch.name + ', lifecycle ' + state.duplicateMatch.lifecycleStage + '). Do not mint a duplicate ID; instead open ' + state.duplicateMatch.registryId + ' or register a fresh cryovial lot under Samples, Vials & Plates.';
+        }
+
+        if (q.indexOf('unique') >= 0 || q.indexOf('duplic') >= 0 || q.indexOf('check') >= 0) {
+          if (!state.normalizedSeq) {
+            return 'No sequence or SMILES is entered yet. Paste your canonical construct into Step 2 (or click "Load Novel HER2 Variant") to run live WebCrypto SHA-256 verification against all ' + state.entities.length + ' active IndResearchEntity records.';
+          }
+          return 'SHA-256 Audit Passed: Canonical digest ' + state.computedHash.slice(0, 16) + '… has 0 collisions across ' + state.entities.filter(function (e) { return e.entityClass === mod; }).length + ' existing ' + mod + ' records. Ready to mint ' + nextRegId + '.';
+        }
+
+        if (q.indexOf('mw') >= 0 || q.indexOf('weight') >= 0 || q.indexOf('bsl') >= 0 || q.indexOf('suggest') >= 0) {
+          const bslRec = mod === 'SMALL_MOLECULE' ? 'CHEM_FUME_HOOD (with GHS06/GHS08 for potent kinase inhibitors)' : (mod === 'CELL_LINE' || mod === 'OLIGO_CRISPR' ? 'BSL_2 (Certified Biosafety Cabinet)' : 'BSL_1 (Standard lab coat & nitrile gloves)');
+          const mwText = est ? ('Estimated MW = ' + est.mw.toLocaleString('en-US') + ' Da, ε = ' + est.eps.toLocaleString('en-US') + ' M⁻¹cm⁻¹ (' + est.note + ').') : 'Paste a canonical sequence/SMILES first to auto-compute MW and ε.';
+          return 'Biophysical & Safety Guidance for ' + mod + ': ' + mwText + ' Recommended containment: ' + bslRec + '.';
+        }
+
+        if (q.indexOf('lineage') >= 0 || q.indexOf('parent') >= 0 || q.indexOf('her2') >= 0) {
+          return 'Recommended HER2 mAb Lineage (ELN-007): Link parent plasmid REG-PLAS-0088 (pCDNA3.4-HER2-VH-VL-Master) and expression host REG-CELL-00112 (CHO-K1-GS-HER2-Clone4B) to maintain parity with lead candidates REG-PROT-00419 (Kd 1.85 nM, 99.15% monomer in ELN-2026-1104) and REG-PROT-00420 (ELN-2026-1105).';
+        }
+
+        return 'Registry Copilot (' + nextRegId + '): Monitoring ' + state.entities.length + ' corporate IndResearchEntity records (' + state.entities.filter(function (e) { return e.confidentialityTier === 'STEALTH_RESTRICTED'; }).length + ' STEALTH_RESTRICTED). Current draft "' + (state.form.name.trim() || 'Untitled') + '" is classified as ' + mod + ' under ' + state.form.biosafetyLevel + ' (' + (state.duplicateMatch ? 'DUPLICATE BLOCKED vs ' + state.duplicateMatch.registryId : (state.normalizedSeq ? 'Unique SHA-256 verified' : 'awaiting sequence')) + ').';
+      }
+
+      function renderAiThread() {
+        const thread = document.getElementById('aiThread');
+        if (!state.aiMessages.length) {
+          state.aiMessages.push({
+            role: 'assistant',
+            text: 'I can verify canonical sequence/SMILES collisions against all ' + state.entities.length + ' IndResearchEntity records, estimate biophysical MW & ε, and recommend parent lineage or BSL/GHS classifications.'
+          });
+        }
+        thread.innerHTML = state.aiMessages.map(function (m) {
+          return '<div class="ai-bubble ' + esc(m.role) + '">' + esc(m.text) + '</div>';
+        }).join('');
+        thread.scrollTop = thread.scrollHeight;
+      }
+
+      function submitAiQuestion(promptText) {
+        const text = (promptText || '').trim();
+        if (!text) return;
+        state.aiMessages.push({ role: 'user', text: text });
+
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          try {
+            window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+              appSlug: 'laboratory-research-and-electronic-lab-notebooks',
+              route: 'entity-drawer',
+              prompt: text,
+              entityClass: state.form.entityClass,
+              candidateName: state.form.name,
+              computedHash: state.computedHash
+            });
+          } catch (_) {}
+        }
+
+        const reply = buildGroundedAiReply(text);
+        state.aiMessages.push({ role: 'assistant', text: reply });
+        renderAiThread();
+      }
+
+      /* =====================================================================
+         9. EVENT BINDINGS
+         ===================================================================== */
+      function bindEvents() {
+        // Mobile sidebar drawer
+        const sidebar = document.getElementById('suiteSidebar');
+        const backdrop = document.getElementById('mobileBackdrop');
+        document.getElementById('btnMobileMenu').addEventListener('click', function () {
+          sidebar.classList.add('open');
+          backdrop.classList.add('open');
+        });
+        backdrop.addEventListener('click', function () {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+
+        // Sidebar route links (Host-safe navigation)
+        document.querySelectorAll('.nav-link[data-route]').forEach(function (link) {
+          link.addEventListener('click', function (e) {
+            const route = link.getAttribute('data-route');
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              e.preventDefault();
+              window.rapiderApi.navigate([route]);
+            }
+          });
+        });
+
+        // Topbar close / back & cancel buttons
+        function handleExitRequest() {
+          if (state.dirty) {
+            openConfirmModal({
+              title: 'Discard Unsaved Entity Draft?',
+              message: 'You have unsaved canonical sequence or registration changes. Discard draft and return to Molecular & Entity Registry?',
+              okText: 'Discard & Return',
+              onConfirm: function () {
+                closeConfirmModal();
+                closeStudioDrawerOrBack();
+              }
+            });
+          } else {
+            closeStudioDrawerOrBack();
+          }
+        }
+        document.getElementById('btnCloseDrawer').addEventListener('click', handleExitRequest);
+        document.getElementById('btnCancelForm').addEventListener('click', handleExitRequest);
+
+        // Create vs Edit mode switcher
+        document.getElementById('btnModeCreate').addEventListener('click', enterCreateMode);
+        document.getElementById('btnModeEdit').addEventListener('click', function () {
+          const sel = document.getElementById('editEntitySelect');
+          const id = (sel && sel.value) || (state.entities[0] && state.entities[0].id);
+          if (id) enterEditMode(id);
+        });
+        document.getElementById('editEntitySelect').addEventListener('change', function (e) {
+          enterEditMode(e.target.value);
+        });
+
+        // Reset button (with custom confirm modal when dirty)
+        document.getElementById('btnResetStudio').addEventListener('click', function () {
+          if (!state.dirty) {
+            enterCreateMode();
+            showToast('Registration form reset.', 'info');
+            return;
+          }
+          openConfirmModal({
+            title: 'Reset Registration Form?',
+            message: 'All entered sequence data, lineage selections, and safety flags will be cleared.',
+            okText: 'Reset Form',
+            onConfirm: function () {
+              closeConfirmModal();
+              enterCreateMode();
+              showToast('Registration form cleared.', 'info');
+            }
+          });
+        });
+
+        // Quick Scenario Presets
+        document.getElementById('btnPresetVariant').addEventListener('click', loadPresetNovelVariant);
+        document.getElementById('btnPresetSmallMol').addEventListener('click', loadPresetStealthSmallMol);
+        document.getElementById('btnPresetDuplicate').addEventListener('click', loadPresetDuplicateTest);
+
+        // Modality Card Selection
+        document.getElementById('modalityGrid').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-modality]');
+          if (!btn) return;
+          const nextClass = btn.getAttribute('data-modality');
+          if (nextClass === state.form.entityClass) return;
+          state.form.entityClass = nextClass;
+          const mod = MODALITIES.find(function (m) { return m.key === nextClass; });
+          if (mod && state.mode === 'create') {
+            state.form.biosafetyLevel = mod.defaultBsl;
+          }
+          state.dirty = true;
+          renderAll();
+        });
+
+        // Form inputs
+        document.getElementById('entityNameInput').addEventListener('input', function (e) {
+          state.form.name = e.target.value;
+          state.dirty = true;
+          renderRightRail();
+        });
+
+        document.getElementById('lifecycleStageSelect').addEventListener('change', function (e) {
+          state.form.lifecycleStage = e.target.value;
+          state.dirty = true;
+        });
+
+        // Confidentiality Tier (ELN-020)
+        [document.getElementById('btnTierStandard'), document.getElementById('btnTierStealth')].forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.form.confidentialityTier = btn.getAttribute('data-tier');
+            state.dirty = true;
+            renderFormControlsFromState();
+            renderRightRail();
+          });
+        });
+
+        // Canonical Sequence / SMILES Live Hashing
+        document.getElementById('canonicalSeqInput').addEventListener('input', function (e) {
+          state.form.canonicalSequenceOrSmiles = e.target.value;
+          state.dirty = true;
+          evaluateSequenceUniqueness();
+        });
+
+        document.getElementById('btnNormalizeSeq').addEventListener('click', function () {
+          const cleaned = normalizeSequence(state.form.canonicalSequenceOrSmiles, state.form.entityClass);
+          state.form.canonicalSequenceOrSmiles = cleaned;
+          document.getElementById('canonicalSeqInput').value = cleaned;
+          evaluateSequenceUniqueness();
+          showToast('Sequence/SMILES canonicalized (stripped whitespace & FASTA headers).', 'info');
+        });
+
+        document.getElementById('btnAutoCalcBiophys').addEventListener('click', function () {
+          const est = estimateBiophysicalProperties(state.form.canonicalSequenceOrSmiles, state.form.entityClass);
+          if (!est) {
+            showToast('Enter a valid amino acid, nucleotide, or SMILES string first to estimate MW & ε.', 'warning');
+            return;
+          }
+          state.form.molecularWeightDa = String(est.mw);
+          state.form.extinctionCoefficient = String(est.eps);
+          state.dirty = true;
+          renderFormControlsFromState();
+          renderRightRail();
+          showToast('Calculated ' + est.mw.toLocaleString('en-US') + ' Da · ' + est.note, 'success');
+        });
+
+        document.getElementById('btnCopyHash').addEventListener('click', function () {
+          if (!state.computedHash) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(state.computedHash).catch(function () {});
+          }
+          showToast('Copied SHA-256 fingerprint to clipboard.', 'success');
+        });
+
+        // Duplicate Blocker Action Buttons (ELN-006)
+        document.getElementById('btnOpenDuplicateDossier').addEventListener('click', function () {
+          if (state.duplicateMatch) {
+            navigateToRoute('entity-detail', state.duplicateMatch.id);
+          }
+        });
+        document.getElementById('btnCreateLotInstead').addEventListener('click', function () {
+          navigateToRoute('sample-containers');
+        });
+
+        // Biophysical numeric inputs & origin ELN
+        document.getElementById('mwInput').addEventListener('input', function (e) {
+          state.form.molecularWeightDa = e.target.value;
+          state.dirty = true;
+          updateA280Readout();
+          renderRightRail();
+        });
+
+        document.getElementById('extCoeffInput').addEventListener('input', function (e) {
+          state.form.extinctionCoefficient = e.target.value;
+          state.dirty = true;
+          updateA280Readout();
+          renderRightRail();
+        });
+
+        document.getElementById('originElnSelect').addEventListener('change', function (e) {
+          state.form.originElnEntryId = e.target.value;
+          state.dirty = true;
+          renderRightRail();
+        });
+
+        // Parent Lineage Picker
+        document.getElementById('parentSearchInput').addEventListener('input', function (e) {
+          state.parentSearch = e.target.value;
+          renderParentLineagePicker();
+        });
+
+        document.getElementById('lineageCandidatesList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-toggle-parent]');
+          if (!btn) return;
+          const pid = btn.getAttribute('data-toggle-parent');
+          const idx = state.form.parentEntityIds.indexOf(pid);
+          if (idx >= 0) {
+            state.form.parentEntityIds.splice(idx, 1);
+          } else {
+            state.form.parentEntityIds.push(pid);
+          }
+          state.dirty = true;
+          renderParentLineagePicker();
+          renderRightRail();
+        });
+
+        document.getElementById('selectedParentsChips').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-remove-parent]');
+          if (!btn) return;
+          const pid = btn.getAttribute('data-remove-parent');
+          state.form.parentEntityIds = state.form.parentEntityIds.filter(function (id) { return id !== pid; });
+          state.dirty = true;
+          renderParentLineagePicker();
+          renderRightRail();
+        });
+
+        document.getElementById('btnClearParents').addEventListener('click', function () {
+          state.form.parentEntityIds = [];
+          state.dirty = true;
+          renderParentLineagePicker();
+          renderRightRail();
+        });
+
+        // BSL & GHS Safety Controls (ELN-008)
+        document.getElementById('bslGrid').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-bsl]');
+          if (!btn) return;
+          state.form.biosafetyLevel = btn.getAttribute('data-bsl');
+          state.dirty = true;
+          renderBslGrid();
+          renderRightRail();
+        });
+
+        document.getElementById('ghsGrid').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-ghs]');
+          if (!btn) return;
+          const code = btn.getAttribute('data-ghs');
+          const idx = state.form.ghsHazardCodes.indexOf(code);
+          if (idx >= 0) state.form.ghsHazardCodes.splice(idx, 1);
+          else state.form.ghsHazardCodes.push(code);
+          state.dirty = true;
+          renderGhsGrid();
+          renderRightRail();
+        });
+
+        document.getElementById('btnClearGhs').addEventListener('click', function () {
+          state.form.ghsHazardCodes = [];
+          state.dirty = true;
+          renderGhsGrid();
+          renderRightRail();
+        });
+
+        document.getElementById('controlledSubstanceToggle').addEventListener('change', function (e) {
+          state.form.controlledSubstanceFlag = e.target.checked;
+          state.dirty = true;
+          renderFormControlsFromState();
+          updateSafetyHeaderTag();
+          renderRightRail();
+        });
+
+        // Post-Registration Handoff Banner Actions
+        document.getElementById('btnHandoffDossier').addEventListener('click', function () {
+          if (state.lastSavedEntity) {
+            navigateToRoute('entity-detail', state.lastSavedEntity.id);
+          }
+        });
+        document.getElementById('btnHandoffAliquots').addEventListener('click', function () {
+          navigateToRoute('sample-containers');
+        });
+        document.getElementById('btnHandoffAnother').addEventListener('click', function () {
+          enterCreateMode();
+          document.getElementById('entityNameInput').focus();
+        });
+
+        // Submit Handler
+        document.getElementById('entityRegistrationForm').addEventListener('submit', handleFormSubmit);
+
+        // Confirmation Modal Controls
+        document.getElementById('btnCloseConfirmModal').addEventListener('click', closeConfirmModal);
+        document.getElementById('btnCancelConfirmModal').addEventListener('click', closeConfirmModal);
+        document.getElementById('rapiderConfirmOkBtn').addEventListener('click', function () {
+          if (typeof state.confirmCallback === 'function') {
+            state.confirmCallback();
+          } else {
+            closeConfirmModal();
+          }
+        });
+        document.getElementById('confirmModalOverlay').addEventListener('click', function (e) {
+          if (e.target === e.currentTarget) closeConfirmModal();
+        });
+
+        // Ask Rapider Copilot Modal
+        document.getElementById('btnAskRapider').addEventListener('click', function () {
+          renderAiThread();
+          document.getElementById('aiModalOverlay').classList.add('open');
+          document.getElementById('aiPromptInput').focus();
+        });
+        document.getElementById('btnCloseAiModal').addEventListener('click', function () {
+          document.getElementById('aiModalOverlay').classList.remove('open');
+        });
+        document.getElementById('aiModalOverlay').addEventListener('click', function (e) {
+          if (e.target === e.currentTarget) {
+            document.getElementById('aiModalOverlay').classList.remove('open');
+          }
+        });
+        document.querySelectorAll('[data-ai-preset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            submitAiQuestion(btn.getAttribute('data-ai-preset'));
+          });
+        });
+        document.getElementById('aiCopilotForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const inp = document.getElementById('aiPromptInput');
+          submitAiQuestion(inp.value);
+          inp.value = '';
+        });
+
+        // Escape closes open modals
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeConfirmModal();
+            document.getElementById('aiModalOverlay').classList.remove('open');
+          }
+        });
+      }
+
+      /* =====================================================================
+         10. INITIALIZE STUDIO
+         ===================================================================== */
+      bindEvents();
+      loadRegistryData();
+    })();
+  </script>
+</body>
+</html>
